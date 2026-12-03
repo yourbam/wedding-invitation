@@ -2335,15 +2335,7 @@
         '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });
 
-    ['#gCall', '#bCall', '#gmCall', '#bfCall', '#bmCall'].forEach(function (sel) {
-      var el = $(sel);
-      if (!el) return;
-      el.addEventListener('click', function () {
-        var href = el.getAttribute('href') || '';
-        var num = href.replace(/^tel:/, '');
-        if (num) copyText(num, '전화 연결이 안 되면 복사된 번호(' + num + ')로 걸어 주세요.');
-      });
-    });
+    // 전화 링크(#gCall 등)는 iOS Safari 자동전화걸기 차단 팝업 방지를 위해 순수 <a href="tel:..."> 기본 동작만 사용
 
     function autoGrow(el) {
       if (!el) return;
