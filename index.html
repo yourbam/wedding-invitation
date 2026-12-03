@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" id="themeColor" content="#FBF7F0">
 <meta name="description" content="2027년 3월 27일 토요일 오후 12시 30분 · 라테라스 3층 라끄블랑홀">
 <meta name="robots" content="noindex, nofollow">
@@ -61,7 +61,7 @@
     overflow-x:hidden; -webkit-tap-highlight-color:transparent;
   }
   body.lock{overflow:hidden}
-  img{max-width:100%}
+  img{max-width:100%; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none}
   button{font:inherit;color:inherit}
   a{color:inherit}
 
@@ -339,6 +339,35 @@
     overflow:hidden; background:var(--card);
   }
   .rough-map img{width:100%; display:block; height:auto}
+
+  /* notice slider */
+  .notice-tabs{display:flex; justify-content:center; gap:8px; margin-bottom:14px; flex-wrap:wrap}
+  .notice-tab{
+    padding:7px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); font-size:12px; color:var(--ink-soft); cursor:pointer;
+    transition:all .18s ease;
+  }
+  .notice-tab.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  .notice-track{
+    display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory;
+    scroll-behavior:smooth; -webkit-overflow-scrolling:touch; scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .notice-track::-webkit-scrollbar{display:none}
+  .notice-card{
+    flex:0 0 100%; scroll-snap-align:center;
+    border:1px solid var(--line); border-radius:18px; background:var(--card);
+    padding:22px 20px; min-height:132px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .notice-card h3{margin:0 0 8px; font-family:var(--serif); font-size:16px; font-weight:500; color:var(--accent-deep)}
+  .notice-card p{margin:0; font-size:13px; color:var(--ink); line-height:1.72; white-space:pre-wrap; word-break:keep-all}
+  .notice-dots{display:flex; justify-content:center; gap:6px; margin-top:12px}
+  .notice-dot{
+    width:6px; height:6px; border-radius:50%; background:var(--line);
+    border:0; padding:0; cursor:pointer; transition:all .2s ease;
+  }
+  .notice-dot.active{width:16px; border-radius:999px; background:var(--accent)}
 
   /* accounts */
   .acc{margin-top:12px; border:1px solid var(--line); border-radius:18px; background:var(--card); overflow:hidden}
@@ -836,6 +865,18 @@
     </div>
   </section>
 
+  <!-- NOTICE SLIDER -->
+  <section class="sec reveal" id="noticeSec">
+    <div class="sec-head">
+      <p class="sec-label">Notice</p>
+      <h2 class="sec-title">안내사항</h2>
+      <div class="orn"><i></i></div>
+    </div>
+    <div class="notice-tabs" id="noticeTabs"></div>
+    <div class="notice-track" id="noticeTrack"></div>
+    <div class="notice-dots" id="noticeDots"></div>
+  </section>
+
   <!-- ACCOUNTS -->
   <section class="sec reveal" id="accSec">
     <div class="sec-head">
@@ -1065,6 +1106,7 @@
     accounts: 'wi_accounts',
     theme: 'wi_theme',
     images: 'wi_images',
+    notices: 'wi_notices',
     rsvp: 'wi_rsvp'
   };
 
@@ -1107,6 +1149,20 @@
         }
       ]
     },
+    notices: [
+      {
+        "title": "식사 안내",
+        "body": "피로연장은 예식장 내 지정 홀에서 12:00 ~ 14:30 이용 가능합니다.\n정성스럽게 준비한 뷔페 식사를 맛있게 즐겨 주세요."
+      },
+      {
+        "title": "주차 안내",
+        "body": "대구공업대학교 2시간 무료주차가 지원됩니다.\n웨딩홀 내 비치된 등록기기에 차량번호를 꼭 등록해 주세요."
+      },
+      {
+        "title": "답례품 안내",
+        "body": "참석해 주신 모든 분들께 감사한 마음을 담아 작은 답례품을 준비했습니다.\n식사 후 출구 안내 데스크에서 꼭 받아 가세요."
+      }
+    ],
     theme: 'ivory',
     images: {
       hero: 'hero.jpg',
@@ -1180,6 +1236,11 @@
 
     var theme = readKey(KEYS.theme);
     if (theme === 'ivory' || theme === 'rose' || theme === 'sage') s.theme = theme;
+
+    var notices = readKey(KEYS.notices);
+    if (Array.isArray(notices) && notices.length) {
+      s.notices = notices.filter(function (n) { return n && (n.title || n.body); });
+    }
 
     var images = readKey(KEYS.images);
     if (images && typeof images === 'object') {
@@ -1391,6 +1452,7 @@
     renderCalendar();
     renderGallery();
     renderPlace();
+    renderNotices();
     renderAccounts();
     renderRsvp();
     renderFooter();
@@ -1539,15 +1601,79 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'g-item';
-      btn.setAttribute('aria-label', '사진 ' + (i + 1) + ' 크게 보기');
+      btn.setAttribute('aria-label', '웨딩 사진 ' + (i + 1));
+      btn.style.cursor = 'default';
       var img = document.createElement('img');
       img.src = src;
       img.alt = '웨딩 사진 ' + (i + 1);
       img.loading = 'lazy';
       btn.appendChild(img);
-      btn.addEventListener('click', function () { openLightbox(i); });
       wrap.appendChild(btn);
     });
+  }
+
+  function renderNotices() {
+    var sec = $('#noticeSec');
+    var tabs = $('#noticeTabs');
+    var track = $('#noticeTrack');
+    var dots = $('#noticeDots');
+    if (!sec || !tabs || !track || !dots) return;
+    var list = Array.isArray(state.notices) ? state.notices : [];
+    if (!list.length) { sec.hidden = true; return; }
+    sec.hidden = false;
+    tabs.innerHTML = '';
+    track.innerHTML = '';
+    dots.innerHTML = '';
+
+    function setActive(idx) {
+      Array.prototype.forEach.call(tabs.children, function (el, i) { el.classList.toggle('active', i === idx); });
+      Array.prototype.forEach.call(dots.children, function (el, i) { el.classList.toggle('active', i === idx); });
+    }
+    function goTo(idx) {
+      var card = track.children[idx];
+      if (!card) return;
+      track.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+      setActive(idx);
+    }
+
+    list.forEach(function (item, idx) {
+      var tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'notice-tab' + (idx === 0 ? ' active' : '');
+      tb.textContent = item.title || ('안내 ' + (idx + 1));
+      tb.addEventListener('click', function () { goTo(idx); });
+      tabs.appendChild(tb);
+
+      var card = document.createElement('div');
+      card.className = 'notice-card';
+      var h3 = document.createElement('h3');
+      h3.textContent = item.title || '';
+      var p = document.createElement('p');
+      p.textContent = item.body || '';
+      card.appendChild(h3);
+      card.appendChild(p);
+      track.appendChild(card);
+
+      var dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'notice-dot' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', (item.title || ('안내 ' + (idx + 1))) + ' 보기');
+      dot.addEventListener('click', function () { goTo(idx); });
+      dots.appendChild(dot);
+    });
+
+    if (!track.dataset.bound) {
+      track.dataset.bound = '1';
+      var tmr = null;
+      track.addEventListener('scroll', function () {
+        if (tmr) clearTimeout(tmr);
+        tmr = setTimeout(function () {
+          var w = track.clientWidth || 1;
+          var idx = Math.round(track.scrollLeft / w);
+          setActive(Math.max(0, Math.min(idx, track.children.length - 1)));
+        }, 60);
+      }, { passive: true });
+    }
   }
 
   function renderPlace() {
@@ -2551,6 +2677,15 @@
     startCountdown();
     setThemeChips(state.theme);
     tryAutoPlayBgm();
+
+    // 사진/화면 확대 및 길게 눌러 저장 방지
+    document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('contextmenu', function (e) {
+      if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+    });
   }
 
   if (document.readyState === 'loading') {
