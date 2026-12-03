@@ -332,7 +332,12 @@
   }
   .tr-icon svg{width:15px; height:15px}
   .tr-body b{display:block; font-size:11px; letter-spacing:.12em; color:var(--accent); font-weight:600; margin-bottom:1px}
-  .tr-body p{margin:0; font-size:12.5px; color:var(--ink); line-height:1.65}
+  .tr-body p{margin:0; font-size:12.5px; color:var(--ink); line-height:1.65; white-space:pre-line}
+  .rough-map{
+    margin-top:16px; border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; background:var(--card);
+  }
+  .rough-map img{width:100%; display:block; height:auto}
 
   /* accounts */
   .acc{margin-top:12px; border:1px solid var(--line); border-radius:18px; background:var(--card); overflow:hidden}
@@ -490,7 +495,8 @@
   .field input:focus,.field textarea:focus{
     border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);
   }
-  .field textarea{min-height:120px; resize:vertical; line-height:1.85}
+  .field textarea{min-height:220px; resize:vertical; line-height:1.85}
+  #fGreeting{min-height:260px}
   .field input::placeholder,.field textarea::placeholder{color:var(--ink-soft); opacity:.5}
   .two{display:grid; grid-template-columns:1fr 1fr; gap:9px}
   .hint{margin:8px 0 0; font-size:10.5px; color:var(--ink-soft); line-height:1.65; opacity:.9}
@@ -715,16 +721,8 @@
       </button>
       <div class="parents-list" id="parentsList" hidden>
         <div class="p-row">
-          <span class="p-rel">신랑 아버지</span>
-          <span class="p-name" id="gfName">김영수</span>
-          <span class="p-actions">
-            <a id="gfCall" href="tel:01011112222" aria-label="신랑 아버지에게 전화"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 2.8h3l1.4 3.6-1.9 1.4a11 11 0 0 0 5.1 5.1l1.4-1.9 3.6 1.4v3a1.6 1.6 0 0 1-1.8 1.6A15.4 15.4 0 0 1 2 4.6 1.6 1.6 0 0 1 3.6 2.8z"/></svg></a>
-            <button id="gfSms" type="button" class="p-sms" aria-label="신랑 아버지에게 문자"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 4h14v9.2H8.6L5.4 16v-2.8H3z"/></svg></button>
-          </span>
-        </div>
-        <div class="p-row">
           <span class="p-rel">신랑 어머니</span>
-          <span class="p-name" id="gmName">박미정</span>
+          <span class="p-name" id="gmName">서남숙</span>
           <span class="p-actions">
             <a id="gmCall" href="tel:01022223333" aria-label="신랑 어머니에게 전화"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 2.8h3l1.4 3.6-1.9 1.4a11 11 0 0 0 5.1 5.1l1.4-1.9 3.6 1.4v3a1.6 1.6 0 0 1-1.8 1.6A15.4 15.4 0 0 1 2 4.6 1.6 1.6 0 0 1 3.6 2.8z"/></svg></a>
             <button id="gmSms" type="button" class="p-sms" aria-label="신랑 어머니에게 문자"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 4h14v9.2H8.6L5.4 16v-2.8H3z"/></svg></button>
@@ -732,7 +730,7 @@
         </div>
         <div class="p-row">
           <span class="p-rel">신부 아버지</span>
-          <span class="p-name" id="bfName">이정환</span>
+          <span class="p-name" id="bfName">형모환</span>
           <span class="p-actions">
             <a id="bfCall" href="tel:01033334444" aria-label="신부 아버지에게 전화"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 2.8h3l1.4 3.6-1.9 1.4a11 11 0 0 0 5.1 5.1l1.4-1.9 3.6 1.4v3a1.6 1.6 0 0 1-1.8 1.6A15.4 15.4 0 0 1 2 4.6 1.6 1.6 0 0 1 3.6 2.8z"/></svg></a>
             <button id="bfSms" type="button" class="p-sms" aria-label="신부 아버지에게 문자"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 4h14v9.2H8.6L5.4 16v-2.8H3z"/></svg></button>
@@ -740,7 +738,7 @@
         </div>
         <div class="p-row">
           <span class="p-rel">신부 어머니</span>
-          <span class="p-name" id="bmName">최은영</span>
+          <span class="p-name" id="bmName">이정숙</span>
           <span class="p-actions">
             <a id="bmCall" href="tel:01044445555" aria-label="신부 어머니에게 전화"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 2.8h3l1.4 3.6-1.9 1.4a11 11 0 0 0 5.1 5.1l1.4-1.9 3.6 1.4v3a1.6 1.6 0 0 1-1.8 1.6A15.4 15.4 0 0 1 2 4.6 1.6 1.6 0 0 1 3.6 2.8z"/></svg></a>
             <button id="bmSms" type="button" class="p-sms" aria-label="신부 어머니에게 문자"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 4h14v9.2H8.6L5.4 16v-2.8H3z"/></svg></button>
@@ -797,19 +795,22 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8"/></svg>
           주소 복사
         </button>
-        <a id="mapNaver" href="https://map.naver.com/" target="_blank" rel="noopener">
+        <a id="mapNaver" href="https://m.map.naver.com/search2/search.naver?query=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4%20%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%9C%EA%B5%AC%20%EA%B5%AC%EB%A7%88%EB%A1%9C%20152" rel="noopener">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 16V4h2l6 8V4h2v12h-2L6 8v8z"/></svg>
           네이버지도
         </a>
-        <a id="mapKakao" href="https://map.kakao.com/" target="_blank" rel="noopener">
+        <a id="mapKakao" href="https://map.kakao.com/link/search/%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4%20%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%9C%EA%B5%AC%20%EA%B5%AC%EB%A7%88%EB%A1%9C%20152" rel="noopener">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3.2c3.7 0 6.7 2.3 6.7 5.2S13.7 13.6 10 13.6c-.6 0-1.2-.05-1.7-.15L5.2 15.7l.6-3.1C4 11.5 3.3 10 3.3 8.4c0-2.9 3-5.2 6.7-5.2z"/></svg>
           카카오맵
         </a>
-        <a id="mapTmap" href="https://www.tmap.co.kr/" rel="noopener">
+        <a id="mapTmap" href="tmap://route?goalname=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4%20%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%9C%EA%B5%AC%20%EA%B5%AC%EB%A7%88%EB%A1%9C%20152">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 17s5.2-4.6 5.2-8.2A5.2 5.2 0 0 0 10 3.6a5.2 5.2 0 0 0-5.2 5.2C4.8 12.4 10 17 10 17z"/><circle cx="10" cy="8.7" r="1.9"/></svg>
           티맵
         </a>
       </div>
+    </div>
+    <div class="rough-map" id="roughMapBox" hidden>
+      <img id="roughMapImg" alt="웨딩홀 약도">
     </div>
     <div class="transport">
       <div class="tr-row">
@@ -834,8 +835,8 @@
       <h2 class="sec-title">마음 전하실 곳</h2>
       <div class="orn"><i></i></div>
     </div>
-    <div class="acc open" id="acc-groom">
-      <button class="acc-head" id="accHead-groom" type="button" aria-expanded="true" aria-controls="accBody-groom">
+    <div class="acc" id="acc-groom" hidden>
+      <button class="acc-head" id="accHead-groom" type="button" aria-expanded="false" aria-controls="accBody-groom">
         <span class="lbl">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 16.5s-6.3-3.9-6.3-8A3.4 3.4 0 0 1 10 5.9a3.4 3.4 0 0 1 6.3 2.6c0 4.1-6.3 8-6.3 8z"/></svg>
           신랑 측 계좌
@@ -844,8 +845,8 @@
       </button>
       <div class="acc-body" id="accBody-groom"></div>
     </div>
-    <div class="acc" id="acc-bride">
-      <button class="acc-head" id="accHead-bride" type="button" aria-expanded="false" aria-controls="accBody-bride">
+    <div class="acc open" id="acc-bride">
+      <button class="acc-head" id="accHead-bride" type="button" aria-expanded="true" aria-controls="accBody-bride">
         <span class="lbl">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 16.5s-6.3-3.9-6.3-8A3.4 3.4 0 0 1 10 5.9a3.4 3.4 0 0 1 6.3 2.6c0 4.1-6.3 8-6.3 8z"/></svg>
           신부 측 계좌
@@ -950,10 +951,6 @@
       <div class="group">
         <h4>혼주</h4>
         <div class="two">
-          <div class="field"><label for="fGroomFather">신랑 아버지 성함</label><input id="fGroomFather" type="text" placeholder="김영수"></div>
-          <div class="field"><label for="fGroomFatherPhone">연락처</label><input id="fGroomFatherPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
-        </div>
-        <div class="two">
           <div class="field"><label for="fGroomMother">신랑 어머니 성함</label><input id="fGroomMother" type="text" placeholder="박미정"></div>
           <div class="field"><label for="fGroomMotherPhone">연락처</label><input id="fGroomMotherPhone" type="tel" inputmode="tel" placeholder="010-0000-0000"></div>
         </div>
@@ -976,9 +973,9 @@
         <div class="field"><label for="fVenue">웨딩홀 이름</label><input id="fVenue" type="text" placeholder="라테라스 웨딩홀"></div>
         <div class="field"><label for="fHall">층 · 홀 이름</label><input id="fHall" type="text" placeholder="3층 그랜드홀"></div>
         <div class="field"><label for="fAddress">주소</label><input id="fAddress" type="text" placeholder="서울특별시 강남구 언주로 331"></div>
-        <div class="field"><label for="fSubway">지하철 안내</label><input id="fSubway" type="text" placeholder="3호선 압구정역 3번 출구에서 도보 5분"></div>
-        <div class="field"><label for="fBus">버스 안내</label><input id="fBus" type="text" placeholder="압구정역 정류장 하차 · 143, 362, 4318번"></div>
-        <div class="field"><label for="fParking">주차 안내</label><input id="fParking" type="text" placeholder="건물 지하 1~2층 · 2시간 무료"></div>
+        <div class="field"><label for="fSubway">지하철 안내</label><textarea id="fSubway" style="min-height:110px" placeholder="3호선 압구정역 3번 출구에서 도보 5분"></textarea></div>
+        <div class="field"><label for="fBus">버스 안내</label><textarea id="fBus" style="min-height:110px" placeholder="압구정역 정류장 하차 · 143, 362, 4318번"></textarea></div>
+        <div class="field"><label for="fParking">주차 안내</label><textarea id="fParking" style="min-height:140px" placeholder="건물 지하 1~2층 · 2시간 무료"></textarea></div>
       </div>
 
       <div class="group">
@@ -1071,8 +1068,6 @@
       "groomPhone": "010-8498-1004",
       "bride": "형지혜",
       "bridePhone": "010-7935-0409",
-      "groomFather": "",
-      "groomFatherPhone": "",
       "groomMother": "서남숙",
       "groomMotherPhone": "010-2959-8128",
       "brideFather": "형모환",
@@ -1094,11 +1089,21 @@
       "headline": "우리의 봄날에, 함께해 주세요",
       "message": "서로 다른 계절을 지나\n같은 봄을 마주하게 되었습니다.\n\n저희 두 사람, 이제 한 걸음씩\n같은 방향으로 걸어가려 합니다.\n\n부디 오셔서 저희의 첫걸음을\n따뜻하게 지켜봐 주세요."
     },
-    accounts: { groom: [], bride: [] },
+    accounts: {
+      "groom": [],
+      "bride": [
+        {
+          "bank": "국민은행",
+          "number": "96389040950",
+          "holder": "형지혜"
+        }
+      ]
+    },
     theme: 'ivory',
     images: {
       hero: 'hero.jpg',
-      gallery: ['gallery1.jpg', 'gallery2.jpg', 'gallery3.jpg']
+      map: 'map.jpg',
+      gallery: ["gallery1.jpg", "gallery2.jpg", "gallery3.jpg"]
     },
     rsvp: ''
   };
@@ -1136,7 +1141,7 @@
   /* ─────────── 상태 ─────────── */
   var state;
   var draft = null;
-  var openAcc = { groom: true, bride: false };
+  var openAcc = { groom: false, bride: true };
   var galleryList = [];
   var lbIndex = 0;
   var cdTimer = null;
@@ -1172,6 +1177,7 @@
     if (images && typeof images === 'object') {
       s.images = {
         hero: (typeof images.hero === 'string' && images.hero) ? images.hero : 'hero.jpg',
+        map: (typeof images.map === 'string') ? images.map : '',
         gallery: Array.isArray(images.gallery)
           ? images.gallery.filter(function (g) { return typeof g === 'string' && g; })
           : DEFAULTS.images.gallery.slice()
@@ -1430,7 +1436,7 @@
   function renderInvite() {
     var c = state.couple;
     setText('#greetingText', state.greeting.message || '');
-    setText('#groomParents', [c.groomFather, c.groomMother].filter(Boolean).join(' · '));
+    setText('#groomParents', [c.groomMother].filter(Boolean).join(' · '));
     setText('#brideParents', [c.brideFather, c.brideMother].filter(Boolean).join(' · '));
     setText('#groomFullName', c.groom || '');
     setText('#brideFullName', c.bride || '');
@@ -1442,12 +1448,9 @@
     setLink('#bCall', telHref(c.bridePhone), '신부에게 전화');
     setPhoneButton('#bSms', c.bride, '신부', c.bridePhone);
 
-    setText('#gfName', c.groomFather || '—');
     setText('#gmName', c.groomMother || '—');
     setText('#bfName', c.brideFather || '—');
     setText('#bmName', c.brideMother || '—');
-    setLink('#gfCall', telHref(c.groomFatherPhone), '신랑 아버지에게 전화');
-    setPhoneButton('#gfSms', c.groomFather, '신랑 아버지', c.groomFatherPhone);
     setLink('#gmCall', telHref(c.groomMotherPhone), '신랑 어머니에게 전화');
     setPhoneButton('#gmSms', c.groomMother, '신랑 어머니', c.groomMotherPhone);
     setLink('#bfCall', telHref(c.brideFatherPhone), '신부 아버지에게 전화');
@@ -1542,15 +1545,27 @@
     setText('#trBus', c.bus || '');
     setText('#trParking', c.parking || '');
 
-    var query = [c.venue, c.hall, c.address].filter(Boolean).join(' ');
+    var query = [c.venue, c.address].filter(Boolean).join(' ') || [c.venue, c.hall, c.address].filter(Boolean).join(' ');
     var enc = encodeURIComponent(query);
     var naver = $('#mapNaver');
-    if (naver) naver.href = 'https://map.naver.com/p/search/' + enc;
+    if (naver) naver.href = 'https://m.map.naver.com/search2/search.naver?query=' + enc;
     var kakao = $('#mapKakao');
-    if (kakao) kakao.href = 'https://map.kakao.com/?q=' + enc;
+    if (kakao) kakao.href = 'https://map.kakao.com/link/search/' + enc;
     var tmap = $('#mapTmap');
     if (tmap) {
-      tmap.href = 'tmap://route?goalname=' + encodeURIComponent([c.venue, c.hall].filter(Boolean).join(' '));
+      tmap.href = 'tmap://route?goalname=' + enc;
+    }
+    var rBox = $('#roughMapBox');
+    var rImg = $('#roughMapImg');
+    if (rBox && rImg) {
+      var mapSrc = state.images && state.images.map;
+      if (mapSrc) {
+        rImg.src = mapSrc;
+        rBox.hidden = false;
+      } else {
+        rImg.removeAttribute('src');
+        rBox.hidden = true;
+      }
     }
   }
 
@@ -1611,6 +1626,10 @@
     if (sec) {
       var any = (state.accounts.groom || []).length + (state.accounts.bride || []).length > 0;
       sec.hidden = !any;
+      ['groom', 'bride'].forEach(function (side) {
+        var box = $('#acc-' + side);
+        if (box) box.hidden = !((state.accounts[side] || []).length);
+      });
     }
   }
 
@@ -1675,8 +1694,6 @@
     set('#fGroomPhone', c.groomPhone);
     set('#fBrideName', c.bride);
     set('#fBridePhone', c.bridePhone);
-    set('#fGroomFather', c.groomFather);
-    set('#fGroomFatherPhone', c.groomFatherPhone);
     set('#fGroomMother', c.groomMother);
     set('#fGroomMotherPhone', c.groomMotherPhone);
     set('#fBrideFather', c.brideFather);
@@ -1708,8 +1725,8 @@
     c.groomPhone = val('#fGroomPhone');
     c.bride = val('#fBrideName');
     c.bridePhone = val('#fBridePhone');
-    c.groomFather = val('#fGroomFather');
-    c.groomFatherPhone = val('#fGroomFatherPhone');
+    c.groomFather = '';
+    c.groomFatherPhone = '';
     c.groomMother = val('#fGroomMother');
     c.groomMotherPhone = val('#fGroomMotherPhone');
     c.brideFather = val('#fBrideFather');
@@ -1884,6 +1901,21 @@
     });
 
     html += '<button type="button" class="add-row" data-act="add-gal" style="margin-top:4px">+ 갤러리 사진 추가</button>';
+
+    html += '<p class="mini-label" style="margin-top:16px">오시는 길 약도 이미지</p>';
+    var mapImg = draft.images.map || '';
+    if (mapImg) {
+      html += '<div class="photo-row">' +
+        '<div class="thumb"><img src="' + escapeHtml(mapImg) + '" alt=""></div>' +
+        '<div class="photo-meta"><b>약도 이미지</b><span>오시는 길에 표시 중</span></div>' +
+        '<div class="photo-btns">' +
+        '<button type="button" data-act="pick-map">변경</button>' +
+        '<button type="button" data-act="del-map">삭제</button>' +
+        '</div></div>';
+    } else {
+      html += '<button type="button" class="add-row" data-act="pick-map">+ 약도 이미지 올리기</button>';
+    }
+
     html += '<p class="hint">사진은 고를 때 자동으로 가로 800px · JPEG로 줄여 넣어요. 파일이 너무 크면 다시 골라 달라고 알려드려요.</p>';
 
     box.innerHTML = html;
@@ -2249,7 +2281,34 @@
     if (tmap) tmap.addEventListener('click', function () {
       var c = state.ceremony;
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
-        '티맵이 바로 열리지 않으면 방금 복사된 주소를 검색창에 붙여넣어 주세요.', $('#venueAddr'));
+        '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
+    });
+
+    ['#gCall', '#bCall', '#gmCall', '#bfCall', '#bmCall'].forEach(function (sel) {
+      var el = $(sel);
+      if (!el) return;
+      el.addEventListener('click', function () {
+        var href = el.getAttribute('href') || '';
+        var num = href.replace(/^tel:/, '');
+        if (num) copyText(num, '전화 연결이 안 되면 복사된 번호(' + num + ')로 걸어 주세요.');
+      });
+    });
+
+    function autoGrow(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(el.scrollHeight + 4, el.id === 'fGreeting' ? 260 : 220) + 'px';
+    }
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.tagName === 'TEXTAREA' && e.target.closest('.edit-body')) {
+        autoGrow(e.target);
+      }
+    });
+    var editBtnEl = $('#openEditBtn');
+    if (editBtnEl) editBtnEl.addEventListener('click', function () {
+      setTimeout(function () {
+        document.querySelectorAll('.edit-body textarea').forEach(autoGrow);
+      }, 60);
     });
 
     document.addEventListener('click', function (e) {
@@ -2343,6 +2402,14 @@
         askPhoto(function (url) { draft.images.hero = url; renderPhotoEditor(); });
       } else if (act === 'clear-hero') {
         draft.images.hero = 'hero.jpg';
+        renderPhotoEditor();
+      } else if (act === 'pick-map') {
+        askPhoto(function (url) {
+          draft.images.map = url;
+          renderPhotoEditor();
+        });
+      } else if (act === 'del-map') {
+        draft.images.map = '';
         renderPhotoEditor();
       } else if (act === 'pick-gal') {
         askPhoto(function (url) {
