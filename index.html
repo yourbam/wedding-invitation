@@ -795,7 +795,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8"/></svg>
           주소 복사
         </button>
-        <a id="mapNaver" href="nmap://place?lat=35.8368204&lng=128.5441951&name=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4&appname=yourbam.github.io">
+        <a id="mapNaver" href="nmap://place?lat=35.8368204&lng=128.5441951&name=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4&appname=https://yourbam.github.io/wedding-invitation/">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 16V4h2l6 8V4h2v12h-2L6 8v8z"/></svg>
           네이버지도
         </a>
@@ -803,7 +803,7 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3.2c3.7 0 6.7 2.3 6.7 5.2S13.7 13.6 10 13.6c-.6 0-1.2-.05-1.7-.15L5.2 15.7l.6-3.1C4 11.5 3.3 10 3.3 8.4c0-2.9 3-5.2 6.7-5.2z"/></svg>
           카카오맵
         </a>
-        <a id="mapTmap" href="tmap://route?goalname=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4&goalx=128.5441951&goaly=35.8368204">
+        <a id="mapTmap" href="tmap://route?rGoName=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4&rGoX=128.5441951&rGoY=35.8368204">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M10 17s5.2-4.6 5.2-8.2A5.2 5.2 0 0 0 10 3.6a5.2 5.2 0 0 0-5.2 5.2C4.8 12.4 10 17 10 17z"/><circle cx="10" cy="8.7" r="1.9"/></svg>
           티맵
         </a>
@@ -1554,12 +1554,14 @@
     var query = [c.venue, c.address].filter(Boolean).join(' ') || [c.venue, c.hall, c.address].filter(Boolean).join(' ');
     var enc = encodeURIComponent(query);
     var naver = $('#mapNaver');
-    if (naver) naver.href = 'nmap://place?lat=35.8368204&lng=128.5441951&name=' + encodeURIComponent(c.venue || '라테라스') + '&appname=yourbam.github.io';
+    if (naver) naver.href = 'nmap://place?lat=35.8368204&lng=128.5441951&name=' + encodeURIComponent(c.venue || '라테라스') + '&appname=https://yourbam.github.io/wedding-invitation/';
     var kakao = $('#mapKakao');
     if (kakao) kakao.href = 'https://map.kakao.com/link/search/' + enc;
     var tmap = $('#mapTmap');
     if (tmap) {
-      tmap.href = 'tmap://route?goalname=' + encodeURIComponent(c.venue || '라테라스') + '&goalx=128.5441951&goaly=35.8368204';
+      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      var vn = encodeURIComponent(c.venue || '라테라스');
+      tmap.href = isIOS ? ('tmap://route?rGoName=' + vn + '&rGoX=128.5441951&rGoY=35.8368204') : ('tmap://route?goalname=' + vn + '&goalx=128.5441951&goaly=35.8368204');
     }
     var rBox = $('#roughMapBox');
     var rImg = $('#roughMapImg');
@@ -2190,6 +2192,8 @@
         var unlock = function () {
           document.removeEventListener('pointerdown', unlock, true);
           document.removeEventListener('touchstart', unlock, true);
+          document.removeEventListener('touchend', unlock, true);
+          document.removeEventListener('click', unlock, true);
           document.removeEventListener('keydown', unlock, true);
           if (userPausedBgm || !audio.paused) return;
           var p2 = audio.play();
@@ -2199,6 +2203,8 @@
         };
         document.addEventListener('pointerdown', unlock, true);
         document.addEventListener('touchstart', unlock, true);
+        document.addEventListener('touchend', unlock, true);
+        document.addEventListener('click', unlock, true);
         document.addEventListener('keydown', unlock, true);
       });
     }
