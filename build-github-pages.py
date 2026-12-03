@@ -289,7 +289,19 @@ copy_new = """    if (navigator.clipboard && navigator.clipboard.writeText) {
 """
 must(copy_src, copy_new)
 
-# ── 7. 자바스크립트가 돌기 전 정적 텍스트도 실제 값으로 ──────────
+# ── 7. 배경음악 mp3 연결 ────────────────────────────────────────
+if os.path.exists("downloads/wedding-gh-pages/bgm.mp3"):
+    plain = '<audio id="bgmAudio" loop preload="none" playsinline></audio>'
+    withsrc = '<audio id="bgmAudio" src="bgm.mp3" loop preload="none" playsinline></audio>'
+    if plain in html:
+        must(plain, withsrc)
+    elif 'id="bgmAudio" src="bgm.mp3"' not in html:
+        print("! audio 태그를 찾지 못했습니다", file=sys.stderr)
+        sys.exit(1)
+else:
+    print("! bgm.mp3 없음 → 배경음악 미연결", file=sys.stderr)
+
+# ── 8. 자바스크립트가 돌기 전 정적 텍스트도 실제 값으로 ──────────
 WEEK_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 import datetime
 d = datetime.date(*map(int, ceremony["date"].split("-")))
