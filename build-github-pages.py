@@ -267,6 +267,28 @@ must("""    if (tmap) tmap.addEventListener('click', function () {
         '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });""")
 
+# ── 6-1. 복사: HTTPS(깃허브 페이지)에서는 clipboard API 우선 ───────
+copy_old = """    if (legacyCopy(text)) { done(); return };
+    manual();
+  }
+"""
+copy_old = copy_old.replace("return }", "return }")
+copy_src = """    if (legacyCopy(text)) { done(); return; }
+    manual();
+  }
+"""
+copy_new = """    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        if (legacyCopy(text)) { done(); } else { manual(); }
+      });
+      return;
+    }
+    if (legacyCopy(text)) { done(); return; }
+    manual();
+  }
+"""
+must(copy_src, copy_new)
+
 # ── 7. 자바스크립트가 돌기 전 정적 텍스트도 실제 값으로 ──────────
 WEEK_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 import datetime

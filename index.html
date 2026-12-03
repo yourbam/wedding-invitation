@@ -1312,6 +1312,12 @@
         { duration: 4200 });
     };
 
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        if (legacyCopy(text)) { done(); } else { manual(); }
+      });
+      return;
+    }
     if (legacyCopy(text)) { done(); return; }
     manual();
   }
