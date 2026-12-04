@@ -969,6 +969,10 @@
     </form>
     <div class="gb-list" id="gbList"></div>
     <p class="gb-empty" id="gbEmpty" hidden>첫 축하 메시지를 남겨 주세요.</p>
+    <p class="gb-empty" id="gbMiniWrap" hidden style="margin-top:6px;">
+      미니앱 안에서는 외부 방명록을 불러올 수 없어요.<br>
+      <a id="gbAdminWebLink" href="https://yourbam.github.io/wedding-invitation/?admin=0327" style="color:var(--accent-deep);font-weight:600;text-decoration:underline;display:inline-block;margin-top:6px;">관리자 웹에서 방명록 보기 · 삭제하기</a>
+    </p>
   </section>
 
   <!-- RSVP -->
@@ -3019,6 +3023,12 @@
       .catch(function () {
         gbEntries = loadLocalGb();
         renderGuestbook();
+        var miniWrap = $('#gbMiniWrap');
+        if (miniWrap && !gbEntries.length) {
+          var emptyEl = $('#gbEmpty');
+          if (emptyEl) emptyEl.hidden = true;
+          miniWrap.hidden = false;
+        }
       });
   }
 
@@ -3047,6 +3057,10 @@
         if (btn) btn.disabled = false;
         if (data && data.ok) {
           toast('축하 메시지를 남겼어요.');
+          fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
+            method: 'POST',
+            body: '[새 방명록] ' + name + ': ' + message
+          }).catch(function () {});
           fetchGuestbook();
         } else {
           toast('등록하지 못했어요. 다시 시도해 주세요.');
