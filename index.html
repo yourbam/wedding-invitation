@@ -478,6 +478,16 @@
   }
   .foot-names{margin:0; font-family:var(--serif); font-size:12.5px; color:var(--ink-soft); letter-spacing:.04em}
   .foot-note{margin:6px 0 0; font-size:10.5px; color:var(--ink-soft); opacity:.75; letter-spacing:.06em}
+  .share-row{margin-top:18px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap}
+  .share-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:9px 15px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--ink); font:inherit; font-size:12px; cursor:pointer;
+  }
+  .share-btn svg{width:14px; height:14px; opacity:.8}
+  .share-btn:active{background:var(--bg)}
+  .share-btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+  .share-btn.primary svg{opacity:1}
   .edit-link{
     margin-top:22px; display:inline-flex; align-items:center; gap:5px;
     background:none; border:0; padding:6px 8px; cursor:pointer;
@@ -1027,6 +1037,16 @@
   <footer class="footer">
     <p class="foot-names" id="footNames">최민준 · 형지혜</p>
     <p class="foot-note">먼 훗날 저희가 이 필름을 다시 꺼내 볼 때,<br>그날 함께 웃어 주신 여러분의 얼굴도 오래도록 기억하겠습니다.</p>
+    <div class="share-row">
+      <button class="share-btn" id="copyUrlBtn" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M4.5 13V5.5A2 2 0 0 1 6.5 3.5H14"/></svg>
+        청첩장 주소 복사
+      </button>
+      <button class="share-btn primary" id="nativeShareBtn" type="button">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="5" r="2"/><circle cx="5" cy="10" r="2"/><circle cx="15" cy="15" r="2"/><path d="M6.8 9.1l6.4-3.2M6.8 10.9l6.4 3.2"/></svg>
+        공유하기
+      </button>
+    </div>
   </footer>
 
 </div>
@@ -1931,6 +1951,32 @@
     var c = state.couple;
     setText('#footNames', [c.groom, c.bride].filter(Boolean).join(' · '));
   }
+
+  var SHARE_URL = 'https://yourbam.github.io/wedding-invitation/';
+  (function initShareButtons() {
+    var copyBtn = $('#copyUrlBtn');
+    var shareBtn = $('#nativeShareBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        copyText(SHARE_URL, '청첩장 주소가 복사되었어요');
+      });
+    }
+    if (shareBtn) {
+      shareBtn.addEventListener('click', function () {
+        var c = state.couple || {};
+        var title = [c.groom, c.bride].filter(Boolean).join(' ♥ ') + ' 결혼합니다';
+        var text = (c.dateText ? c.dateText + ' · ' : '') + (c.venue || '');
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: SHARE_URL }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            copyText(SHARE_URL, '청첩장 주소가 복사되었어요');
+          });
+        } else {
+          copyText(SHARE_URL, '청첩장 주소가 복사되었어요');
+        }
+      });
+    }
+  })();
 
   function updateRibbon() {
     var ribbon = $('#sampleRibbon');
