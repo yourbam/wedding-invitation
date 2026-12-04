@@ -156,12 +156,12 @@
     text-shadow:0 1px 12px rgba(0,0,0,.28);
   }
   .names{
-    margin:0; display:flex; align-items:center; justify-content:center; gap:12px;
+    margin:0; display:flex; align-items:center; justify-content:center; gap:14px;
     font-family:var(--serif); font-weight:400; font-size:clamp(32px,9.4vw,42px);
     letter-spacing:.03em; line-height:1.25;
     text-shadow:0 2px 22px rgba(0,0,0,.3);
   }
-  .names .heart{font-size:.52em; color:var(--hero-accent); transform:translateY(-.08em)}
+  .names .heart{font-size:.82em; line-height:1; display:inline-flex; align-items:center; color:var(--hero-accent); transform:translateY(-.03em)}
   .hero-date{
     margin:16px 0 0; font-size:13px; letter-spacing:.03em; color:rgba(255,255,255,.94);
   }
@@ -919,6 +919,16 @@
         <div class="tr-body"><b>주차</b><p id="trParking">대구공업대학교 2시간 무료주차
 (예식당일 주차 후 웨딩홀에 비치 된 등록기기에 차량번호를 등록하시면 2시간 무료주차 가능 미등록시 차주 본인 주차비부담)</p></div>
       </div>
+      <div class="tr-row" id="trCarRow">
+        <span class="tr-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16L7 4M16 16L13 4M10 6v2M10 11v2M10 15v1"/></svg></span>
+        <div class="tr-body"><b>자차 · 고속도로</b><p id="trCar">남대구 IC에서 본리동 방면으로 진입 후 1.5km 전방 우측
+내비게이션 '라테라스 웨딩' 또는 '대구공업대학교' 검색</p></div>
+      </div>
+      <div class="tr-row" id="trTrainRow">
+        <span class="tr-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="10" height="11" rx="2.5"/><path d="M5 9.5h10M7.5 14l-1.5 3M12.5 14l1.5 3M7.5 6.5h.01M12.5 6.5h.01"/></svg></span>
+        <div class="tr-body"><b>기차 (서대구역)</b><p id="trTrain">버스: (남측) 1승강장 남구2번 탑승 → 한국섬유개발연구원 앞 하차 후 726번 환승 → 대구공업대학1 정류소 하차
+택시: 약 11분 소요</p></div>
+      </div>
     </div>
   </section>
 
@@ -1213,7 +1223,9 @@
       "address": "대구 달서구 구마로 152",
       "subway": "1호선 서부정류장역 1번 출구 건너, 버스환승 또는 택시 (5분 소요)\n환승버스 618, 651, 518, 564, 726\n\n2호선 죽전역 2번출구, 버스 달서5 환승하여 대구공업대학교 앞 하차 (16분 소요)",
       "bus": "대구공업대학교1 - 726, 501, 518, 564, 651\n대구공업대학교2 - 651, 564, 726, 501, 518\n대구공업대학교 앞 - 618, 달서5, 653, 356\n더샵 달서센트럴아파트 정류장 - 356, 726, 156, 518, 달서5, 653",
-      "parking": "대구공업대학교 2시간 무료주차\n(예식당일 주차 후 웨딩홀에 비치 된 등록기기에 차량번호를 등록하시면 2시간 무료주차 가능 미등록시 차주 본인 주차비부담)"
+      "parking": "대구공업대학교 2시간 무료주차\n(예식당일 주차 후 웨딩홀에 비치 된 등록기기에 차량번호를 등록하시면 2시간 무료주차 가능 미등록시 차주 본인 주차비부담)",
+      "car": "남대구 IC에서 본리동 방면으로 진입 후 1.5km 전방 우측\n내비게이션 '라테라스 웨딩' 또는 '대구공업대학교' 검색",
+      "train": "버스: (남측) 1승강장 남구2번 탑승 → 한국섬유개발연구원 앞 하차 후 726번 환승 → 대구공업대학1 정류소 하차\n택시: 약 11분 소요"
     },
     greeting: {
       "headline": "115만 킬로의 필름처럼, 저희도 한평생을 함께 담아 가려 합니다.",
@@ -1800,6 +1812,10 @@
     setText('#trSubway', c.subway || '');
     setText('#trBus', c.bus || '');
     setText('#trParking', c.parking || '');
+    setText('#trCar', c.car || '');
+    setText('#trTrain', c.train || '');
+    if ($('#trCarRow')) $('#trCarRow').hidden = !c.car;
+    if ($('#trTrainRow')) $('#trTrainRow').hidden = !c.train;
 
     var query = [c.venue, c.address].filter(Boolean).join(' ') || [c.venue, c.hall, c.address].filter(Boolean).join(' ');
     var enc = encodeURIComponent(query);
