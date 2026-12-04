@@ -3348,7 +3348,7 @@
           if (btn) btn.disabled = false;
           if (data && data.ok) {
             toast('참석 여부가 전달되었어요. 감사합니다!');
-            var msg = '[참석 여부] ' + side + ' · ' + name + ' (' + attend + ' / ' + count + '명 / ' + meal + ')';
+            var msg = (data.duplicate ? '⚠️ [중복 이름 확인] ' : '') + '[참석 여부] ' + side + ' · ' + name + ' (' + attend + ' / ' + count + '명 / ' + meal + ')';
             if (memo) msg += '\n메모: ' + memo;
             fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
               method: 'POST',
