@@ -298,6 +298,7 @@
     padding:0; border:0; cursor:pointer; display:block; overflow:hidden;
     aspect-ratio:1/1; border-radius:9px; background:var(--soft);
   }
+  .g-item.wide-last{grid-column:1 / -1; aspect-ratio:16 / 10; margin-top:2px}
   .g-item img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .55s cubic-bezier(.22,.61,.36,1)}
   .g-item:active img{transform:scale(1.04)}
   .gallery-empty{
@@ -1328,6 +1329,25 @@
       };
     }
 
+    var galCount = readKey('wi_gal_count');
+    if (typeof galCount === 'number' && galCount >= 0) {
+      var splitGal = [];
+      for (var gi = 0; gi < galCount; gi++) {
+        var gItem = LS.get('wi_gal_' + gi);
+        if (typeof gItem === 'string' && gItem) splitGal.push(gItem);
+      }
+      s.images.gallery = splitGal;
+    } else if (images && Array.isArray(images.gallery) && images.gallery.length) {
+      // 기존 통짜 wi_images.gallery를 개별 키(wi_gal_0..)로 자동 분리 저장
+      try {
+        for (var mj = 0; mj < images.gallery.length; mj++) {
+          LS.set('wi_gal_' + mj, String(images.gallery[mj]));
+        }
+        LS.set('wi_gal_count', JSON.stringify(images.gallery.length));
+        LS.set(KEYS.images, JSON.stringify({ hero: s.images.hero, map: s.images.map || '', gallery: [] }));
+      } catch (e) {}
+    }
+
     var rsvp = readKey(KEYS.rsvp);
     if (typeof rsvp === 'string') s.rsvp = rsvp;
 
@@ -1675,7 +1695,7 @@
     galleryList.forEach(function (src, i) {
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'g-item';
+      btn.className = 'g-item' + (galleryList.length > 1 && i === galleryList.length - 1 ? ' wide-last' : '');
       btn.setAttribute('aria-label', '웨딩 사진 ' + (i + 1) + ' 크게 보기');
       btn.addEventListener('click', function () { openLightbox(i); });
       var img = document.createElement('img');
@@ -2160,11 +2180,11 @@
             var w = img.naturalWidth || img.width;
             var h = img.naturalHeight || img.height;
             var attempts = [
-              { maxW: 1080, q: 0.84 },
               { maxW: 1000, q: 0.78 },
-              { maxW: 900, q: 0.72 }
+              { maxW: 920, q: 0.72 },
+              { maxW: 840, q: 0.65 }
             ];
-            var targetMax = 190000;
+            var targetMax = 160000;
             var dataUrl = '';
             for (var i = 0; i < attempts.length; i++) {
               var a = attempts[i];
@@ -2220,7 +2240,16 @@
       LS.set(KEYS.greeting, JSON.stringify(draft.greeting));
       LS.set(KEYS.accounts, JSON.stringify(draft.accounts));
       LS.set(KEYS.theme, JSON.stringify(draft.theme));
-      LS.set(KEYS.images, JSON.stringify(draft.images));
+      var galList = Array.isArray(draft.images.gallery) ? draft.images.gallery : [];
+      var prevCount = readKey('wi_gal_count');
+      for (var si = 0; si < galList.length; si++) {
+        LS.set('wi_gal_' + si, String(galList[si]));
+      }
+      if (typeof prevCount === 'number' && prevCount > galList.length) {
+        for (var ri = galList.length; ri < prevCount; ri++) LS.remove('wi_gal_' + ri);
+      }
+      LS.set('wi_gal_count', JSON.stringify(galList.length));
+      LS.set(KEYS.images, JSON.stringify({ hero: draft.images.hero || 'hero.jpg', map: draft.images.map || '', gallery: [] }));
       LS.set(KEYS.rsvp, JSON.stringify(draft.rsvp || ''));
     } catch (e) {
       toast('저장 공간이 부족해요. 사진 수를 줄이고 다시 시도해 주세요.', { duration: 3600 });
