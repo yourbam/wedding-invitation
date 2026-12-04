@@ -3392,10 +3392,18 @@
               fetch(api + '?action=rsvp')
                 .then(function (r) { return r.json(); })
                 .then(function (sum) {
-                  if (sum && sum.ok && Number(sum.totalCount || 0) > 250) {
+                  var total = Number((sum && sum.totalCount) || 0);
+                  var mealTotal = Number((sum && sum.mealCount) || 0);
+                  var estCost = (mealTotal * 56000).toLocaleString();
+                  if (sum && sum.ok && total > 250) {
                     fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
                       method: 'POST',
-                      body: '🚨 [보증인원 250명 초과!] 현재 총 ' + sum.totalCount + '명 (식사 ' + (sum.mealCount || 0) + '명 · 예상 식대 ' + ((Number(sum.mealCount || 0) * 56000).toLocaleString()) + '원)'
+                      body: '🚨 [보증인원 250명 초과!] 현재 총 ' + total + '명 (식사 ' + mealTotal + '명 · 예상 식대 ' + estCost + '원)'
+                    }).catch(function () {});
+                  } else if (sum && sum.ok && total >= 220) {
+                    fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
+                      method: 'POST',
+                      body: '⚠️ [220명 돌파 · 업체 체크 권장] 현재 총 ' + total + '명 / 250명 (식사 ' + mealTotal + '명 · 예상 식대 ' + estCost + '원)'
                     }).catch(function () {});
                   }
                 })
