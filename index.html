@@ -130,8 +130,12 @@
     position:absolute; inset:12px; z-index:1; pointer-events:none;
     border:1px solid rgba(255,255,255,.22); border-radius:3px;
   }
+  .petal-canvas{
+    position:absolute; inset:0; width:100%; height:100%;
+    z-index:2; pointer-events:none;
+  }
   .hero-inner{
-    position:absolute; left:0; right:0; bottom:0; z-index:2;
+    position:absolute; left:0; right:0; bottom:0; z-index:3;
     padding:0 26px calc(34px + env(safe-area-inset-bottom));
     text-align:center; color:#fff;
   }
@@ -289,7 +293,7 @@
   .cd-item span{font-size:9.5px; letter-spacing:.14em; color:var(--ink-soft)}
 
   /* gallery */
-  .gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:24px}
+  .gallery{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:24px}
   .g-item{
     padding:0; border:0; cursor:pointer; display:block; overflow:hidden;
     aspect-ratio:1/1; border-radius:9px; background:var(--soft);
@@ -399,6 +403,44 @@
   .copy-btn:active{background:var(--accent-soft)}
   .acc-empty{margin:0; padding:12px 0; font-size:12px; color:var(--ink-soft)}
 
+  /* guestbook */
+  .gb-card{
+    border:1px solid var(--line); border-radius:18px; background:var(--card);
+    padding:18px 16px; margin-bottom:14px;
+  }
+  .gb-row{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px}
+  .gb-input,.gb-textarea{
+    width:100%; box-sizing:border-box; padding:10px 12px;
+    border:1px solid var(--line); border-radius:11px; background:var(--bg);
+    font:inherit; font-size:13px; color:var(--ink); outline:none;
+  }
+  .gb-input:focus,.gb-textarea:focus{border-color:var(--accent)}
+  .gb-textarea{min-height:74px; resize:vertical; line-height:1.6; margin-bottom:10px}
+  .gb-submit{
+    width:100%; height:42px; border:0; border-radius:11px; cursor:pointer;
+    background:var(--accent); color:#fff; font:inherit; font-size:13px; font-weight:500;
+  }
+  .gb-submit:disabled{opacity:.6; cursor:default}
+  .gb-list{display:grid; gap:10px}
+  .gb-item{
+    border:1px solid var(--line); border-radius:15px; background:var(--card);
+    padding:14px 15px;
+  }
+  .gb-item-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+  .gb-name{font-size:13px; font-weight:600; color:var(--ink)}
+  .gb-meta{display:flex; align-items:center; gap:8px; font-size:11px; color:var(--ink-soft)}
+  .gb-del{
+    border:1px solid var(--line); background:transparent; color:var(--ink-soft);
+    border-radius:8px; padding:3px 8px; font:inherit; font-size:11px; cursor:pointer;
+  }
+  .gb-msg{margin:0; font-size:13px; line-height:1.68; color:var(--ink); white-space:pre-line; word-break:keep-all}
+  .gb-empty{margin:12px 0 4px; text-align:center; font-size:12.5px; color:var(--ink-soft); line-height:1.7}
+  .gb-del-box{margin-top:10px; padding-top:10px; border-top:1px solid var(--line-soft); display:flex; gap:6px; align-items:center}
+  .gb-del-box input{flex:1; min-width:0; padding:7px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:12px; background:var(--bg); color:var(--ink)}
+  .gb-del-box button{padding:7px 11px; border-radius:8px; border:0; font:inherit; font-size:12px; cursor:pointer}
+  .gb-del-ok{background:#B84A39; color:#fff}
+  .gb-del-cancel{background:var(--soft); color:var(--ink-soft)}
+
   /* rsvp */
   .rsvp-card{
     border:1px solid var(--line); border-radius:20px; background:var(--card);
@@ -433,10 +475,12 @@
     position:fixed; inset:0; z-index:130; display:none;
     background:rgba(14,11,8,.95);
     -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
   .lb.open{display:flex; align-items:center; justify-content:center}
-  .lb-stage{position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:56px 0}
-  .lb img{max-width:100%; max-height:100%; object-fit:contain; display:block}
+  .lb-stage{position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:56px 0; touch-action:pan-y; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+  .lb img{max-width:100%; max-height:100%; object-fit:contain; display:block; pointer-events:none; -webkit-user-drag:none; -webkit-touch-callout:none}
   .lb-close{
     position:absolute; top:calc(12px + env(safe-area-inset-top)); right:12px;
     width:42px; height:42px; border-radius:50%; border:0; cursor:pointer;
@@ -683,6 +727,7 @@
     <div class="hero-media"><img id="heroImg" src="hero.jpg" alt="신랑 신부 웨딩 사진"></div>
     <div class="hero-shade"></div>
     <div class="hero-frame"></div>
+    <canvas class="petal-canvas" id="petalCanvas" aria-hidden="true"></canvas>
     <div class="hero-inner">
       <p class="hero-eyebrow">Wedding Invitation</p>
       <p class="hero-headline" id="heroHeadline">우리의 봄날에, 함께해 주세요</p>
@@ -906,6 +951,25 @@
     </div>
   </section>
 
+  <!-- GUESTBOOK -->
+  <section class="sec reveal" id="guestbookSec">
+    <div class="sec-head">
+      <p class="sec-label">Guestbook</p>
+      <h2 class="sec-title">축하의 한마디</h2>
+      <div class="orn"><i></i></div>
+    </div>
+    <form class="gb-card" id="gbForm">
+      <div class="gb-row">
+        <input class="gb-input" id="gbName" type="text" maxlength="20" placeholder="성함" required>
+        <input class="gb-input" id="gbPw" type="password" inputmode="numeric" maxlength="12" placeholder="비밀번호 (삭제용 4자리)" required>
+      </div>
+      <textarea class="gb-textarea" id="gbMsg" maxlength="300" placeholder="신랑 신부에게 따뜻한 축하 메시지를 남겨 주세요." required></textarea>
+      <button class="gb-submit" id="gbSubmitBtn" type="submit">축하 메시지 남기기</button>
+    </form>
+    <div class="gb-list" id="gbList"></div>
+    <p class="gb-empty" id="gbEmpty" hidden>첫 축하 메시지를 남겨 주세요.</p>
+  </section>
+
   <!-- RSVP -->
   <section class="sec" id="rsvpSec" hidden>
     <div class="sec-head">
@@ -1051,12 +1115,12 @@
       </div>
 
       <div class="group">
-        <h4>참석 여부 · 방명록</h4>
+        <h4>방명록 · 참석 여부 연결</h4>
         <div class="field">
-          <label for="fRsvp">네이버폼 · 구글폼 주소 (비우면 버튼이 숨겨져요)</label>
-          <input id="fRsvp" type="url" inputmode="url" placeholder="https://forms.gle/...">
+          <label for="fRsvp">구글 시트 웹앱 주소 (방명록) 또는 참석 여부 폼 주소</label>
+          <input id="fRsvp" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec">
         </div>
-        <p class="hint">하객이 참석 여부를 남길 수 있는 폼 링크를 넣어 주세요. 비워 두면 청첩장에 버튼이 나오지 않아요.</p>
+        <p class="hint">구글 시트 Apps Script 웹앱 주소를 넣으면 하객이 남긴 방명록이 실시간으로 저장되고, 관리자 비밀번호(0327) 또는 작성자 비밀번호로 삭제할 수 있어요.</p>
       </div>
 
       <div class="group" style="margin-bottom:6px">
@@ -1146,6 +1210,16 @@
           "bank": "국민은행",
           "number": "96389040950",
           "holder": "형지혜"
+        },
+        {
+          "bank": "대구은행(im뱅크)",
+          "number": "508104029330",
+          "holder": "형모환"
+        },
+        {
+          "bank": "대구은행(im뱅크)",
+          "number": "07208362156",
+          "holder": "이정숙"
         }
       ]
     },
@@ -1169,7 +1243,7 @@
       map: 'map.jpg',
       gallery: ["gallery1.jpg", "gallery2.jpg", "gallery3.jpg"]
     },
-    rsvp: ''
+    rsvp: "https://script.google.com/macros/s/AKfycbzYvnpReucS4ZVHC_gSV_MiA9FbpKR8ZarCTLtk6_nPN7YJSEDX1T2_1a5OJVuDpDnr/exec"
   };
 
   var ICON_COPY = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8"/></svg>';
@@ -1210,9 +1284,10 @@
   var lbIndex = 0;
   var cdTimer = null;
 
-  /* 사진 저장 한도: 한 장 60만 자 · 전체 180만 자 (localStorage 용량 보호) */
+  /* 사진 저장 한도: 한 장 60만 자 · 전체 450만 자 · 갤러리 최대 30장 */
   var IMAGE_LIMIT = 600000;
-  var TOTAL_IMAGE_LIMIT = 1800000;
+  var TOTAL_IMAGE_LIMIT = 4500000;
+  var MAX_GALLERY = 30;
 
   function loadState() {
     var s = deepClone(DEFAULTS);
@@ -1601,8 +1676,8 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'g-item';
-      btn.setAttribute('aria-label', '웨딩 사진 ' + (i + 1));
-      btn.style.cursor = 'default';
+      btn.setAttribute('aria-label', '웨딩 사진 ' + (i + 1) + ' 크게 보기');
+      btn.addEventListener('click', function () { openLightbox(i); });
       var img = document.createElement('img');
       img.src = src;
       img.alt = '웨딩 사진 ' + (i + 1);
@@ -1779,7 +1854,7 @@
     var sec = $('#rsvpSec');
     var link = $('#rsvpLink');
     var url = String(state.rsvp || '').trim();
-    var ok = /^https?:\/\//i.test(url);
+    var ok = /^https?:\/\//i.test(url) && !isAppsScriptUrl(url);
     if (sec) sec.hidden = !ok;
     if (link && ok) link.href = url;
   }
@@ -2058,16 +2133,17 @@
       html += '<button type="button" class="add-row" data-act="pick-map">+ 약도 이미지 올리기</button>';
     }
 
-    html += '<p class="hint">사진은 고를 때 자동으로 가로 800px · JPEG로 줄여 넣어요. 파일이 너무 크면 다시 골라 달라고 알려드려요.</p>';
+    html += '<p class="hint">사진은 최대 ' + MAX_GALLERY + '장까지, 고를 때 자동으로 알맞은 크기로 줄여 넣어요. 여러 장을 한 번에 고를 수 있어요.</p>';
 
     box.innerHTML = html;
   }
 
   var pendingPhoto = null;
-  function askPhoto(cb) {
+  function askPhoto(cb, allowMultiple) {
     pendingPhoto = cb;
     var input = $('#fileInput');
     if (!input) return;
+    input.multiple = !!allowMultiple;
     try { input.value = ''; } catch (e) {}
     input.click();
   }
@@ -2081,22 +2157,30 @@
         img.onerror = function () { reject(new Error('decode')); };
         img.onload = function () {
           try {
-            var maxW = 800;
             var w = img.naturalWidth || img.width;
             var h = img.naturalHeight || img.height;
-            var scale = Math.min(1, maxW / w);
-            var cw = Math.max(1, Math.round(w * scale));
-            var ch = Math.max(1, Math.round(h * scale));
-
-            var canvas = document.createElement('canvas');
-            canvas.width = cw;
-            canvas.height = ch;
-            var ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, cw, ch);
-            ctx.drawImage(img, 0, 0, cw, ch);
-
-            var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            var attempts = [
+              { maxW: 1080, q: 0.84 },
+              { maxW: 1000, q: 0.78 },
+              { maxW: 900, q: 0.72 }
+            ];
+            var targetMax = 190000;
+            var dataUrl = '';
+            for (var i = 0; i < attempts.length; i++) {
+              var a = attempts[i];
+              var scale = Math.min(1, a.maxW / w);
+              var cw = Math.max(1, Math.round(w * scale));
+              var ch = Math.max(1, Math.round(h * scale));
+              var canvas = document.createElement('canvas');
+              canvas.width = cw;
+              canvas.height = ch;
+              var ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, cw, ch);
+              ctx.drawImage(img, 0, 0, cw, ch);
+              dataUrl = canvas.toDataURL('image/jpeg', a.q);
+              if (dataUrl && dataUrl.length <= targetMax) break;
+            }
             if (!dataUrl || dataUrl.length < 30) { reject(new Error('encode')); return; }
             if (dataUrl.length > IMAGE_LIMIT) { reject(new Error('too-large')); return; }
             resolve(dataUrl);
@@ -2601,45 +2685,60 @@
           renderPhotoEditor();
         }
       } else if (act === 'add-gal') {
-        if (draft.images.gallery.length >= 9) {
-          toast('갤러리 사진은 9장까지 넣을 수 있어요.');
+        if (draft.images.gallery.length >= MAX_GALLERY) {
+          toast('갤러리 사진은 ' + MAX_GALLERY + '장까지 넣을 수 있어요.');
           return;
         }
-        askPhoto(function (url) {
-          draft.images.gallery.push(url);
+        askPhoto(function (urls) {
+          var list = Array.isArray(urls) ? urls : [urls];
+          var remain = MAX_GALLERY - draft.images.gallery.length;
+          if (remain <= 0) return;
+          list.slice(0, remain).forEach(function (u) {
+            draft.images.gallery.push(u);
+          });
           renderPhotoEditor();
-        });
+        }, true);
       }
     });
 
     var fileInput = $('#fileInput');
     if (fileInput) fileInput.addEventListener('change', function () {
-      var file = fileInput.files && fileInput.files[0];
+      var files = fileInput.files ? Array.prototype.slice.call(fileInput.files) : [];
       var cb = pendingPhoto;
+      var wasMultiple = !!fileInput.multiple;
       pendingPhoto = null;
-      if (!file || !cb) return;
-      if (!/^image\//.test(file.type || '')) {
+      if (!files.length || !cb) return;
+      var imageFiles = files.filter(function (f) { return /^image\//.test(f.type || ''); });
+      if (!imageFiles.length) {
         toast('사진 파일만 넣을 수 있어요.');
         return;
       }
-      toast('사진을 준비하고 있어요...', { duration: 1200 });
-      compressImage(file).then(function (dataUrl) {
+      if (!wasMultiple) imageFiles = [imageFiles[0]];
+      toast(imageFiles.length > 1 ? ('사진 ' + imageFiles.length + '장을 줄여서 넣고 있어요...') : '사진을 준비하고 있어요...', { duration: 2000 });
+      var results = [];
+      var chain = Promise.resolve();
+      imageFiles.forEach(function (f) {
+        chain = chain.then(function () {
+          return compressImage(f).then(function (dataUrl) {
+            results.push(dataUrl);
+          }).catch(function () {});
+        });
+      });
+      chain.then(function () {
+        if (!results.length) {
+          toast('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+          return;
+        }
         try {
-          cb(dataUrl);
+          cb(wasMultiple ? results : results[0]);
           var size = JSON.stringify(draft.images).length;
           if (size > TOTAL_IMAGE_LIMIT) {
             toast('사진 용량이 너무 커요. 사진을 몇 장 줄이거나 다시 골라 주세요.', { duration: 3600 });
           } else {
-            toast('사진을 넣었어요. 저장하면 청첩장에 반영돼요.');
+            toast(results.length > 1 ? ('사진 ' + results.length + '장을 넣었어요! 저장하면 청첩장에 반영돼요.') : '사진을 넣었어요. 저장하면 청첩장에 반영돼요.');
           }
         } catch (e) {
           toast('사진을 넣지 못했어요.');
-        }
-      }).catch(function (err) {
-        if (err && err.message === 'too-large') {
-          toast('사진 용량이 너무 커요. 다른 사진으로 다시 시도해 주세요.', { duration: 3200 });
-        } else {
-          toast('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.');
         }
       });
     });
@@ -2686,6 +2785,291 @@
     document.addEventListener('contextmenu', function (e) {
       if (e.target && e.target.tagName === 'IMG') e.preventDefault();
     });
+
+    startPetals();
+    initGuestbook();
+  }
+
+  /* ─────────── 메인 꽃잎 흩날림 ─────────── */
+  function startPetals() {
+    var canvas = $('#petalCanvas');
+    if (!canvas || !canvas.getContext) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var ctx = canvas.getContext('2d');
+    var petals = [];
+    var COUNT = 20;
+
+    function resize() {
+      var rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
+      var w = rect ? rect.width : window.innerWidth;
+      var h = rect ? rect.height : 600;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(w * dpr));
+      canvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: w, h: h };
+    }
+
+    var box = resize();
+    window.addEventListener('resize', function () { box = resize(); }, { passive: true });
+
+    function makePetal(randomY) {
+      var colors = [
+        'rgba(255, 224, 230, 0.78)',
+        'rgba(255, 240, 242, 0.72)',
+        'rgba(248, 210, 218, 0.68)'
+      ];
+      return {
+        x: Math.random() * box.w,
+        y: randomY ? Math.random() * box.h : -15 - Math.random() * 40,
+        r: 4.5 + Math.random() * 5,
+        vy: 0.45 + Math.random() * 0.65,
+        vx: -0.25 + Math.random() * 0.5,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.015 + Math.random() * 0.02,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.03,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      };
+    }
+
+    for (var i = 0; i < COUNT; i++) petals.push(makePetal(true));
+
+    function tick() {
+      ctx.clearRect(0, 0, box.w, box.h);
+      for (var i = 0; i < petals.length; i++) {
+        var p = petals[i];
+        p.sway += p.swaySpeed;
+        p.x += p.vx + Math.sin(p.sway) * 0.42;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > box.h + 20 || p.x < -30 || p.x > box.w + 30) {
+          petals[i] = makePetal(false);
+          continue;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ─────────── 방명록 ─────────── */
+  var GB_ADMIN_PW = '0327';
+  var GB_LOCAL_KEY = 'wi_guestbook_local';
+  var gbEntries = [];
+
+  function isAppsScriptUrl(url) {
+    return /^https:\/\/script\.google\.com\/macros\/s\//i.test(String(url || '').trim());
+  }
+
+  function loadLocalGb() {
+    try {
+      var raw = window.localStorage.getItem(GB_LOCAL_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function saveLocalGb(list) {
+    try { window.localStorage.setItem(GB_LOCAL_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function renderGuestbook() {
+    var listEl = $('#gbList');
+    var emptyEl = $('#gbEmpty');
+    if (!listEl || !emptyEl) return;
+    listEl.innerHTML = '';
+    if (!gbEntries.length) {
+      emptyEl.hidden = false;
+      return;
+    }
+    emptyEl.hidden = true;
+    gbEntries.forEach(function (item) {
+      var card = document.createElement('div');
+      card.className = 'gb-item';
+
+      var head = document.createElement('div');
+      head.className = 'gb-item-head';
+      var nameEl = document.createElement('span');
+      nameEl.className = 'gb-name';
+      nameEl.textContent = item.name || '하객';
+
+      var meta = document.createElement('div');
+      meta.className = 'gb-meta';
+      var dateEl = document.createElement('span');
+      dateEl.textContent = item.date || '';
+      var delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'gb-del';
+      delBtn.textContent = '삭제';
+
+      meta.appendChild(dateEl);
+      meta.appendChild(delBtn);
+      head.appendChild(nameEl);
+      head.appendChild(meta);
+
+      var msgEl = document.createElement('p');
+      msgEl.className = 'gb-msg';
+      msgEl.textContent = item.message || '';
+
+      card.appendChild(head);
+      card.appendChild(msgEl);
+
+      delBtn.addEventListener('click', function () {
+        var existing = card.querySelector('.gb-del-box');
+        if (existing) { existing.remove(); return; }
+        var box = document.createElement('div');
+        box.className = 'gb-del-box';
+        var pwIn = document.createElement('input');
+        pwIn.type = 'password';
+        pwIn.placeholder = '작성자 또는 관리자 비밀번호';
+        var okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'gb-del-ok';
+        okBtn.textContent = '확인';
+        var cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'gb-del-cancel';
+        cancelBtn.textContent = '취소';
+        box.appendChild(pwIn);
+        box.appendChild(okBtn);
+        box.appendChild(cancelBtn);
+        card.appendChild(box);
+        pwIn.focus();
+
+        cancelBtn.addEventListener('click', function () { box.remove(); });
+        okBtn.addEventListener('click', function () {
+          var pw = pwIn.value.trim();
+          if (!pw) { toast('비밀번호를 입력해 주세요.'); return; }
+          deleteGuestbookEntry(item.id, pw);
+        });
+      });
+
+      listEl.appendChild(card);
+    });
+  }
+
+  function fetchGuestbook() {
+    var api = String(state.rsvp || '').trim();
+    if (!isAppsScriptUrl(api)) {
+      gbEntries = loadLocalGb();
+      renderGuestbook();
+      return;
+    }
+    fetch(api + '?action=list', { method: 'GET' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && Array.isArray(data.items)) {
+          gbEntries = data.items;
+          renderGuestbook();
+        }
+      })
+      .catch(function () {
+        gbEntries = loadLocalGb();
+        renderGuestbook();
+      });
+  }
+
+  function addGuestbookEntry(name, pw, message) {
+    var api = String(state.rsvp || '').trim();
+    var now = new Date();
+    var dateStr = now.getFullYear() + '.' + String(now.getMonth() + 1).padStart(2, '0') + '.' + String(now.getDate()).padStart(2, '0');
+    if (!isAppsScriptUrl(api)) {
+      var list = loadLocalGb();
+      list.unshift({ id: String(Date.now()), name: name, pw: pw, message: message, date: dateStr });
+      saveLocalGb(list);
+      gbEntries = list;
+      renderGuestbook();
+      toast('축하 메시지를 남겼어요. (구글 시트 연결 전 미리보기)');
+      return Promise.resolve();
+    }
+    var btn = $('#gbSubmitBtn');
+    if (btn) btn.disabled = true;
+    return fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'add', name: name, pw: pw, message: message, date: dateStr })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (btn) btn.disabled = false;
+        if (data && data.ok) {
+          toast('축하 메시지를 남겼어요.');
+          fetchGuestbook();
+        } else {
+          toast('등록하지 못했어요. 다시 시도해 주세요.');
+        }
+      })
+      .catch(function () {
+        if (btn) btn.disabled = false;
+        toast('연결 상태를 확인해 주세요.');
+      });
+  }
+
+  function deleteGuestbookEntry(id, pw) {
+    var api = String(state.rsvp || '').trim();
+    if (!isAppsScriptUrl(api)) {
+      var list = loadLocalGb();
+      var idx = list.findIndex(function (x) { return String(x.id) === String(id); });
+      if (idx === -1) return;
+      if (pw !== GB_ADMIN_PW && pw !== String(list[idx].pw || '')) {
+        toast('비밀번호가 맞지 않아요.');
+        return;
+      }
+      list.splice(idx, 1);
+      saveLocalGb(list);
+      gbEntries = list;
+      renderGuestbook();
+      toast('방명록을 삭제했어요.');
+      return;
+    }
+    fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'delete', id: id, pw: pw })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          toast('방명록을 삭제했어요.');
+          fetchGuestbook();
+        } else {
+          toast('비밀번호가 맞지 않아요.');
+        }
+      })
+      .catch(function () {
+        toast('삭제하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      });
+  }
+
+  function initGuestbook() {
+    var form = $('#gbForm');
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = ($('#gbName') ? $('#gbName').value : '').trim();
+        var pw = ($('#gbPw') ? $('#gbPw').value : '').trim();
+        var msg = ($('#gbMsg') ? $('#gbMsg').value : '').trim();
+        if (!name || !pw || !msg) {
+          toast('성함, 비밀번호, 메시지를 모두 입력해 주세요.');
+          return;
+        }
+        addGuestbookEntry(name, pw, msg).then(function () {
+          if ($('#gbName')) $('#gbName').value = '';
+          if ($('#gbPw')) $('#gbPw').value = '';
+          if ($('#gbMsg')) $('#gbMsg').value = '';
+        });
+      });
+    }
+    fetchGuestbook();
   }
 
   if (document.readyState === 'loading') {
