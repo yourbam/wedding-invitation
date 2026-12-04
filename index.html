@@ -1017,7 +1017,7 @@
             <option value="3">3명</option>
             <option value="4">4명</option>
             <option value="5">5명</option>
-            <option value="6">6명 이상</option>
+            <option value="custom">6명 이상 (직접 입력)</option>
           </select>
           <select class="gb-input" id="rsvpMeal">
             <option value="식사 함">식사 함</option>
@@ -1025,6 +1025,7 @@
             <option value="답례품 수령">답례품 수령</option>
           </select>
         </div>
+        <input class="gb-input" id="rsvpCustomCount" type="number" inputmode="numeric" min="6" max="99" placeholder="총 참석 인원수를 입력해 주세요 (예: 7)" hidden style="margin-top:8px;">
       </div>
 
       <textarea class="gb-textarea" id="rsvpMemo" maxlength="200" placeholder="전하실 말씀이 있다면 적어 주세요 (선택)" style="min-height:58px;margin-top:4px;"></textarea>
@@ -3307,6 +3308,16 @@
       });
     }
     var cmWrap = $('#rsvpCountMealWrap');
+    var countSel = $('#rsvpCount');
+    var customCountEl = $('#rsvpCustomCount');
+    if (countSel && customCountEl) {
+      countSel.addEventListener('change', function () {
+        var isCustom = (countSel.value === 'custom');
+        customCountEl.hidden = !isCustom;
+        customCountEl.style.display = isCustom ? '' : 'none';
+        if (isCustom) customCountEl.focus();
+      });
+    }
     bindSeg('#rsvpSideGroup', function (v) { side = v; });
     bindSeg('#rsvpAttendGroup', function (v) {
       attend = v;
@@ -3322,7 +3333,19 @@
       if (!name) { toast('성함을 입력해 주세요.'); return; }
       var phone = ($('#rsvpPhone').value || '').trim();
       var noCountMeal = (attend !== '참석');
-      var count = noCountMeal ? 0 : (Number($('#rsvpCount').value || 1) || 1);
+      var count = 0;
+      if (!noCountMeal) {
+        if (countSel && countSel.value === 'custom') {
+          count = parseInt((customCountEl && customCountEl.value) || '', 10);
+          if (!count || count < 6) {
+            toast('6명 이상 인원수를 숫자로 입력해 주세요.');
+            if (customCountEl) customCountEl.focus();
+            return;
+          }
+        } else {
+          count = Number((countSel && countSel.value) || 1) || 1;
+        }
+      }
       var meal = noCountMeal ? '해당 없음' : ($('#rsvpMeal').value || '식사 함');
       var memo = ($('#rsvpMemo').value || '').trim();
 
@@ -3379,6 +3402,7 @@
                 .catch(function () {});
             }
             form.reset();
+            if (customCountEl) { customCountEl.hidden = true; customCountEl.style.display = 'none'; }
             if (cmWrap) {
               cmWrap.hidden = (attend !== '참석');
               cmWrap.style.display = (attend === '참석') ? '' : 'none';
