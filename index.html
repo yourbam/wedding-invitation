@@ -930,8 +930,8 @@
       <h2 class="sec-title">마음 전하실 곳</h2>
       <div class="orn"><i></i></div>
     </div>
-    <div class="acc" id="acc-groom" hidden>
-      <button class="acc-head" id="accHead-groom" type="button" aria-expanded="false" aria-controls="accBody-groom">
+    <div class="acc open" id="acc-groom">
+      <button class="acc-head" id="accHead-groom" type="button" aria-expanded="true" aria-controls="accBody-groom">
         <span class="lbl">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 16.5s-6.3-3.9-6.3-8A3.4 3.4 0 0 1 10 5.9a3.4 3.4 0 0 1 6.3 2.6c0 4.1-6.3 8-6.3 8z"/></svg>
           신랑 측 계좌
@@ -1205,7 +1205,13 @@
       "message": "서로 다른 계절을 지나\n같은 봄을 마주하게 되었습니다.\n\n저희 두 사람, 이제 한 걸음씩\n같은 방향으로 걸어가려 합니다.\n\n부디 오셔서 저희의 첫걸음을\n따뜻하게 지켜봐 주세요."
     },
     accounts: {
-      "groom": [],
+      "groom": [
+        {
+          "bank": "국민은행",
+          "number": "68660201211636",
+          "holder": "최민준"
+        }
+      ],
       "bride": [
         {
           "bank": "국민은행",
@@ -1242,7 +1248,7 @@
     images: {
       hero: 'hero.jpg',
       map: 'map.jpg',
-      gallery: ["gallery1.jpg", "gallery2.jpg", "gallery3.jpg"]
+      gallery: ["gal_01.jpg", "gal_02.jpg", "gal_03.jpg", "gal_04.jpg", "gal_05.jpg", "gal_06.jpg", "gal_07.jpg", "gal_08.jpg", "gal_09.jpg", "gal_10.jpg", "gal_11.jpg", "gal_12.jpg", "gal_13.jpg", "gal_14.jpg", "gal_15.jpg", "gal_16.jpg", "gal_17.jpg", "gal_18.jpg", "gal_19.jpg", "gal_20.jpg", "gal_21.jpg"]
     },
     rsvp: "https://script.google.com/macros/s/AKfycbzYvnpReucS4ZVHC_gSV_MiA9FbpKR8ZarCTLtk6_nPN7YJSEDX1T2_1a5OJVuDpDnr/exec"
   };
@@ -1280,7 +1286,7 @@
   /* ─────────── 상태 ─────────── */
   var state;
   var draft = null;
-  var openAcc = { groom: false, bride: true };
+  var openAcc = { groom: true, bride: true };
   var galleryList = [];
   var lbIndex = 0;
   var cdTimer = null;

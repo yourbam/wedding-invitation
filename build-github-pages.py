@@ -10,16 +10,21 @@
 - 계좌는 실제 번호가 있는 것만 노출하고, 빈 계좌/계좌 없는 측은 숨긴다.
 - 약도 이미지(images.map)는 map.jpg로 함께 배포한다.
 """
+import base64
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
+
+MINI_APP_ID = "df11b272-ca12-4724-bcee-13441f1ead4e"
 
 SRC = "wedding-invitation/index.html"
 OUT = "downloads/wedding-gh-pages/index.html"
 WORK = "downloads/wedding-gh-pages-work"
 STATE_JSON = os.path.join(WORK, "state.json")
+WI_IMAGES_JSON = os.path.join(WORK, "wi_images.json")
 MAP_SRC = os.path.join(WORK, "map.jpg")
 MAP_OUT = "downloads/wedding-gh-pages/map.jpg"
 
@@ -57,12 +62,119 @@ FALLBACK = {
 }
 
 
+def read_saved_value(v):
+    """state get 결과의 값 → 실제 저장된 텍스트 (큰 값은 파일로 떨어진다)."""
+    if isinstance(v, dict) and v.get("omitted"):
+        path = v.get("saved_to", "")
+        if not path or not os.path.exists(path):
+            return None
+        raw = open(path, encoding="utf-8").read()
+        i = raw.find("{")
+        return raw[i:] if i >= 0 else raw
+    return v
+
+
+def state_values():
+    """키별로 따로 읽는다 (전체 조회는 too_large로 실패할 수 있음)."""
+    keys = ["wi_couple", "wi_ceremony", "wi_greeting", "wi_accounts",
+            "wi_theme", "wi_notices", "wi_rsvp", "wi_images"]
+    vals = {}
+    for k in keys:
+        p = subprocess.run(
+            ["mini-app", "state", "get", MINI_APP_ID, k],
+            capture_output=True, text=True
+        )
+        if p.returncode != 0:
+            print("· state get", k, "실패:", p.stderr.strip()[:120], file=sys.stderr)
+            continue
+        try:
+            res = json.loads(p.stdout)
+        except Exception as e:
+            print("· state get", k, "파싱 실패:", e, file=sys.stderr)
+            continue
+        values = res.get("data", {}).get("values", {})
+        if k in values:
+            vals[k] = values[k]
+    return vals
+
+
+def read_gallery_keys():
+    """미니앱이 사진을 1장씩 나눠 저장한 wi_gal_count / wi_gal_0..N 을 읽는다."""
+    def get_one(k):
+        p = subprocess.run(
+            ["mini-app", "state", "get", MINI_APP_ID, k],
+            capture_output=True, text=True
+        )
+        if p.returncode != 0:
+            return None
+        try:
+            res = json.loads(p.stdout)
+        except Exception:
+            return None
+        v = res.get("data", {}).get("values", {}).get(k)
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except Exception:
+                return v
+        return v
+
+    try:
+        n = int(str(get_one("wi_gal_count")).strip())
+    except Exception:
+        return []
+    items = []
+    for i in range(n):
+        v = get_one("wi_gal_%d" % i)
+        if isinstance(v, str) and v.strip():
+            items.append(v)
+    return items
+
+
 def load_state():
+    out = dict(FALLBACK)
+    try:
+        vals = state_values()
+        if not vals:
+            raise RuntimeError("저장값을 하나도 읽지 못했습니다")
+        for k in ("wi_couple", "wi_ceremony", "wi_greeting", "wi_accounts", "wi_theme", "wi_notices", "wi_rsvp"):
+            raw = vals.get(k)
+            if isinstance(raw, str):
+                try:
+                    out[k] = json.loads(raw)
+                except Exception:
+                    if raw:
+                        out[k] = raw
+            elif raw not in (None, ""):
+                out[k] = raw
+        wi = read_saved_value(vals.get("wi_images"))
+        if isinstance(wi, str):
+            try:
+                wi = json.loads(wi)
+            except Exception:
+                wi = None
+        if not isinstance(wi, dict) or not wi:
+            # 너무 커서 못 읽었을 때: 마지막으로 확보한 스냅샷
+            if os.path.exists(WI_IMAGES_JSON):
+                try:
+                    wi = json.load(open(WI_IMAGES_JSON, encoding="utf-8"))
+                    print("· wi_images: 최신 읽기 실패 → 스냅샷 사용", WI_IMAGES_JSON, file=sys.stderr)
+                except Exception as e:
+                    print("· wi_images 스냅샷 실패:", e, file=sys.stderr)
+        if isinstance(wi, dict) and wi:
+            out["wi_images"] = wi
+            print("· wi_images:", {k: (len(v) if hasattr(v, "__len__") else v) for k, v in wi.items()})
+        if os.path.exists(STATE_JSON):
+            s = json.load(open(STATE_JSON, encoding="utf-8"))
+            if "images" in s and s["images"] and not wi:
+                out["images"] = s["images"]
+        return out
+    except Exception as e:
+        print("· mini-app state get 실패, state.json 확인:", e, file=sys.stderr)
     if not os.path.exists(STATE_JSON):
         print("· state.json 없음 → FALLBACK 사용", file=sys.stderr)
-        return dict(FALLBACK)
+        return out
     s = json.load(open(STATE_JSON, encoding="utf-8"))
-    out = dict(FALLBACK)
     out.update({k: v for k, v in s.items() if v not in (None, "")})
     return out
 
@@ -93,6 +205,11 @@ couple.pop("groomFatherPhone", None)
 ceremony = dict(st["wi_ceremony"])
 greeting = dict(st["wi_greeting"])
 theme = st.get("wi_theme") if st.get("wi_theme") in ("ivory", "rose", "sage") else "ivory"
+notices = st.get("wi_notices") if isinstance(st.get("wi_notices"), list) and st.get("wi_notices") else [
+    {"title": "식사 안내", "body": "피로연장은 예식장 내 지정 홀에서 12:00 ~ 14:30 이용 가능합니다.\n정성스럽게 준비한 뷔페 식사를 맛있게 즐겨 주세요."},
+    {"title": "주차 안내", "body": "대구공업대학교 2시간 무료주차가 지원됩니다.\n웨딩홀 내 비치된 등록기기에 차량번호를 꼭 등록해 주세요."},
+    {"title": "답례품 안내", "body": "참석해 주신 모든 분들께 감사한 마음을 담아 작은 답례품을 준비했습니다.\n식사 후 출구 안내 데스크에서 꼭 받아 가세요."}
+]
 
 # 계좌: 번호가 실제로 있는 것만 (샘플/빈 계좌 노출 방지)
 accounts = {"groom": [], "bride": []}
@@ -107,9 +224,63 @@ for side in ("groom", "bride"):
 has_any_account = bool(accounts["groom"] or accounts["bride"])
 
 images = dict(st.get("images") or {})
-gallery = images.get("gallery") or ["gallery1.jpg", "gallery2.jpg", "gallery3.jpg"]
-has_map = os.path.exists(MAP_SRC)
-if not has_map and images.get("map"):
+
+OUTDIR = os.path.dirname(OUT)
+
+
+def save_data_url(s, base):
+    """미니앱에 저장된 data URL 사진을 배포용 파일로 떨어트린다."""
+    m = re.match(r"^data:image/([a-zA-Z0-9.+-]+);base64,(.*)$", str(s), re.S)
+    if not m:
+        return None
+    ext = m.group(1).lower()
+    if ext in ("jpeg", "jpg"):
+        ext = "jpg"
+    path = os.path.join(OUTDIR, base + "." + ext)
+    with open(path, "wb") as f:
+        f.write(base64.b64decode(m.group(2)))
+    print("· photo", path, os.path.getsize(path), "bytes")
+    return base + "." + ext
+
+
+# 미니앱 wi_images(지혜 님이 앱에서 올린 사진)를 그대로 살린다
+wi = st.get("wi_images") or {}
+hero_name = None
+if isinstance(wi.get("hero"), str) and wi["hero"].startswith("data:"):
+    hero_name = save_data_url(wi["hero"], "hero")
+map_name = None
+if isinstance(wi.get("map"), str) and wi["map"].startswith("data:"):
+    map_name = save_data_url(wi["map"], "map")
+gallery_names = []
+# 1) 미니앱이 한 장씩 나눠 저장한 사진(wi_gal_0..N) 우선
+gal_saved = read_gallery_keys()
+if gal_saved:
+    print("· wi_gal 사진", len(gal_saved), "장")
+for _i, _g in enumerate(gal_saved):
+    if _g.startswith("data:"):
+        _n = save_data_url(_g, "gal_%02d" % _i)
+        if _n:
+            gallery_names.append(_n)
+    elif re.match(r"^[\w.-]+\.(jpg|jpeg|png|webp)$", _g, re.I):
+        gallery_names.append(_g)
+# 2) 예전 통짜 wi_images.gallery (읽혔을 때만)
+if not gallery_names:
+    for _i, _g in enumerate(wi.get("gallery") or [], 1):
+        if isinstance(_g, str) and _g.startswith("data:"):
+            _n = save_data_url(_g, "gallery-%02d" % _i)
+            if _n:
+                gallery_names.append(_n)
+
+# 3) 미니앱이 지금 쓰는 파일형 갤러리(gal_01.jpg ~ gal_21.jpg)
+#    (wi_images 는 비워졌고 사진은 파일로 배포하므로 이 목록이 기준)
+GAL_FILES = ["gal_%02d.jpg" % i for i in range(1, 22)]
+if all(os.path.exists(os.path.join(OUTDIR, g)) for g in GAL_FILES):
+    gallery_names = GAL_FILES
+    print("· 갤러리: 파일", len(GAL_FILES), "장")
+
+gallery = gallery_names or images.get("gallery") or ["gallery1.jpg", "gallery2.jpg", "gallery3.jpg"]
+has_map = os.path.exists(MAP_SRC) or os.path.exists(MAP_OUT) or bool(map_name)
+if not os.path.exists(MAP_OUT) and images.get("map"):
     print("! images.map 은 있지만 map.jpg 가 없습니다", file=sys.stderr)
 
 OG_TITLE = "{g} ♥ {b} 결혼합니다".format(g=couple["groom"], b=couple["bride"])
@@ -173,13 +344,14 @@ defaults_new = (
     "    ceremony: " + js(ceremony, "    ").lstrip() + ",\n"
     "    greeting: " + js(greeting, "    ").lstrip() + ",\n"
     "    accounts: " + js(accounts, "    ").lstrip() + ",\n"
+    "    notices: " + js(notices, "    ").lstrip() + ",\n"
     "    theme: '" + theme + "',\n"
     "    images: {\n"
-    "      hero: 'hero.jpg',\n"
-    "      map: 'map.jpg',\n"
+    "      hero: '" + (hero_name or "hero.jpg") + "',\n"
+    "      map: '" + (map_name or "map.jpg") + "',\n"
     "      gallery: " + json.dumps(gallery, ensure_ascii=False) + "\n"
     "    },\n"
-    "    rsvp: ''\n"
+    "    rsvp: " + json.dumps(str(st.get("wi_rsvp") or "").strip(), ensure_ascii=False) + "\n"
     "  };\n\n"
 )
 html = html[:start] + defaults_new + html[end:]
@@ -213,11 +385,19 @@ else:
     must('id="accHead-bride" type="button" aria-expanded="false"',
          'id="accHead-bride" type="button" aria-expanded="true"')
 
-# 열림 상태 초기값도 계좌 유무에 맞춘다
-must("  var openAcc = { groom: true, bride: false };",
-     "  var openAcc = { groom: %s, bride: %s };" % (
-         "true" if accounts["groom"] else "false",
-         "true" if accounts["bride"] else "false"))
+# 열림 상태 초기값도 계좌 유무에 맞춘다 (요청: 기본 전체 펼침)
+import re as _re
+html = _re.sub(
+    r"  var openAcc = \{ groom: (?:true|false), bride: (?:true|false) \};",
+    "  var openAcc = { groom: %s, bride: %s };" % (
+        "true" if accounts["groom"] else "false",
+        "true" if accounts["bride"] else "false"),
+    html, count=1)
+if "var openAcc = { groom: %s, bride: %s }" % (
+        "true" if accounts["groom"] else "false",
+        "true" if accounts["bride"] else "false") not in html:
+    print("! openAcc 치환 실패", file=sys.stderr)
+    sys.exit(1)
 
 guard_old = """      box.classList.toggle('open', !!openAcc[side]);
       head.setAttribute('aria-expanded', openAcc[side] ? 'true' : 'false');
@@ -241,27 +421,43 @@ guard_new = """      box.classList.toggle('open', !!openAcc[side]);
 """
 must(guard_old, guard_new)
 
-# ── 6. 지도 앱 링크: 일반 모바일 브라우저용 ──────────────────────
+# ── 6. 지도 앱 링크: 일반 모바일 브라우저용 (앱 스킴 + 좌표) ─────
 from urllib.parse import quote
 query = " ".join(x for x in [ceremony["venue"], ceremony["address"]] if x)
 enc = quote(query, safe="")
+enc_venue = quote(ceremony["venue"] or "라테라스", safe="")
+NAVER_APP_URL = "nmap://place?lat=35.8368204&lng=128.5441951&name=" + enc_venue + "&appname=https://yourbam.github.io/wedding-invitation/"
+NAVER_WEB_URL = "https://m.map.naver.com/search2/search.naver?query=" + enc
+TMAP_APP_URL = "tmap://route?rGoName=" + enc_venue + "&rGoX=128.5441951&rGoY=35.8368204"
 
 must('<a id="mapNaver" href="https://m.map.naver.com/">',
-     '<a id="mapNaver" href="https://m.map.naver.com/search2/search.naver?query=' + enc + '" rel="noopener">')
+     '<a id="mapNaver" href="' + NAVER_APP_URL + '">')
 must('<a id="mapKakao" href="https://map.kakao.com/">',
      '<a id="mapKakao" href="https://map.kakao.com/link/search/' + enc + '" rel="noopener">')
 must('<a id="mapTmap" href="https://www.tmap.co.kr/">',
-     '<a id="mapTmap" href="tmap://route?goalname=' + enc + '">')
+     '<a id="mapTmap" href="' + TMAP_APP_URL + '">')
+
+must("    var naver = $('#mapNaver');\n    if (naver) naver.href = 'https://m.map.naver.com/search2/search.naver?query=' + enc;",
+     "    var naver = $('#mapNaver');\n    if (naver) naver.href = 'nmap://place?lat=35.8368204&lng=128.5441951&name=' + encodeURIComponent(c.venue || '라테라스') + '&appname=https://yourbam.github.io/wedding-invitation/';")
 
 must("    if (tmap) {\n      tmap.href = 'https://www.tmap.co.kr/';\n    }",
-     "    if (tmap) {\n      tmap.href = 'tmap://route?goalname=' + enc;\n    }")
+     "    if (tmap) {\n      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');\n      var vn = encodeURIComponent(c.venue || '라테라스');\n      tmap.href = isIOS ? ('tmap://route?rGoName=' + vn + '&rGoX=128.5441951&rGoY=35.8368204') : ('tmap://route?goalname=' + vn + '&goalx=128.5441951&goaly=35.8368204');\n    }")
 
 must("""    if (tmap) tmap.addEventListener('click', function () {
       var c = state.ceremony;
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
         '주소를 복사했어요. 앱 안에서는 티맵 바로 열기가 제한될 수 있어 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });""",
-     """    if (tmap) tmap.addEventListener('click', function () {
+     """    var naverBtn = $('#mapNaver');
+    if (naverBtn) naverBtn.addEventListener('click', function () {
+      var c = state.ceremony;
+      var q = encodeURIComponent([c.venue, c.address].filter(Boolean).join(' '));
+      setTimeout(function () {
+        if (!document.hidden) location.href = 'https://m.map.naver.com/search2/search.naver?query=' + q;
+      }, 1500);
+    });
+
+    if (tmap) tmap.addEventListener('click', function () {
       var c = state.ceremony;
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
         '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
@@ -364,8 +560,11 @@ print("wrote", OUT, orig_len, "->", len(html))
 
 # ── 8. 약도 이미지 복사 ──────────────────────────────────────────
 if has_map:
-    shutil.copyfile(MAP_SRC, MAP_OUT)
-    print("copied", MAP_OUT, os.path.getsize(MAP_OUT), "bytes")
+    if not map_name and os.path.exists(MAP_SRC):
+        shutil.copyfile(MAP_SRC, MAP_OUT)
+        print("copied", MAP_OUT, os.path.getsize(MAP_OUT), "bytes")
+    else:
+        print("map:", os.path.getsize(MAP_OUT) if os.path.exists(MAP_OUT) else "none", "bytes")
 else:
     print("! map.jpg 없음 → 약도 미포함", file=sys.stderr)
 
