@@ -871,11 +871,11 @@
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="9.5" height="10" rx="2"/><path d="M13 7V5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2v8"/></svg>
           주소 복사
         </button>
-        <a id="mapNaver" href="nmap://place?lat=35.8368204&lng=128.5441951&name=%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4&appname=https://yourbam.github.io/wedding-invitation/">
+        <a id="mapNaver" href="https://map.naver.com/p/search/%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4%20%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%9C%EA%B5%AC%20%EA%B5%AC%EB%A7%88%EB%A1%9C%20152" rel="noopener">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 16V4h2l6 8V4h2v12h-2L6 8v8z"/></svg>
           네이버지도
         </a>
-        <a id="mapKakao" href="https://map.kakao.com/link/search/%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4%20%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%9C%EA%B5%AC%20%EA%B5%AC%EB%A7%88%EB%A1%9C%20152" rel="noopener">
+        <a id="mapKakao" href="https://map.kakao.com/link/to/%EB%9D%BC%ED%85%8C%EB%9D%BC%EC%8A%A4,35.8368204,128.5441951" rel="noopener">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3.2c3.7 0 6.7 2.3 6.7 5.2S13.7 13.6 10 13.6c-.6 0-1.2-.05-1.7-.15L5.2 15.7l.6-3.1C4 11.5 3.3 10 3.3 8.4c0-2.9 3-5.2 6.7-5.2z"/></svg>
           카카오맵
         </a>
@@ -1789,9 +1789,9 @@
     var query = [c.venue, c.address].filter(Boolean).join(' ') || [c.venue, c.hall, c.address].filter(Boolean).join(' ');
     var enc = encodeURIComponent(query);
     var naver = $('#mapNaver');
-    if (naver) naver.href = 'nmap://place?lat=35.8368204&lng=128.5441951&name=' + encodeURIComponent(c.venue || '라테라스') + '&appname=https://yourbam.github.io/wedding-invitation/';
+    if (naver) naver.href = 'https://map.naver.com/p/search/' + enc;
     var kakao = $('#mapKakao');
-    if (kakao) kakao.href = 'https://map.kakao.com/link/search/' + enc;
+    if (kakao) kakao.href = 'https://map.kakao.com/link/to/' + encodeURIComponent(c.venue || '라테라스') + ',35.8368204,128.5441951';
     var tmap = $('#mapTmap');
     if (tmap) {
       var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
@@ -2573,19 +2573,10 @@
     });
 
     var tmap = $('#mapTmap');
-    var naverBtn = $('#mapNaver');
-    if (naverBtn) naverBtn.addEventListener('click', function () {
-      var c = state.ceremony;
-      var q = encodeURIComponent([c.venue, c.address].filter(Boolean).join(' '));
-      setTimeout(function () {
-        if (!document.hidden) location.href = 'https://m.map.naver.com/search2/search.naver?query=' + q;
-      }, 1500);
-    });
-
     if (tmap) tmap.addEventListener('click', function () {
       var c = state.ceremony;
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
-        '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
+        '주소를 복사했어요. 티맵이 바로 안 열리면 사파리에서 열거나 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });
 
     // 전화 링크(#gCall 등)는 iOS Safari 자동전화걸기 차단 팝업 방지를 위해 순수 <a href="tel:..."> 기본 동작만 사용

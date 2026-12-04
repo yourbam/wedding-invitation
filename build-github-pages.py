@@ -426,19 +426,19 @@ from urllib.parse import quote
 query = " ".join(x for x in [ceremony["venue"], ceremony["address"]] if x)
 enc = quote(query, safe="")
 enc_venue = quote(ceremony["venue"] or "라테라스", safe="")
-NAVER_APP_URL = "nmap://place?lat=35.8368204&lng=128.5441951&name=" + enc_venue + "&appname=https://yourbam.github.io/wedding-invitation/"
-NAVER_WEB_URL = "https://m.map.naver.com/search2/search.naver?query=" + enc
+NAVER_WEB_URL = "https://map.naver.com/p/search/" + enc
+KAKAO_WEB_URL = "https://map.kakao.com/link/to/" + enc_venue + ",35.8368204,128.5441951"
 TMAP_APP_URL = "tmap://route?rGoName=" + enc_venue + "&rGoX=128.5441951&rGoY=35.8368204"
 
 must('<a id="mapNaver" href="https://m.map.naver.com/">',
-     '<a id="mapNaver" href="' + NAVER_APP_URL + '">')
+     '<a id="mapNaver" href="' + NAVER_WEB_URL + '" rel="noopener">')
 must('<a id="mapKakao" href="https://map.kakao.com/">',
-     '<a id="mapKakao" href="https://map.kakao.com/link/search/' + enc + '" rel="noopener">')
+     '<a id="mapKakao" href="' + KAKAO_WEB_URL + '" rel="noopener">')
 must('<a id="mapTmap" href="https://www.tmap.co.kr/">',
      '<a id="mapTmap" href="' + TMAP_APP_URL + '">')
 
-must("    var naver = $('#mapNaver');\n    if (naver) naver.href = 'https://m.map.naver.com/search2/search.naver?query=' + enc;",
-     "    var naver = $('#mapNaver');\n    if (naver) naver.href = 'nmap://place?lat=35.8368204&lng=128.5441951&name=' + encodeURIComponent(c.venue || '라테라스') + '&appname=https://yourbam.github.io/wedding-invitation/';")
+must("    var naver = $('#mapNaver');\n    if (naver) naver.href = 'https://m.map.naver.com/search2/search.naver?query=' + enc;\n    var kakao = $('#mapKakao');\n    if (kakao) kakao.href = 'https://map.kakao.com/link/search/' + enc;",
+     "    var naver = $('#mapNaver');\n    if (naver) naver.href = 'https://map.naver.com/p/search/' + enc;\n    var kakao = $('#mapKakao');\n    if (kakao) kakao.href = 'https://map.kakao.com/link/to/' + encodeURIComponent(c.venue || '라테라스') + ',35.8368204,128.5441951';")
 
 must("    if (tmap) {\n      tmap.href = 'https://www.tmap.co.kr/';\n    }",
      "    if (tmap) {\n      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');\n      var vn = encodeURIComponent(c.venue || '라테라스');\n      tmap.href = isIOS ? ('tmap://route?rGoName=' + vn + '&rGoX=128.5441951&rGoY=35.8368204') : ('tmap://route?goalname=' + vn + '&goalx=128.5441951&goaly=35.8368204');\n    }")
@@ -448,19 +448,10 @@ must("""    if (tmap) tmap.addEventListener('click', function () {
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
         '주소를 복사했어요. 앱 안에서는 티맵 바로 열기가 제한될 수 있어 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });""",
-     """    var naverBtn = $('#mapNaver');
-    if (naverBtn) naverBtn.addEventListener('click', function () {
-      var c = state.ceremony;
-      var q = encodeURIComponent([c.venue, c.address].filter(Boolean).join(' '));
-      setTimeout(function () {
-        if (!document.hidden) location.href = 'https://m.map.naver.com/search2/search.naver?query=' + q;
-      }, 1500);
-    });
-
-    if (tmap) tmap.addEventListener('click', function () {
+     """    if (tmap) tmap.addEventListener('click', function () {
       var c = state.ceremony;
       copyText([c.venue, c.hall, c.address].filter(Boolean).join(' '),
-        '주소를 복사했어요. 티맵이 열리지 않으면 붙여넣어 검색해 주세요.', $('#venueAddr'));
+        '주소를 복사했어요. 티맵이 바로 안 열리면 사파리에서 열거나 붙여넣어 검색해 주세요.', $('#venueAddr'));
     });""")
 
 # ── 6-1. 복사: HTTPS(깃허브 페이지)에서는 clipboard API 우선 ───────
