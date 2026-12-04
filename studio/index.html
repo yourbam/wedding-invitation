@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유어밤마켓 · 슬라이더 청첩장 스튜디오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f2ef;
+    --panel: #ffffff;
+    --line: #e4e0da;
+    --ink: #22201e;
+    --muted: #78726a;
+    --accent: #9d6b53;
+    --accent-bg: #f8f1ed;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Pretendard', 'Gowun Dodum', sans-serif;
+    background: var(--bg); color: var(--ink);
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header {
+    height: 54px; background: var(--panel); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+    flex-shrink: 0;
+  }
+  .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: wait; }
+
+  .workspace {
+    display: flex; flex: 1; overflow: hidden;
+  }
+  .left-tools {
+    width: 220px; background: var(--panel); border-right: 1px solid var(--line);
+    padding: 14px; overflow-y: auto; flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    margin: 14px 0 8px; letter-spacing: .5px;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .layer-item {
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+    margin-bottom: 6px; font-size: 12.5px; cursor: pointer; background: #fff;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .layer-item.active { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+
+  .canvas-area {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; overflow: auto; position: relative;
+  }
+  .canvas-toolbar {
+    margin-bottom: 10px; display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--muted);
+  }
+  .a4-wrap {
+    position: relative;
+    width: 891px; height: 630px; /* 297:210 x3 px */
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,.10);
+    user-select: none; overflow: hidden; flex-shrink: 0;
+  }
+  canvas#previewCanvas {
+    width: 100%; height: 100%; display: block; cursor: default;
+  }
+
+  .right-inspector {
+    width: 310px; background: var(--panel); border-left: 1px solid var(--line);
+    padding: 16px; overflow-y: auto; flex-shrink: 0;
+  }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field input[type="text"], .field input[type="number"], .field textarea, .field select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+    font-family: inherit; font-size: 13px; color: var(--ink); background: #fff;
+  }
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+  .hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 6px; }
+  .small-btn {
+    padding: 5px 9px; font-size: 11.5px; border-radius: 6px; border: 1px solid var(--line);
+    background: #faf9f7; cursor: pointer; font-weight: 600;
+  }
+  .small-btn:hover { background: #eeeae4; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💍 유어밤마켓 · 슬라이더 청첩장 스튜디오</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="sleeve_front">1. 겉면 앞 (표지·약도)</button>
+    <button class="tab-btn" data-tab="sleeve_back">2. 겉면 뒤 (모시는 글)</button>
+    <button class="tab-btn" data-tab="insert_front">3. 속지 앞 (일러스트)</button>
+    <button class="tab-btn" data-tab="insert_back">4. 속지 뒤 (편지지)</button>
+  </div>
+  <div class="actions">
+    <button class="btn" id="resetBtn">초기화</button>
+    <button class="btn primary" id="dlSleeveBtn">📄 겉면 양면 PDF 저장</button>
+    <button class="btn primary" id="dlInsertBtn">📄 속지 양면 PDF 저장</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="left-tools">
+    <div class="section-title">현재 화면 요소</div>
+    <div id="layerList"></div>
+
+    <div class="section-title">공통 설정</div>
+    <div class="toggle-row">
+      <span>칼선 가이드 보기</span>
+      <input type="checkbox" id="showGuidesChk" checked>
+    </div>
+    <div class="field">
+      <label>모바일 청첩장 QR 주소</label>
+      <input type="text" id="qrUrlInput" value="https://yourbam.github.io/wedding-invitation/">
+    </div>
+    <div class="field">
+      <label>속지 양면 프린터 보정 (mm)</label>
+      <input type="number" id="duplexOffsetInput" step="0.5" value="3.0">
+      <div class="hint">기본 +3.0mm (L6190 기준). 편지지가 오른쪽으로 치우치면 값을 줄이세요.</div>
+    </div>
+  </aside>
+
+  <main class="canvas-area">
+    <div class="canvas-toolbar">
+      <span>💡 <b>요소를 클릭하고 마우스로 드래그</b>하면 위치가 바로 움직여요 (칼선·등록마크는 고정!)</span>
+    </div>
+    <div class="a4-wrap">
+      <canvas id="previewCanvas" width="1782" height="1260"></canvas>
+    </div>
+  </main>
+
+  <aside class="right-inspector" id="inspector">
+    <div class="section-title">요소 편집</div>
+    <div id="inspectorBody">
+      <p class="hint">캔버스나 왼쪽 목록에서 수정할 글자·그림을 선택해 주세요.</p>
+    </div>
+  </aside>
+</div>
+
+<div id="qrHidden" style="display:none;"></div>
+
+<script>
+const A4_W_PT = 841.88977;
+const A4_H_PT = 595.27557;
+const PT_TO_MM = 25.4 / 72;
+const MM_TO_PT = 72 / 25.4;
+
+// Fonts list
+const FONTS = [
+  { name: "Gowun Batang", label: "고운 바탕 (감성 명조)" },
+  { name: "Gowun Dodum", label: "고운 돋움 (깔끔 고딕)" },
+  { name: "MaruBuri", label: "마루 부리 (세련 명조)" },
+  { name: "Pretendard", label: "프리텐다드 (모던 고딕)" },
+  { name: "Nanum Myeongjo", label: "나눔 명조 (클래식)" }
+];
+
+const DEFAULT_STATE = {
+  qrUrl: "https://yourbam.github.io/wedding-invitation/",
+  duplexOffsetMm: 3.0,
+  elements: [
+    // --- SLEEVE FRONT ---
+    { id: "sf_eng", tab: "sleeve_front", type: "text", label: "상단 영문", text: "WEDDING INVITATION", x: 502.5, y: 112, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.3 },
+    { id: "sf_names", tab: "sleeve_front", type: "text", label: "신랑 · 신부 이름", text: "최민준 ♥ 형지혜", x: 502.5, y: 455, font: "Gowun Batang", size: 22, color: "#000000", align: "center", lineHeight: 1.3 },
+    { id: "sf_info", tab: "sleeve_front", type: "text", label: "예식 일시 · 장소", text: "2027.03.27 SAT 12:30 PM\n대구 라테라스 웨딩 3층 라끄블랑홀", x: 502.5, y: 482, font: "Gowun Dodum", size: 10.5, color: "#000000", align: "center", lineHeight: 1.45 },
+    { id: "sf_loc_eng", tab: "sleeve_front", type: "text", label: "약도 영문 제목", text: "LOCATION & INFO", x: 219, y: 112, font: "Gowun Batang", size: 10.5, color: "#000000", align: "center", lineHeight: 1.3 },
+    { id: "sf_hall", tab: "sleeve_front", type: "text", label: "예식장 제목 · 주소", text: "라테라스 웨딩 3층 라끄블랑홀\n대구광역시 달서구 구마로 152  |  053-654-3322", x: 219, y: 142, font: "Gowun Dodum", size: 11, color: "#000000", align: "center", lineHeight: 1.5 },
+    { id: "sf_map", tab: "sleeve_front", type: "image", label: "약도 이미지", src: "assets/default_map.png", x: 223.4, y: 243, w: 187.2, h: 143.6 },
+    { id: "sf_trans", tab: "sleeve_front", type: "text", label: "교통 안내", text: "주차  |  대구공업대학교 내 500대 이상 동시 주차 가능\n자차  |  남대구 IC 본리동 방면 1.5km 전방 우측\n기차  |  서대구역 남구2 → 한국섬유개발연구원 → 726 환승\n지하철 | 1호선 성당못역 3번 도보 12분 · 2호선 죽전역 택시 6분\n버스  |  본리네거리 / 라테라스 하차 600 · 651 · 726 · 달서3", x: 136, y: 332, font: "Gowun Dodum", size: 6.8, color: "#000000", align: "left", lineHeight: 1.5 },
+    { id: "sf_qr", tab: "sleeve_front", type: "qr", label: "모바일 청첩장 QR", x: 218.4, y: 433, w: 72, h: 72 },
+    { id: "sf_qr_cap", tab: "sleeve_front", type: "text", label: "QR 안내 문구", text: "모바일 청첩장 & 참석 여부 확인", x: 218.4, y: 482, font: "Gowun Dodum", size: 8, color: "#000000", align: "center", lineHeight: 1.3 },
+
+    // --- SLEEVE BACK (already positioned behind back panel x=622.875) ---
+    { id: "sb_title", tab: "sleeve_back", type: "text", label: "모시는 글 제목", text: "모시는 글", x: 622.9, y: 168, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4 },
+    { id: "sb_body", tab: "sleeve_back", type: "text", label: "모시는 글 본문", text: "한 사람의 일생을 영화로 담으려면\n115만 킬로의 필름이 필요하다고 합니다.\n\n저희는 그 긴 필름에\n마주 앉아 저녁을 먹는 날도,\n서로의 눈가에 웃음 주름이 깊어지는 날도\n차곡차곡 담아 가려 합니다.\n\n그렇게 한평생을 함께하기로 약속하는 날,\n저희가 사랑하는 분들을 모시고 싶습니다.\n먼 훗날 둘이서 이날을 떠올리면\n반가운 얼굴부터 생각날 것 같습니다.", x: 622.9, y: 198, font: "Gowun Batang", size: 8.8, color: "#000000", align: "center", lineHeight: 1.55 },
+    { id: "sb_parents", tab: "sleeve_back", type: "text", label: "혼주 성함", text: "서남숙 의 아들  민준\n형모환 · 이정숙 의 딸 지혜", x: 622.9, y: 382, font: "Gowun Batang", size: 9.2, color: "#000000", align: "center", lineHeight: 1.6 },
+
+    // --- INSERT FRONT (left card x: 88.59..355.05, auto-mirrored to right card x: 460.36..726.82) ---
+    { id: "if_doodle", tab: "insert_front", type: "image", label: "신랑·신부 누끼 일러스트", src: "assets/default_doodle.png", x: 221.8, y: 268, w: 165, h: 248 },
+    { id: "if_bubble", tab: "insert_front", type: "image", label: "말풍선 (아이콘)", src: "assets/default_bubble.png", x: 244, y: 148, w: 88, h: 68, visible: true },
+    { id: "if_caption", tab: "insert_front", type: "text", label: "하단 감성 문구", text: "먼 훗날 저희가 이 필름을 다시 꺼내 볼 때,\n그날 함께 웃어 주신 여러분의 얼굴도\n오래도록 기억하겠습니다.", x: 221.8, y: 428, font: "Gowun Batang", size: 7.5, color: "#000000", align: "center", lineHeight: 1.5 },
+    { id: "if_pull", tab: "insert_front", type: "text", label: "손잡이 문구", text: "PULL ▶", x: 366.3, y: 277, font: "Gowun Dodum", size: 5.2, color: "#000000", align: "center", lineHeight: 1.2 },
+
+    // --- INSERT BACK (Letter) ---
+    { id: "ib_to", tab: "insert_back", type: "text", label: "To. 문구", text: "To.", x: 526.5, y: 132, font: "Gowun Batang", size: 9.5, color: "#000000", align: "left", lineHeight: 1.3 },
+    { id: "ib_from", tab: "insert_back", type: "text", label: "From. 문구", text: "From.", x: 526.5, y: 438, font: "Gowun Batang", size: 9.5, color: "#000000", align: "left", lineHeight: 1.3 }
+  ]
+};
+
+let state = JSON.parse(localStorage.getItem("yourbam_slider_studio_v1") || "null") || JSON.parse(JSON.stringify(DEFAULT_STATE));
+let currentTab = "sleeve_front";
+let selectedId = null;
+let imgCache = {};
+let qrCanvas = null;
+let guideImgInsert = null;
+let dragState = null;
+
+function saveState() {
+  localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
+}
+
+function loadImg(src) {
+  if (imgCache[src]) return imgCache[src];
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.onload = () => render();
+  im.src = src;
+  imgCache[src] = im;
+  return im;
+}
+
+function rebuildQR() {
+  const holder = document.getElementById("qrHidden");
+  holder.innerHTML = "";
+  new QRCode(holder, { text: state.qrUrl, width: 300, height: 300, correctLevel: QRCode.CorrectLevel.M });
+  setTimeout(() => {
+    const c = holder.querySelector("canvas");
+    if (c) { qrCanvas = c; render(); }
+    else {
+      const im = holder.querySelector("img");
+      if (im) { qrCanvas = im; render(); }
+    }
+  }, 50);
+}
+
+// Init assets
+guideImgInsert = loadImg("assets/insert_guide.png");
+state.elements.filter(e => e.type === "image").forEach(e => loadImg(e.src));
+document.getElementById("qrUrlInput").value = state.qrUrl;
+document.getElementById("duplexOffsetInput").value = state.duplexOffsetMm;
+rebuildQR();
+
+// Preload all web fonts before first crisp render
+document.fonts.ready.then(() => render());
+
+const canvas = document.getElementById("previewCanvas");
+const ctx = canvas.getContext("2d");
+
+function ptToPx(pt) { return pt * (canvas.width / A4_W_PT); }
+function pxToPt(px) { return px * (A4_W_PT / canvas.width); }
+
+function drawTextEl(c, el, dxPt = 0) {
+  if (el.visible === false) return;
+  const s = canvas.width / A4_W_PT; // 2.1166
+  c.save();
+  c.fillStyle = el.color || "#000000";
+  c.font = `${el.size * s}px "${el.font}", sans-serif`;
+  c.textAlign = el.align || "center";
+  c.textBaseline = "top";
+  const lines = (el.text || "").split("\n");
+  const lh = el.size * (el.lineHeight || 1.4) * s;
+  lines.forEach((ln, i) => {
+    c.fillText(ln, (el.x + dxPt) * s, el.y * s + i * lh);
+  });
+  c.restore();
+}
+
+function drawImageEl(c, el, dxPt = 0) {
+  if (el.visible === false) return;
+  const s = canvas.width / A4_W_PT;
+  if (el.type === "qr") {
+    if (qrCanvas) {
+      c.drawImage(qrCanvas, (el.x + dxPt - el.w/2) * s, (el.y - el.h/2) * s, el.w * s, el.h * s);
+    }
+    return;
+  }
+  const im = loadImg(el.src);
+  if (im && im.complete && im.naturalWidth > 0) {
+    c.drawImage(im, (el.x + dxPt - el.w/2) * s, (el.y - el.h/2) * s, el.w * s, el.h * s);
+  }
+}
+
+function drawGuides(c, tab) {
+  const s = canvas.width / A4_W_PT;
+  c.save();
+  if (tab === "sleeve_front") {
+    // Card outer 77.28..644.21, y 64.39..534.94, center fold 360.75
+    c.strokeStyle = "rgba(210, 140, 140, 0.55)";
+    c.lineWidth = 2;
+    c.setLineDash([8, 6]);
+    c.strokeRect(77.28 * s, 83.02 * s, 566.93 * s, 425.19 * s);
+    c.beginPath(); c.moveTo(360.75 * s, 60.34 * s); c.lineTo(360.75 * s, 530.89 * s); c.stroke();
+    // Window guide
+    c.strokeStyle = "rgba(220, 80, 80, 0.7)";
+    c.strokeRect(394.8 * s, 128 * s, 215.4 * s, 277.8 * s);
+  } else if (tab === "sleeve_back") {
+    c.strokeStyle = "rgba(220, 80, 80, 0.65)";
+    c.lineWidth = 2;
+    c.setLineDash([8, 6]);
+    // Window mirror on back panel
+    c.strokeRect((841.89 - 394.8 - 215.4) * s, 128 * s, 215.4 * s, 277.8 * s);
+  } else if (tab === "insert_front") {
+    if (guideImgInsert && guideImgInsert.complete) {
+      c.drawImage(guideImgInsert, 0, 0, canvas.width, canvas.height);
+    }
+  } else if (tab === "insert_back") {
+    const offPt = state.duplexOffsetMm * MM_TO_PT;
+    [88.59, 460.36].forEach(fbx => {
+      const bx = A4_W_PT - (fbx + 266.46) + offPt;
+      c.strokeStyle = "rgba(220, 80, 80, 0.45)";
+      c.lineWidth = 1.5;
+      c.setLineDash([6, 6]);
+      c.strokeRect(bx * s, 72.51 * s, 266.46 * s, 408.19 * s);
+    });
+  }
+  c.restore();
+}
+
+function drawInsertBackFrames(c) {
+  const s = canvas.width / A4_W_PT;
+  const offPt = state.duplexOffsetMm * MM_TO_PT;
+  const SY_TOP = 72.51, SC_W = 266.46, SC_H = 408.19;
+  c.save();
+  [88.59, 460.36].forEach(fbx => {
+    const bx = A4_W_PT - (fbx + SC_W) + offPt;
+    c.strokeStyle = "#D8D2CA";
+    c.lineWidth = 0.6 * s;
+    c.strokeRect((bx + 8*MM_TO_PT)*s, (SY_TOP + 8*MM_TO_PT)*s, (SC_W - 16*MM_TO_PT)*s, (SC_H - 16*MM_TO_PT)*s);
+    c.strokeStyle = "#BDB5AB";
+    for (let r = 0; r < 10; r++) {
+      const ly = SY_TOP + 32*MM_TO_PT + r * 9.5*MM_TO_PT;
+      c.beginPath();
+      c.moveTo((bx + 14*MM_TO_PT)*s, ly*s);
+      c.lineTo((bx + SC_W - 14*MM_TO_PT)*s, ly*s);
+      c.stroke();
+    }
+  });
+  c.restore();
+}
+
+function getElBBoxPt(el) {
+  const s = canvas.width / A4_W_PT;
+  if (el.type === "image" || el.type === "qr") {
+    return { x0: el.x - el.w/2, y0: el.y - el.h/2, x1: el.x + el.w/2, y1: el.y + el.h/2 };
+  }
+  ctx.save();
+  ctx.font = `${el.size * s}px "${el.font}", sans-serif`;
+  const lines = (el.text || "").split("\n");
+  let maxW = 20;
+  lines.forEach(ln => { maxW = Math.max(maxW, ctx.measureText(ln).width / s); });
+  ctx.restore();
+  const h = lines.length * el.size * (el.lineHeight || 1.4);
+  let x0 = el.x;
+  if (el.align === "center") x0 = el.x - maxW/2;
+  else if (el.align === "right") x0 = el.x - maxW;
+  return { x0: x0 - 4, y0: el.y - 4, x1: x0 + maxW + 4, y1: el.y + h + 4 };
+}
+
+function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getElementById("showGuidesChk").checked) {
+  targetCtx.clearRect(0, 0, canvas.width, canvas.height);
+  if (tab === "insert_back") drawInsertBackFrames(targetCtx);
+
+  const els = state.elements.filter(e => e.tab === tab);
+  const offPt = (tab === "insert_back") ? state.duplexOffsetMm * MM_TO_PT : 0;
+
+  els.forEach(el => {
+    if (el.type === "text") {
+      if (tab === "insert_back") {
+        // Mirror across both cards
+        const dx2 = -371.77;
+        drawTextEl(targetCtx, el, offPt - 3.0 * MM_TO_PT);
+        drawTextEl(targetCtx, el, offPt - 3.0 * MM_TO_PT + dx2);
+      } else {
+        drawTextEl(targetCtx, el, 0);
+        if (tab === "insert_front") drawTextEl(targetCtx, el, 371.77); // clone to right card
+      }
+    } else {
+      drawImageEl(targetCtx, el, 0);
+      if (tab === "insert_front") drawImageEl(targetCtx, el, 371.77);
+    }
+  });
+
+  if (includeGuides) drawGuides(targetCtx, tab);
+
+  // Selection box
+  if (includeGuides && selectedId) {
+    const sel = els.find(e => e.id === selectedId);
+    if (sel && sel.visible !== false) {
+      const b = getElBBoxPt(sel);
+      const s = canvas.width / A4_W_PT;
+      targetCtx.save();
+      targetCtx.strokeStyle = "#2563eb";
+      targetCtx.lineWidth = 2;
+      targetCtx.setLineDash([4, 4]);
+      targetCtx.strokeRect(b.x0*s, b.y0*s, (b.x1-b.x0)*s, (b.y1-b.y0)*s);
+      targetCtx.restore();
+    }
+  }
+}
+
+function refreshLayerList() {
+  const list = document.getElementById("layerList");
+  list.innerHTML = "";
+  const els = state.elements.filter(e => e.tab === currentTab);
+  els.forEach(el => {
+    const div = document.createElement("div");
+    div.className = "layer-item" + (el.id === selectedId ? " active" : "");
+    div.innerHTML = `<span>${el.label}</span><span style="font-size:11px;color:#999">${el.type === "text" ? "글자" : "그림"}</span>`;
+    div.onclick = () => { selectedId = el.id; refreshLayerList(); refreshInspector(); render(); };
+    list.appendChild(div);
+  });
+}
+
+function refreshInspector() {
+  const box = document.getElementById("inspectorBody");
+  const el = state.elements.find(e => e.id === selectedId);
+  if (!el) {
+    box.innerHTML = `<p class="hint">캔버스나 왼쪽 목록에서 수정할 글자·그림을 선택해 주세요.</p>`;
+    return;
+  }
+
+  if (el.type === "text") {
+    box.innerHTML = `
+      <div class="field"><label>내용</label><textarea id="inpText">${el.text}</textarea></div>
+      <div class="field"><label>글꼴</label><select id="inpFont">${FONTS.map(f => `<option value="${f.name}" ${el.font===f.name?"selected":""}>${f.label}</option>`).join("")}</select></div>
+      <div class="row3">
+        <div class="field"><label>크기</label><input type="number" id="inpSize" step="0.5" value="${el.size}"></div>
+        <div class="field"><label>줄간격</label><input type="number" id="inpLH" step="0.05" value="${el.lineHeight||1.4}"></div>
+        <div class="field"><label>색상</label><input type="color" id="inpColor" value="${el.color}" style="width:100%;height:34px;padding:2px;"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>정렬</label><select id="inpAlign"><option value="left" ${el.align==="left"?"selected":""}>왼쪽</option><option value="center" ${el.align==="center"?"selected":""}>가운데</option><option value="right" ${el.align==="right"?"selected":""}>오른쪽</option></select></div>
+        <div class="field"><label>X / Y 좌표</label><div class="row2"><input type="number" id="inpX" value="${Math.round(el.x)}"><input type="number" id="inpY" value="${Math.round(el.y)}"></div></div>
+      </div>
+    `;
+    const bind = (id, fn) => document.getElementById(id).oninput = e => { fn(e.target.value); saveState(); render(); };
+    bind("inpText", v => el.text = v);
+    bind("inpFont", v => el.font = v);
+    bind("inpSize", v => el.size = parseFloat(v) || 10);
+    bind("inpLH", v => el.lineHeight = parseFloat(v) || 1.4);
+    bind("inpColor", v => el.color = v);
+    bind("inpAlign", v => el.align = v);
+    bind("inpX", v => el.x = parseFloat(v) || 0);
+    bind("inpY", v => el.y = parseFloat(v) || 0);
+  } else if (el.type === "image") {
+    box.innerHTML = `
+      <div class="toggle-row"><span>화면에 표시</span><input type="checkbox" id="inpVis" ${el.visible!==false?"checked":""}></div>
+      <div class="field">
+        <label>새 이미지 올리기 (투명 PNG 권장)</label>
+        <input type="file" id="inpFile" accept="image/*">
+        <button class="small-btn" id="removeBgBtn" style="margin-top:6px;">🪄 흰 배경 자동 지우기 (간단 누끼)</button>
+      </div>
+      <div class="row2">
+        <div class="field"><label>가로 크기</label><input type="number" id="inpW" value="${Math.round(el.w)}"></div>
+        <div class="field"><label>세로 크기</label><input type="number" id="inpH" value="${Math.round(el.h)}"></div>
+      </div>
+      <div class="field"><label>비율 유지 크기 조절</label><input type="range" id="inpScale" min="30" max="300" value="${Math.round(el.w)}" style="width:100%;"></div>
+      <div class="row2">
+        <div class="field"><label>X 좌표</label><input type="number" id="inpX" value="${Math.round(el.x)}"></div>
+        <div class="field"><label>Y 좌표</label><input type="number" id="inpY" value="${Math.round(el.y)}"></div>
+      </div>
+    `;
+    document.getElementById("inpVis").onchange = e => { el.visible = e.target.checked; saveState(); render(); };
+    const ratio = el.h / el.w;
+    document.getElementById("inpScale").oninput = e => {
+      el.w = parseFloat(e.target.value);
+      el.h = Math.round(el.w * ratio);
+      document.getElementById("inpW").value = Math.round(el.w);
+      document.getElementById("inpH").value = Math.round(el.h);
+      saveState(); render();
+    };
+    document.getElementById("inpW").oninput = e => { el.w = parseFloat(e.target.value)||50; saveState(); render(); };
+    document.getElementById("inpH").oninput = e => { el.h = parseFloat(e.target.value)||50; saveState(); render(); };
+    document.getElementById("inpX").oninput = e => { el.x = parseFloat(e.target.value)||0; saveState(); render(); };
+    document.getElementById("inpY").oninput = e => { el.y = parseFloat(e.target.value)||0; saveState(); render(); };
+    document.getElementById("inpFile").onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        el.src = ev.target.result;
+        const im = new Image();
+        im.onload = () => {
+          el.h = Math.round(el.w * (im.naturalHeight / im.naturalWidth));
+          imgCache[el.src] = im;
+          saveState(); refreshInspector(); render();
+        };
+        im.src = el.src;
+      };
+      r.readAsDataURL(f);
+    };
+    document.getElementById("removeBgBtn").onclick = () => {
+      const im = loadImg(el.src);
+      if (!im || !im.complete) return;
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const cx = c.getContext("2d");
+      cx.drawImage(im, 0, 0);
+      const idata = cx.getImageData(0, 0, c.width, c.height);
+      const d = idata.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 235 && d[i+1] > 235 && d[i+2] > 235) d[i+3] = 0;
+      }
+      cx.putImageData(idata, 0, 0);
+      el.src = c.toDataURL("image/png");
+      loadImg(el.src);
+      saveState(); render();
+    };
+  } else if (el.type === "qr") {
+    box.innerHTML = `
+      <div class="field"><label>QR 크기</label><input type="number" id="inpW" value="${Math.round(el.w)}"></div>
+      <div class="row2">
+        <div class="field"><label>X 좌표</label><input type="number" id="inpX" value="${Math.round(el.x)}"></div>
+        <div class="field"><label>Y 좌표</label><input type="number" id="inpY" value="${Math.round(el.y)}"></div>
+      </div>
+      <p class="hint">QR 주소는 왼쪽 '공통 설정'에서 바꾸면 바로 반영돼요.</p>
+    `;
+    document.getElementById("inpW").oninput = e => { el.w = el.h = parseFloat(e.target.value)||50; saveState(); render(); };
+    document.getElementById("inpX").oninput = e => { el.x = parseFloat(e.target.value)||0; saveState(); render(); };
+    document.getElementById("inpY").oninput = e => { el.y = parseFloat(e.target.value)||0; saveState(); render(); };
+  }
+}
+
+// Mouse dragging on canvas
+canvas.addEventListener("mousedown", e => {
+  const rect = canvas.getBoundingClientRect();
+  const ptX = (e.clientX - rect.left) * (A4_W_PT / rect.width);
+  const ptY = (e.clientY - rect.top) * (A4_H_PT / rect.height);
+  const els = state.elements.filter(el => el.tab === currentTab && el.visible !== false);
+  let hit = null;
+  for (let i = els.length - 1; i >= 0; i--) {
+    const b = getElBBoxPt(els[i]);
+    if (ptX >= b.x0 && ptX <= b.x1 && ptY >= b.y0 && ptY <= b.y1) { hit = els[i]; break; }
+  }
+  selectedId = hit ? hit.id : null;
+  if (hit) dragState = { el: hit, startX: ptX, startY: ptY, origX: hit.x, origY: hit.y };
+  refreshLayerList();
+  refreshInspector();
+  render();
+});
+
+window.addEventListener("mousemove", e => {
+  if (!dragState) return;
+  const rect = canvas.getBoundingClientRect();
+  const ptX = (e.clientX - rect.left) * (A4_W_PT / rect.width);
+  const ptY = (e.clientY - rect.top) * (A4_H_PT / rect.height);
+  dragState.el.x = dragState.origX + (ptX - dragState.startX);
+  dragState.el.y = dragState.origY + (ptY - dragState.startY);
+  render();
+});
+
+window.addEventListener("mouseup", () => {
+  if (dragState) {
+    dragState = null;
+    saveState();
+    refreshInspector();
+  }
+});
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    selectedId = null;
+    refreshLayerList();
+    refreshInspector();
+    render();
+  };
+});
+
+document.getElementById("showGuidesChk").onchange = () => render();
+document.getElementById("qrUrlInput").oninput = e => { state.qrUrl = e.target.value; saveState(); rebuildQR(); };
+document.getElementById("duplexOffsetInput").oninput = e => { state.duplexOffsetMm = parseFloat(e.target.value) || 0; saveState(); render(); };
+document.getElementById("resetBtn").onclick = () => {
+  if (!confirm("모든 수정을 처음 상태로 되돌릴까요?")) return;
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState();
+  document.getElementById("qrUrlInput").value = state.qrUrl;
+  document.getElementById("duplexOffsetInput").value = state.duplexOffsetMm;
+  rebuildQR();
+  refreshLayerList();
+  refreshInspector();
+  render();
+};
+
+// High-res 300 DPI PDF Export keeping exact original registration marks + barcode!
+async function exportDuplexPDF(marksPdfUrl, frontTab, backTab, filename) {
+  const { PDFDocument } = PDFLib;
+  const marksBytes = await fetch(marksPdfUrl).then(r => r.arrayBuffer());
+  const pdfDoc = await PDFDocument.load(marksBytes);
+  while (pdfDoc.getPageCount() > 1) pdfDoc.removePage(1);
+
+  // Render high-res offscreen canvas (3508 x 2480 = 300 DPI A4 landscape)
+  const off = document.createElement("canvas");
+  off.width = 3508; off.height = 2480;
+  const octx = off.getContext("2d");
+
+  const origW = canvas.width, origH = canvas.height;
+  // Temporarily scale coordinate helper by rendering via scale factor
+  async function renderTabToPngBytes(tabName) {
+    octx.clearRect(0, 0, off.width, off.height);
+    octx.save();
+    octx.scale(off.width / origW, off.height / origH);
+    render(octx, tabName, false);
+    octx.restore();
+    return await fetch(off.toDataURL("image/png")).then(r => r.arrayBuffer());
+  }
+
+  const p1 = pdfDoc.getPage(0);
+  const png1 = await pdfDoc.embedPng(await renderTabToPngBytes(frontTab));
+  p1.drawImage(png1, { x: 0, y: 0, width: A4_W_PT, height: A4_H_PT });
+
+  const p2 = pdfDoc.addPage([A4_W_PT, A4_H_PT]);
+  const png2 = await pdfDoc.embedPng(await renderTabToPngBytes(backTab));
+  p2.drawImage(png2, { x: 0, y: 0, width: A4_W_PT, height: A4_H_PT });
+
+  const outBytes = await pdfDoc.save();
+  const blob = new Blob([outBytes], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+document.getElementById("dlSleeveBtn").onclick = async e => {
+  e.target.disabled = true; e.target.textContent = "PDF 만드는 중...";
+  try { await exportDuplexPDF("assets/sleeve_marks.pdf", "sleeve_front", "sleeve_back", "슬라이더청첩장_겉면_양면완성.pdf"); }
+  finally { e.target.disabled = false; e.target.textContent = "📄 겉면 양면 PDF 저장"; }
+};
+
+document.getElementById("dlInsertBtn").onclick = async e => {
+  e.target.disabled = true; e.target.textContent = "PDF 만드는 중...";
+  try { await exportDuplexPDF("assets/insert_marks.pdf", "insert_front", "insert_back", "슬라이더청첩장_속지_양면완성.pdf"); }
+  finally { e.target.disabled = false; e.target.textContent = "📄 속지 양면 PDF 저장"; }
+};
+
+refreshLayerList();
+render();
+</script>
+</body>
+</html>
