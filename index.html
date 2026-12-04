@@ -454,6 +454,24 @@
     background:var(--card); color:var(--ink-soft); font:inherit; font-size:12.5px; cursor:pointer;
   }
   .gb-page-btn.active{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+
+  /* rsvp form */
+  .rsvp-form-card{
+    border:1px solid var(--line); border-radius:16px; background:var(--card);
+    padding:18px 16px;
+  }
+  .rsvp-lbl{display:block; margin:12px 0 6px; font-size:11.5px; color:var(--ink-soft); letter-spacing:.03em}
+  .rsvp-lbl:first-child{margin-top:0}
+  .rsvp-segs{display:grid; gap:6px}
+  .rsvp-segs.cols2{grid-template-columns:1fr 1fr}
+  .rsvp-segs.cols3{grid-template-columns:1fr 1fr 1fr}
+  .rsvp-seg{
+    height:38px; border:1px solid var(--line); border-radius:10px;
+    background:var(--bg); color:var(--ink-soft); font:inherit; font-size:12.5px; cursor:pointer;
+  }
+  .rsvp-seg.active{
+    border-color:var(--accent); background:var(--accent); color:#fff; font-weight:600;
+  }
   .gb-del-box button{padding:7px 11px; border-radius:8px; border:0; font:inherit; font-size:12px; cursor:pointer}
   .gb-del-ok{background:#B84A39; color:#fff}
   .gb-del-cancel{background:var(--soft); color:var(--ink-soft)}
@@ -961,6 +979,55 @@
     <div class="notice-tabs" id="noticeTabs"></div>
     <div class="notice-track" id="noticeTrack"></div>
     <div class="notice-dots" id="noticeDots"></div>
+  </section>
+
+  <!-- RSVP FORM -->
+  <section class="sec reveal" id="rsvpFormSec">
+    <div class="sec-head">
+      <p class="sec-label">R.S.V.P</p>
+      <h2 class="sec-title">참석 여부 전하기</h2>
+      <div class="orn"><i></i></div>
+    </div>
+    <form class="rsvp-form-card" id="rsvpForm">
+      <span class="rsvp-lbl">어느 측 하객이신가요?</span>
+      <div class="rsvp-segs cols2" id="rsvpSideGroup">
+        <button class="rsvp-seg active" type="button" data-val="신랑측">신랑 측</button>
+        <button class="rsvp-seg" type="button" data-val="신부측">신부 측</button>
+      </div>
+
+      <span class="rsvp-lbl">참석 여부</span>
+      <div class="rsvp-segs cols3" id="rsvpAttendGroup">
+        <button class="rsvp-seg active" type="button" data-val="참석">참석</button>
+        <button class="rsvp-seg" type="button" data-val="불참">불참</button>
+        <button class="rsvp-seg" type="button" data-val="미정">미정</button>
+      </div>
+
+      <span class="rsvp-lbl">성함 · 연락처</span>
+      <div class="gb-row">
+        <input class="gb-input" id="rsvpName" type="text" maxlength="20" placeholder="성함 (필수)" required>
+        <input class="gb-input" id="rsvpPhone" type="tel" maxlength="20" placeholder="연락처 (선택)">
+      </div>
+
+      <span class="rsvp-lbl">참석 인원 (본인 포함) · 식사 여부</span>
+      <div class="gb-row">
+        <select class="gb-input" id="rsvpCount">
+          <option value="1">1명</option>
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4">4명</option>
+          <option value="5">5명</option>
+          <option value="6">6명 이상</option>
+        </select>
+        <select class="gb-input" id="rsvpMeal">
+          <option value="식사 함">식사 함</option>
+          <option value="식사 안 함">식사 안 함</option>
+          <option value="답례품 수령">답례품 수령</option>
+        </select>
+      </div>
+
+      <textarea class="gb-textarea" id="rsvpMemo" maxlength="200" placeholder="전하실 말씀이 있다면 적어 주세요 (선택)" style="min-height:58px;margin-top:4px;"></textarea>
+      <button class="gb-submit" id="rsvpSubmitBtn" type="submit">참석 여부 전달하기</button>
+    </form>
   </section>
 
   <!-- ACCOUNTS -->
@@ -3219,6 +3286,85 @@
         toast('연결 상태를 확인해 주세요.');
       });
   }
+
+  (function initRsvpForm() {
+    var form = $('#rsvpForm');
+    if (!form) return;
+    var side = '신랑측';
+    var attend = '참석';
+
+    function bindSeg(groupId, onPick) {
+      var g = $(groupId);
+      if (!g) return;
+      g.querySelectorAll('.rsvp-seg').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          g.querySelectorAll('.rsvp-seg').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          onPick(btn.getAttribute('data-val'));
+        });
+      });
+    }
+    bindSeg('#rsvpSideGroup', function (v) { side = v; });
+    bindSeg('#rsvpAttendGroup', function (v) { attend = v; });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = ($('#rsvpName').value || '').trim();
+      if (!name) { toast('성함을 입력해 주세요.'); return; }
+      var phone = ($('#rsvpPhone').value || '').trim();
+      var count = Number($('#rsvpCount').value || 1) || 1;
+      var meal = ($('#rsvpMeal').value || '식사 함');
+      var memo = ($('#rsvpMemo').value || '').trim();
+
+      var api = String(state.rsvp || '').trim();
+      if (!isAppsScriptUrl(api)) {
+        toast('연결된 시트 주소가 없어요.');
+        return;
+      }
+      var btn = $('#rsvpSubmitBtn');
+      if (btn) btn.disabled = true;
+
+      var now = new Date();
+      var pad = function (n) { return String(n).padStart(2, '0'); };
+      var dateStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+      fetch(api, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'rsvp',
+          side: side,
+          attend: attend,
+          name: name,
+          count: count,
+          meal: meal,
+          phone: phone,
+          memo: memo,
+          date: dateStr
+        })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (btn) btn.disabled = false;
+          if (data && data.ok) {
+            toast('참석 여부가 전달되었어요. 감사합니다!');
+            var msg = '[참석 여부] ' + side + ' · ' + name + ' (' + attend + ' / ' + count + '명 / ' + meal + ')';
+            if (memo) msg += '\n메모: ' + memo;
+            fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
+              method: 'POST',
+              body: msg
+            }).catch(function () {});
+            form.reset();
+          } else {
+            toast('전달하지 못했어요. 다시 시도해 주세요.');
+          }
+        })
+        .catch(function () {
+          if (btn) btn.disabled = false;
+          toast('연결 상태를 확인해 주세요.');
+        });
+    });
+  })();
 
   function deleteGuestbookEntry(id, pw) {
     var api = String(state.rsvp || '').trim();
