@@ -3310,7 +3310,7 @@
     bindSeg('#rsvpSideGroup', function (v) { side = v; });
     bindSeg('#rsvpAttendGroup', function (v) {
       attend = v;
-      if (cmWrap) cmWrap.hidden = (v === '불참');
+      if (cmWrap) cmWrap.hidden = (v !== '참석');
     });
 
     form.addEventListener('submit', function (e) {
@@ -3318,9 +3318,9 @@
       var name = ($('#rsvpName').value || '').trim();
       if (!name) { toast('성함을 입력해 주세요.'); return; }
       var phone = ($('#rsvpPhone').value || '').trim();
-      var isAbsent = (attend === '불참');
-      var count = isAbsent ? 0 : (Number($('#rsvpCount').value || 1) || 1);
-      var meal = isAbsent ? '해당 없음' : ($('#rsvpMeal').value || '식사 함');
+      var noCountMeal = (attend !== '참석');
+      var count = noCountMeal ? 0 : (Number($('#rsvpCount').value || 1) || 1);
+      var meal = noCountMeal ? '해당 없음' : ($('#rsvpMeal').value || '식사 함');
       var memo = ($('#rsvpMemo').value || '').trim();
 
       var api = String(state.rsvp || '').trim();
@@ -3355,7 +3355,7 @@
           if (btn) btn.disabled = false;
           if (data && data.ok) {
             toast('참석 여부가 전달되었어요. 감사합니다!');
-            var detail = isAbsent ? '불참' : (attend + ' / ' + count + '명 / ' + meal);
+            var detail = noCountMeal ? attend : (attend + ' / ' + count + '명 / ' + meal);
             var msg = (data.duplicate ? '⚠️ [중복 이름 확인] ' : '') + '[참석 여부] ' + side + ' · ' + name + ' (' + detail + ')';
             if (memo) msg += '\n메모: ' + memo;
             fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
@@ -3363,7 +3363,7 @@
               body: msg
             }).catch(function () {});
             form.reset();
-            if (cmWrap) cmWrap.hidden = (attend === '불참');
+            if (cmWrap) cmWrap.hidden = (attend !== '참석');
           } else {
             toast('전달하지 못했어요. 다시 시도해 주세요.');
           }
