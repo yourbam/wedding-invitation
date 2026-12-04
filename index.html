@@ -1008,21 +1008,23 @@
         <input class="gb-input" id="rsvpPhone" type="tel" maxlength="20" placeholder="연락처 (선택)">
       </div>
 
-      <span class="rsvp-lbl">참석 인원 (본인 포함) · 식사 여부</span>
-      <div class="gb-row">
-        <select class="gb-input" id="rsvpCount">
-          <option value="1">1명</option>
-          <option value="2">2명</option>
-          <option value="3">3명</option>
-          <option value="4">4명</option>
-          <option value="5">5명</option>
-          <option value="6">6명 이상</option>
-        </select>
-        <select class="gb-input" id="rsvpMeal">
-          <option value="식사 함">식사 함</option>
-          <option value="식사 안 함">식사 안 함</option>
-          <option value="답례품 수령">답례품 수령</option>
-        </select>
+      <div id="rsvpCountMealWrap">
+        <span class="rsvp-lbl">참석 인원 (본인 포함) · 식사 여부</span>
+        <div class="gb-row">
+          <select class="gb-input" id="rsvpCount">
+            <option value="1">1명</option>
+            <option value="2">2명</option>
+            <option value="3">3명</option>
+            <option value="4">4명</option>
+            <option value="5">5명</option>
+            <option value="6">6명 이상</option>
+          </select>
+          <select class="gb-input" id="rsvpMeal">
+            <option value="식사 함">식사 함</option>
+            <option value="식사 안 함">식사 안 함</option>
+            <option value="답례품 수령">답례품 수령</option>
+          </select>
+        </div>
       </div>
 
       <textarea class="gb-textarea" id="rsvpMemo" maxlength="200" placeholder="전하실 말씀이 있다면 적어 주세요 (선택)" style="min-height:58px;margin-top:4px;"></textarea>
@@ -3304,16 +3306,21 @@
         });
       });
     }
+    var cmWrap = $('#rsvpCountMealWrap');
     bindSeg('#rsvpSideGroup', function (v) { side = v; });
-    bindSeg('#rsvpAttendGroup', function (v) { attend = v; });
+    bindSeg('#rsvpAttendGroup', function (v) {
+      attend = v;
+      if (cmWrap) cmWrap.hidden = (v === '불참');
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = ($('#rsvpName').value || '').trim();
       if (!name) { toast('성함을 입력해 주세요.'); return; }
       var phone = ($('#rsvpPhone').value || '').trim();
-      var count = Number($('#rsvpCount').value || 1) || 1;
-      var meal = ($('#rsvpMeal').value || '식사 함');
+      var isAbsent = (attend === '불참');
+      var count = isAbsent ? 0 : (Number($('#rsvpCount').value || 1) || 1);
+      var meal = isAbsent ? '해당 없음' : ($('#rsvpMeal').value || '식사 함');
       var memo = ($('#rsvpMemo').value || '').trim();
 
       var api = String(state.rsvp || '').trim();
@@ -3348,13 +3355,15 @@
           if (btn) btn.disabled = false;
           if (data && data.ok) {
             toast('참석 여부가 전달되었어요. 감사합니다!');
-            var msg = (data.duplicate ? '⚠️ [중복 이름 확인] ' : '') + '[참석 여부] ' + side + ' · ' + name + ' (' + attend + ' / ' + count + '명 / ' + meal + ')';
+            var detail = isAbsent ? '불참' : (attend + ' / ' + count + '명 / ' + meal);
+            var msg = (data.duplicate ? '⚠️ [중복 이름 확인] ' : '') + '[참석 여부] ' + side + ' · ' + name + ' (' + detail + ')';
             if (memo) msg += '\n메모: ' + memo;
             fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
               method: 'POST',
               body: msg
             }).catch(function () {});
             form.reset();
+            if (cmWrap) cmWrap.hidden = (attend === '불참');
           } else {
             toast('전달하지 못했어요. 다시 시도해 주세요.');
           }
