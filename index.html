@@ -2892,6 +2892,20 @@
   var GB_LOCAL_KEY = 'wi_guestbook_local';
   var gbEntries = [];
 
+  function isGbAdmin() {
+    try {
+      var q = new URLSearchParams(window.location.search || '');
+      if (q.get('admin') === GB_ADMIN_PW) {
+        try { window.localStorage.setItem('wi_gb_admin', GB_ADMIN_PW); } catch (e) {}
+        return true;
+      }
+      if (window.localStorage.getItem('wi_gb_admin') === GB_ADMIN_PW) return true;
+      var editBtn = $('#openEditBtn');
+      if (editBtn && !editBtn.hidden && window.getComputedStyle(editBtn).display !== 'none') return true;
+    } catch (e) {}
+    return false;
+  }
+
   function isAppsScriptUrl(url) {
     return /^https:\/\/script\.google\.com\/macros\/s\//i.test(String(url || '').trim());
   }
@@ -2950,6 +2964,10 @@
       card.appendChild(msgEl);
 
       delBtn.addEventListener('click', function () {
+        if (isGbAdmin()) {
+          deleteGuestbookEntry(item.id, GB_ADMIN_PW);
+          return;
+        }
         var existing = card.querySelector('.gb-del-box');
         if (existing) { existing.remove(); return; }
         var box = document.createElement('div');
