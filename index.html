@@ -3310,7 +3310,10 @@
     bindSeg('#rsvpSideGroup', function (v) { side = v; });
     bindSeg('#rsvpAttendGroup', function (v) {
       attend = v;
-      if (cmWrap) cmWrap.hidden = (v !== '참석');
+      if (cmWrap) {
+        cmWrap.hidden = (v !== '참석');
+        cmWrap.style.display = (v === '참석') ? '' : 'none';
+      }
     });
 
     form.addEventListener('submit', function (e) {
@@ -3363,7 +3366,10 @@
               body: msg
             }).catch(function () {});
             form.reset();
-            if (cmWrap) cmWrap.hidden = (attend !== '참석');
+            if (cmWrap) {
+              cmWrap.hidden = (attend !== '참석');
+              cmWrap.style.display = (attend === '참석') ? '' : 'none';
+            }
           } else {
             toast('전달하지 못했어요. 다시 시도해 주세요.');
           }
