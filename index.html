@@ -3365,6 +3365,19 @@
               method: 'POST',
               body: msg
             }).catch(function () {});
+            if (!noCountMeal) {
+              fetch(api + '?action=rsvp')
+                .then(function (r) { return r.json(); })
+                .then(function (sum) {
+                  if (sum && sum.ok && Number(sum.totalCount || 0) > 250) {
+                    fetch('https://ntfy.sh/jihye-minjun-0327-gb9x', {
+                      method: 'POST',
+                      body: '🚨 [보증인원 250명 초과!] 현재 총 ' + sum.totalCount + '명 (식사 ' + (sum.mealCount || 0) + '명 · 예상 식대 ' + ((Number(sum.mealCount || 0) * 56000).toLocaleString()) + '원)'
+                    }).catch(function () {});
+                  }
+                })
+                .catch(function () {});
+            }
             form.reset();
             if (cmWrap) {
               cmWrap.hidden = (attend !== '참석');
