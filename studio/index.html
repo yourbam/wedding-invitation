@@ -153,6 +153,11 @@
 <div class="workspace">
   <aside class="left-tools">
     <div class="section-title">현재 화면 요소</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+      <button class="small-btn" id="addTextBtn" style="background:#f0fdf4; border-color:#bbf7d0; color:#15803d;">➕ 텍스트 추가</button>
+      <button class="small-btn" id="addImgBtn" style="background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;">🖼️ 사진 추가</button>
+    </div>
+    <input type="file" id="addImgInput" accept="image/*" style="display:none;">
     <div id="layerList"></div>
 
     <div class="section-title">공통 설정</div>
@@ -235,6 +240,11 @@ const FONTS = [
   { name: "Hi Melody", label: "하이 멜로디 (아기자기 · 무료)" },
   { name: "Cormorant Garamond", label: "Cormorant (영문 고급 명조 · 무료)" },
   { name: "Great Vibes", label: "Great Vibes (영문 필기체 · 무료)" }
+];
+
+const COLOR_PALETTE = [
+  "#000000", "#333333", "#6b655e", "#7c533e", "#9d6b53", "#b45309",
+  "#881337", "#be123c", "#d48296", "#3f6212", "#1e3a5f", "#ffffff"
 ];
 
 const DEFAULT_STATE = {
@@ -632,29 +642,45 @@ function refreshInspector() {
   }
 
   if (el.type === "text") {
+    const swatches = COLOR_PALETTE.map(c =>
+      `<button type="button" class="swatch-btn" data-color="${c}" style="width:24px;height:24px;border-radius:50%;border:2px solid ${el.color.toLowerCase()===c ? "#2563eb" : "#d6d3cd"};background:${c};cursor:pointer;padding:0;" title="${c}"></button>`
+    ).join("");
     box.innerHTML = `
       <div class="field"><label>내용</label><textarea id="inpText">${el.text}</textarea></div>
       <div class="field"><label>글꼴</label><select id="inpFont">${FONTS.map(f => `<option value="${f.name}" ${el.font===f.name?"selected":""}>${f.label}</option>`).join("")}</select></div>
-      <div class="row3">
+      <div class="row2">
         <div class="field"><label>크기</label><input type="number" id="inpSize" step="0.5" value="${el.size}"></div>
         <div class="field"><label>줄간격</label><input type="number" id="inpLH" step="0.05" value="${el.lineHeight||1.4}"></div>
-        <div class="field"><label>색상</label><input type="color" id="inpColor" value="${el.color}" style="width:100%;height:34px;padding:2px;"></div>
+      </div>
+      <div class="field">
+        <label>문구 색상표</label>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          ${swatches}
+          <input type="color" id="inpColor" value="${el.color}" title="직접 색 고르기" style="width:28px;height:26px;padding:0;border:1px solid #d6d3cd;border-radius:6px;cursor:pointer;">
+        </div>
       </div>
       <div class="row2">
         <div class="field"><label>정렬</label><select id="inpAlign"><option value="left" ${el.align==="left"?"selected":""}>왼쪽</option><option value="center" ${el.align==="center"?"selected":""}>가운데</option><option value="right" ${el.align==="right"?"selected":""}>오른쪽</option></select></div>
         <div class="field"><label>X / Y 좌표</label><div class="row2"><input type="number" id="inpX" value="${Math.round(el.x)}"><input type="number" id="inpY" value="${Math.round(el.y)}"></div></div>
       </div>
       <button class="small-btn" id="centerXBtn" style="margin-top:4px; background:#fff1f2; border-color:#fecdd3; color:#be123c;">↔️ 카드 가로 정중앙에 맞추기</button>
+      <button class="small-btn" id="delElBtn" style="margin-top:6px; background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🗑️ 이 요소 삭제</button>
     `;
     const bind = (id, fn) => document.getElementById(id).oninput = e => { fn(e.target.value); saveState(); render(); };
     bind("inpText", v => el.text = v);
     bind("inpFont", v => el.font = v);
     bind("inpSize", v => el.size = parseFloat(v) || 10);
     bind("inpLH", v => el.lineHeight = parseFloat(v) || 1.4);
-    bind("inpColor", v => el.color = v);
+    bind("inpColor", v => { el.color = v; });
     bind("inpAlign", v => el.align = v);
     bind("inpX", v => el.x = parseFloat(v) || 0);
     bind("inpY", v => el.y = parseFloat(v) || 0);
+    box.querySelectorAll(".swatch-btn").forEach(btn => {
+      btn.onclick = () => {
+        el.color = btn.dataset.color;
+        saveState(); refreshInspector(); render();
+      };
+    });
     document.getElementById("centerXBtn").onclick = () => {
       const { xList } = getCardCenters(el.tab, el.x);
       if (xList.length > 0) {
@@ -666,6 +692,11 @@ function refreshInspector() {
         render();
         setTimeout(() => { snapGuides.x = null; document.getElementById("alignBadge").style.display = "none"; render(); }, 1200);
       }
+    };
+    document.getElementById("delElBtn").onclick = () => {
+      state.elements = state.elements.filter(item => item.id !== el.id);
+      selectedId = null;
+      saveState(); refreshLayerList(); refreshInspector(); render();
     };
   } else if (el.type === "image") {
     box.innerHTML = `
@@ -687,6 +718,7 @@ function refreshInspector() {
         <div class="field"><label>Y 좌표</label><input type="number" id="inpY" value="${Math.round(el.y)}"></div>
       </div>
       <button class="small-btn" id="centerXBtn" style="margin-top:4px; background:#fff1f2; border-color:#fecdd3; color:#be123c;">↔️ 카드 가로 정중앙에 맞추기</button>
+      <button class="small-btn" id="delElBtn" style="margin-top:6px; background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🗑️ 이 요소 삭제</button>
     `;
     document.getElementById("inpVis").onchange = e => { el.visible = e.target.checked; saveState(); render(); };
     const ratio = el.h / el.w;
@@ -711,6 +743,11 @@ function refreshInspector() {
         render();
         setTimeout(() => { snapGuides.x = null; document.getElementById("alignBadge").style.display = "none"; render(); }, 1200);
       }
+    };
+    document.getElementById("delElBtn").onclick = () => {
+      state.elements = state.elements.filter(item => item.id !== el.id);
+      selectedId = null;
+      saveState(); refreshLayerList(); refreshInspector(); render();
     };
     document.getElementById("inpFile").onchange = e => {
       const f = e.target.files[0]; if (!f) return;
@@ -812,6 +849,46 @@ canvas.addEventListener("pointerup", () => {
     render();
   }
 });
+
+document.getElementById("addTextBtn").onclick = () => {
+  const centers = getCardCenters(currentTab, currentTab === "sleeve_front" ? 502.5 : 339.4);
+  const cx = centers.xList[0] || 420;
+  const id = "custom_txt_" + Date.now();
+  const newEl = {
+    id, tab: currentTab, type: "text", label: "새 텍스트",
+    text: "여기에 문구를 입력하세요", x: cx, y: 240,
+    font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4
+  };
+  state.elements.push(newEl);
+  selectedId = id;
+  saveState(); refreshLayerList(); refreshInspector(); render();
+};
+
+const addImgBtn = document.getElementById("addImgBtn");
+const addImgInput = document.getElementById("addImgInput");
+addImgBtn.onclick = () => addImgInput.click();
+addImgInput.onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const src = ev.target.result;
+    const im = new Image();
+    im.onload = () => {
+      const centers = getCardCenters(currentTab, currentTab === "sleeve_front" ? 502.5 : 339.4);
+      const cx = centers.xList[0] || 420;
+      const w = 120;
+      const h = Math.round(w * (im.naturalHeight / im.naturalWidth));
+      const id = "custom_img_" + Date.now();
+      imgCache[src] = im;
+      state.elements.push({ id, tab: currentTab, type: "image", label: "새 사진", src, x: cx, y: 260, w, h, visible: true });
+      selectedId = id;
+      saveState(); refreshLayerList(); refreshInspector(); render();
+    };
+    im.src = src;
+  };
+  r.readAsDataURL(f);
+  e.target.value = "";
+};
 
 document.getElementById("undoBtn").onclick = undo;
 document.getElementById("redoBtn").onclick = redo;
