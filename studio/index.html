@@ -647,7 +647,12 @@ function refreshInspector() {
     ).join("");
     box.innerHTML = `
       <div class="field"><label>내용</label><textarea id="inpText">${el.text}</textarea></div>
-      <div class="field"><label>글꼴</label><select id="inpFont">${FONTS.map(f => `<option value="${f.name}" ${el.font===f.name?"selected":""}>${f.label}</option>`).join("")}</select></div>
+      <div class="field">
+        <label>글꼴 (모양 미리보기 · 상업적 무료)</label>
+        <div id="fontPicker" style="max-height:190px; overflow-y:auto; border:1px solid var(--line); border-radius:7px; padding:4px; background:#faf9f7; display:grid; grid-template-columns:1fr; gap:4px;">
+          ${FONTS.map(f => `<button type="button" class="font-opt-btn" data-font="${f.name}" style="text-align:left; padding:7px 10px; border-radius:6px; border:1px solid ${el.font===f.name ? "var(--accent)" : "#e4e0da"}; background:${el.font===f.name ? "var(--accent-bg)" : "#fff"}; font-family:'${f.name}', sans-serif; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;"><span>${f.label.split(" (")[0]}</span><span style="font-family:Pretendard,sans-serif; font-size:11px; color:#78726a;">${(f.label.split(" (")[1]||"").replace(")","")}</span></button>`).join("")}
+        </div>
+      </div>
       <div class="row2">
         <div class="field"><label>크기</label><input type="number" id="inpSize" step="0.5" value="${el.size}"></div>
         <div class="field"><label>줄간격</label><input type="number" id="inpLH" step="0.05" value="${el.lineHeight||1.4}"></div>
@@ -668,13 +673,18 @@ function refreshInspector() {
     `;
     const bind = (id, fn) => document.getElementById(id).oninput = e => { fn(e.target.value); saveState(); render(); };
     bind("inpText", v => el.text = v);
-    bind("inpFont", v => el.font = v);
     bind("inpSize", v => el.size = parseFloat(v) || 10);
     bind("inpLH", v => el.lineHeight = parseFloat(v) || 1.4);
     bind("inpColor", v => { el.color = v; });
     bind("inpAlign", v => el.align = v);
     bind("inpX", v => el.x = parseFloat(v) || 0);
     bind("inpY", v => el.y = parseFloat(v) || 0);
+    box.querySelectorAll(".font-opt-btn").forEach(btn => {
+      btn.onclick = () => {
+        el.font = btn.dataset.font;
+        saveState(); refreshInspector(); render();
+      };
+    });
     box.querySelectorAll(".swatch-btn").forEach(btn => {
       btn.onclick = () => {
         el.color = btn.dataset.color;
