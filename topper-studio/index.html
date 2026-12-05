@@ -209,8 +209,8 @@ select,input[type=number],input[type=text]{
 /* element list */
 .el-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
 .el-tools .count{font-size:11px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
-.el-list{max-height:340px;overflow-y:auto;border-radius:10px;display:flex;flex-direction:column;gap:4px;padding-right:2px}
-@media (min-width:1500px){ .el-list{max-height:420px} }
+.el-list{max-height:min(42vh,460px);overflow-y:auto;border-radius:10px;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+@media (min-width:1500px){ .el-list{max-height:min(48vh,560px)} }
 .el-row{
   display:grid;grid-template-columns:40px 1fr auto auto auto;gap:6px;align-items:center;
   border:1px solid var(--line2);border-radius:10px;padding:5px 6px;background:#fff;
@@ -1409,7 +1409,7 @@ function renderElements() {
         `<canvas class="thumb" width="40" height="40"></canvas>
          <div class="el-main">
            <input class="el-name" value="${esc(e.name)}" data-act="rename" data-id="${e.id}" maxlength="24">
-           <div class="el-meta">${e.bw}×${e.bh}px · ${(e.area / (S.w * S.h) * 100).toFixed(2)}% · ${fmt1(mmw)}×${fmt1(mmh)}mm</div>
+           <div class="el-meta">${e.bw}×${e.bh} · ${(e.area / (S.w * S.h) * 100).toFixed(1)}% · ${fmt1(mmw)}×${fmt1(mmh)}mm</div>
          </div>
          <button class="icon-btn ${e.hidden ? 'on' : ''}" data-act="eye" data-id="${e.id}" title="${e.hidden ? '보이기' : '숨기기'}">${e.hidden ? '🙈' : '👁'}</button>
          <button class="icon-btn" data-act="dl" data-id="${e.id}" title="이 파츠 SVG 저장">⬇</button>
@@ -1474,8 +1474,13 @@ function selectElement(id) {
   S.selectedId = id || null;
   $$('#elList .el-row').forEach(r => r.classList.toggle('sel', +r.dataset.id === S.selectedId));
   if (S.selectedId) {
+    const list = $('#elList');
     const row = $(`#elList .el-row[data-id="${S.selectedId}"]`);
-    if (row) row.scrollIntoView({ block: 'nearest' });
+    if (row && list) {
+      const lr = list.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      if (rr.top < lr.top) list.scrollTop -= (lr.top - rr.top) + 4;
+      else if (rr.bottom > lr.bottom) list.scrollTop += (rr.bottom - lr.bottom) + 4;
+    }
   }
   updateStatus();
   updateExportLabels();
@@ -1848,7 +1853,7 @@ function renderElementsMeta() {
     if (!e) return;
     const span = row.querySelector('.el-meta');
     const mmw = e.bw / S.w * mm, mmh = e.bh / S.h * mm;
-    span.textContent = `${e.bw}×${e.bh}px · ${(e.area / (S.w * S.h) * 100).toFixed(2)}% · ${fmt1(mmw)}×${fmt1(mmh)}mm`;
+    span.textContent = `${e.bw}×${e.bh} · ${(e.area / (S.w * S.h) * 100).toFixed(1)}% · ${fmt1(mmw)}×${fmt1(mmh)}mm`;
   });
 }
 $('#chips').addEventListener('click', e => {
