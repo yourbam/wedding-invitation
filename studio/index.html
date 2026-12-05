@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>유어밤마켓 · 슬라이더 청첩장 스튜디오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Do+Hyeon&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Hi+Melody&family=Nanum+Brush+Script&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Song+Myung&family=Yeon+Sung&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
 <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
+<style>
+  @font-face {
+    font-family: 'RIDIBatang';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_twelve@1.0/RIDIBatang.woff') format('woff');
+    font-weight: normal; font-style: normal; font-display: swap;
+  }
+</style>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -135,6 +142,8 @@
     <button class="tab-btn" data-tab="insert_back">4. 속지 뒤 (편지지)</button>
   </div>
   <div class="actions">
+    <button class="btn" id="undoBtn" title="이전 작업으로 되돌리기 (Ctrl+Z)" disabled>↩️ 되돌리기</button>
+    <button class="btn" id="redoBtn" title="다시 실행 (Ctrl+Y)" disabled>↪️ 다시</button>
     <button class="btn" id="resetBtn">초기화</button>
     <button class="btn primary" id="dlSleeveBtn">📄 겉면 PDF</button>
     <button class="btn primary" id="dlInsertBtn">📄 속지 PDF</button>
@@ -177,7 +186,8 @@
 
   <main class="canvas-area">
     <div class="canvas-toolbar">
-      <span>💡 <b>요소를 터치/클릭하고 드래그</b>하면 위치가 바로 움직여요 (칼선·등록마크는 고정!)</span>
+      <span>💡 <b>요소를 터치/클릭하고 드래그</b>하면 중앙선(분홍 점선)에 맞춰져요!</span>
+      <span id="alignBadge" style="display:none; background:#ffe4e6; color:#be123c; padding:2px 8px; border-radius:99px; font-weight:700;">✓ 중앙 정렬됨</span>
     </div>
     <div class="a4-wrap">
       <canvas id="previewCanvas" width="1782" height="1260"></canvas>
@@ -208,11 +218,23 @@ const CHATGPT_DOODLE_PROMPT = `첨부한 웨딩 사진 속 신랑과 신부 두 
 - 배경·구도: 두 사람만 색감이 들어가고, 바깥 배경은 아무것도 없는 100% 순수 하얀색(#FFFFFF) 단색으로 비워 둬. 전신이 잘리지 않게 중앙에 배치.`;
 
 const FONTS = [
-  { name: "Gowun Batang", label: "고운 바탕 (감성 명조)" },
-  { name: "Gowun Dodum", label: "고운 돋움 (깔끔 고딕)" },
-  { name: "MaruBuri", label: "마루 부리 (세련 명조)" },
-  { name: "Pretendard", label: "프리텐다드 (모던 고딕)" },
-  { name: "Nanum Myeongjo", label: "나눔 명조 (클래식)" }
+  { name: "Gowun Batang", label: "고운 바탕 (감성 명조 · 무료)" },
+  { name: "Gowun Dodum", label: "고운 돋움 (깔끔 고딕 · 무료)" },
+  { name: "MaruBuri", label: "마루 부리 (세련 명조 · 무료)" },
+  { name: "RIDIBatang", label: "리디바탕 (책 느낌 바탕 · 무료)" },
+  { name: "Noto Serif KR", label: "본명조 (정통 명조 · 무료)" },
+  { name: "Song Myung", label: "송명 (모던 세리프 · 무료)" },
+  { name: "Nanum Myeongjo", label: "나눔 명조 (클래식 · 무료)" },
+  { name: "Pretendard", label: "프리텐다드 (모던 고딕 · 무료)" },
+  { name: "Noto Sans KR", label: "본고딕 (단정 고딕 · 무료)" },
+  { name: "Nanum Gothic", label: "나눔 고딕 (깔끔 고딕 · 무료)" },
+  { name: "Do Hyeon", label: "도현체 (제목용 · 무료)" },
+  { name: "Yeon Sung", label: "연성체 (감성 손글씨 · 무료)" },
+  { name: "Nanum Pen Script", label: "나눔손글씨 펜 (손편지 · 무료)" },
+  { name: "Nanum Brush Script", label: "나눔손글씨 붓 (캘리 · 무료)" },
+  { name: "Hi Melody", label: "하이 멜로디 (아기자기 · 무료)" },
+  { name: "Cormorant Garamond", label: "Cormorant (영문 고급 명조 · 무료)" },
+  { name: "Great Vibes", label: "Great Vibes (영문 필기체 · 무료)" }
 ];
 
 const DEFAULT_STATE = {
@@ -250,9 +272,76 @@ let imgCache = {};
 let qrCanvas = null;
 let guideImgInsert = null;
 let dragState = null;
+let snapGuides = { x: null, y: null };
+const undoStack = [];
+const redoStack = [];
+let lastSnapshotStr = JSON.stringify(state);
 
-function saveState() {
+function updateHistoryButtons() {
+  const u = document.getElementById("undoBtn");
+  const r = document.getElementById("redoBtn");
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+
+function pushHistoryIfChanged() {
+  const cur = JSON.stringify(state);
+  if (cur !== lastSnapshotStr) {
+    undoStack.push(lastSnapshotStr);
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack.length = 0;
+    lastSnapshotStr = cur;
+    updateHistoryButtons();
+  }
+}
+
+function saveState(skipHistory = false) {
+  if (!skipHistory) pushHistoryIfChanged();
+  else lastSnapshotStr = JSON.stringify(state);
   localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
+}
+
+function applyStateSnapshot(str) {
+  state = JSON.parse(str);
+  lastSnapshotStr = str;
+  localStorage.setItem("yourbam_slider_studio_v1", str);
+  document.getElementById("qrUrlInput").value = state.qrUrl;
+  document.getElementById("duplexOffsetInput").value = state.duplexOffsetMm;
+  rebuildQR();
+  refreshLayerList();
+  refreshInspector();
+  updateHistoryButtons();
+  render();
+}
+
+function undo() {
+  if (undoStack.length === 0) return;
+  redoStack.push(JSON.stringify(state));
+  applyStateSnapshot(undoStack.pop());
+}
+
+function redo() {
+  if (redoStack.length === 0) return;
+  undoStack.push(JSON.stringify(state));
+  applyStateSnapshot(redoStack.pop());
+}
+
+function getCardCenters(tab, elX) {
+  if (tab === "sleeve_front") {
+    const cx = (elX >= 360.75) ? 502.5 : 219.0;
+    return { xList: [cx], yList: [266.9, 295.6] };
+  }
+  if (tab === "sleeve_back") {
+    const cx = (elX >= 450) ? 622.9 : 339.4;
+    return { xList: [cx], yList: [266.9, 295.6] };
+  }
+  if (tab === "insert_front") {
+    return { xList: [221.82], yList: [276.6] };
+  }
+  if (tab === "insert_back") {
+    return { xList: [628.57], yList: [276.6] };
+  }
+  return { xList: [], yList: [] };
 }
 
 function loadImg(src) {
@@ -443,6 +532,28 @@ function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getE
       targetCtx.restore();
     }
   }
+
+  if (includeGuides && (snapGuides.x !== null || snapGuides.y !== null)) {
+    const s = canvas.width / A4_W_PT;
+    targetCtx.save();
+    targetCtx.strokeStyle = "#e11d48";
+    targetCtx.lineWidth = 2.5;
+    targetCtx.setLineDash([7, 5]);
+    if (snapGuides.x !== null) {
+      const gx = (tab === "insert_back") ? (snapGuides.x + (state.duplexOffsetMm - 3.0) * MM_TO_PT) : snapGuides.x;
+      targetCtx.beginPath();
+      targetCtx.moveTo(gx * s, 40 * s);
+      targetCtx.lineTo(gx * s, (A4_H_PT - 40) * s);
+      targetCtx.stroke();
+    }
+    if (snapGuides.y !== null) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(40 * s, snapGuides.y * s);
+      targetCtx.lineTo((A4_W_PT - 40) * s, snapGuides.y * s);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+  }
 }
 
 function refreshLayerList() {
@@ -533,6 +644,7 @@ function refreshInspector() {
         <div class="field"><label>정렬</label><select id="inpAlign"><option value="left" ${el.align==="left"?"selected":""}>왼쪽</option><option value="center" ${el.align==="center"?"selected":""}>가운데</option><option value="right" ${el.align==="right"?"selected":""}>오른쪽</option></select></div>
         <div class="field"><label>X / Y 좌표</label><div class="row2"><input type="number" id="inpX" value="${Math.round(el.x)}"><input type="number" id="inpY" value="${Math.round(el.y)}"></div></div>
       </div>
+      <button class="small-btn" id="centerXBtn" style="margin-top:4px; background:#fff1f2; border-color:#fecdd3; color:#be123c;">↔️ 카드 가로 정중앙에 맞추기</button>
     `;
     const bind = (id, fn) => document.getElementById(id).oninput = e => { fn(e.target.value); saveState(); render(); };
     bind("inpText", v => el.text = v);
@@ -543,6 +655,18 @@ function refreshInspector() {
     bind("inpAlign", v => el.align = v);
     bind("inpX", v => el.x = parseFloat(v) || 0);
     bind("inpY", v => el.y = parseFloat(v) || 0);
+    document.getElementById("centerXBtn").onclick = () => {
+      const { xList } = getCardCenters(el.tab, el.x);
+      if (xList.length > 0) {
+        el.align = "center";
+        el.x = xList[0];
+        saveState(); refreshInspector();
+        snapGuides.x = xList[0];
+        document.getElementById("alignBadge").style.display = "inline-block";
+        render();
+        setTimeout(() => { snapGuides.x = null; document.getElementById("alignBadge").style.display = "none"; render(); }, 1200);
+      }
+    };
   } else if (el.type === "image") {
     box.innerHTML = `
       <div class="toggle-row"><span>화면에 표시</span><input type="checkbox" id="inpVis" ${el.visible!==false?"checked":""}></div>
@@ -562,6 +686,7 @@ function refreshInspector() {
         <div class="field"><label>X 좌표</label><input type="number" id="inpX" value="${Math.round(el.x)}"></div>
         <div class="field"><label>Y 좌표</label><input type="number" id="inpY" value="${Math.round(el.y)}"></div>
       </div>
+      <button class="small-btn" id="centerXBtn" style="margin-top:4px; background:#fff1f2; border-color:#fecdd3; color:#be123c;">↔️ 카드 가로 정중앙에 맞추기</button>
     `;
     document.getElementById("inpVis").onchange = e => { el.visible = e.target.checked; saveState(); render(); };
     const ratio = el.h / el.w;
@@ -576,6 +701,17 @@ function refreshInspector() {
     document.getElementById("inpH").oninput = e => { el.h = parseFloat(e.target.value)||50; saveState(); render(); };
     document.getElementById("inpX").oninput = e => { el.x = parseFloat(e.target.value)||0; saveState(); render(); };
     document.getElementById("inpY").oninput = e => { el.y = parseFloat(e.target.value)||0; saveState(); render(); };
+    document.getElementById("centerXBtn").onclick = () => {
+      const { xList } = getCardCenters(el.tab, el.x);
+      if (xList.length > 0) {
+        el.x = xList[0];
+        saveState(); refreshInspector();
+        snapGuides.x = xList[0];
+        document.getElementById("alignBadge").style.display = "inline-block";
+        render();
+        setTimeout(() => { snapGuides.x = null; document.getElementById("alignBadge").style.display = "none"; render(); }, 1200);
+      }
+    };
     document.getElementById("inpFile").onchange = e => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
@@ -642,16 +778,52 @@ canvas.addEventListener("pointerdown", e => {
 canvas.addEventListener("pointermove", e => {
   if (!dragState) return;
   const { ptX, ptY } = getClientPt(e.clientX, e.clientY);
-  dragState.el.x = dragState.origX + (ptX - dragState.startX);
-  dragState.el.y = dragState.origY + (ptY - dragState.startY);
+  let nx = dragState.origX + (ptX - dragState.startX);
+  let ny = dragState.origY + (ptY - dragState.startY);
+
+  const { xList, yList } = getCardCenters(dragState.el.tab, nx);
+  snapGuides.x = null;
+  snapGuides.y = null;
+  for (const cx of xList) {
+    if (Math.abs(nx - cx) < 4.5) { nx = cx; snapGuides.x = cx; break; }
+  }
+  if (dragState.el.type === "image" || dragState.el.type === "qr") {
+    for (const cy of yList) {
+      if (Math.abs(ny - cy) < 4.5) { ny = cy; snapGuides.y = cy; break; }
+    }
+  }
+  const badge = document.getElementById("alignBadge");
+  if (badge) badge.style.display = (snapGuides.x !== null || snapGuides.y !== null) ? "inline-block" : "none";
+
+  dragState.el.x = nx;
+  dragState.el.y = ny;
   render();
 });
 
 canvas.addEventListener("pointerup", () => {
   if (dragState) {
     dragState = null;
+    snapGuides.x = null;
+    snapGuides.y = null;
+    const badge = document.getElementById("alignBadge");
+    if (badge) badge.style.display = "none";
     saveState();
     refreshInspector();
+    render();
+  }
+});
+
+document.getElementById("undoBtn").onclick = undo;
+document.getElementById("redoBtn").onclick = redo;
+window.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+    if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault(); undo();
+    }
+  } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+    if (document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+      e.preventDefault(); redo();
+    }
   }
 });
 
