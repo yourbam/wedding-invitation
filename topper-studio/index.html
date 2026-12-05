@@ -191,7 +191,10 @@ select,input[type=number],input[type=text]{
 .chip .sw{width:26px;height:26px;border-radius:8px;border:1px solid rgba(0,0,0,.12);box-shadow:inset 0 0 0 2px #fff}
 .chip .nm{font-size:11.5px;font-weight:800;line-height:1.2;display:flex;align-items:center;gap:5px}
 .chip .nm .pct{font-weight:700;color:var(--accent-d);font-size:10.5px;background:#fdeef2;border-radius:6px;padding:1px 5px}
-.chip .sm{font-size:10.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums}
+.chip .sm{font-size:10.5px;color:var(--muted);margin-top:1px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.chip input.hexin{width:72px;border:1px solid transparent;background:transparent;border-radius:5px;padding:0 3px;font-size:10.5px;font-weight:700;color:#9a8f85;letter-spacing:.2px;font-variant-numeric:tabular-nums;min-width:0}
+.chip input.hexin:hover{border-color:var(--line);background:#fff}
+.chip input.hexin:focus{border-color:var(--accent);background:#fff;outline:none;color:var(--ink)}
 .chip input[type=color]{width:24px;height:24px;padding:0;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
 .chip input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
 .chip input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
@@ -389,7 +392,7 @@ details.adv[open] summary::before{content:"▾"}
       <h2><span class="num">3</span>색 나누기<span class="aside" id="paletteCount"></span></h2>
       <div class="field">
         <label>색 개수 <span class="val" id="kVal">8색</span></label>
-        <input type="range" id="kRange" min="2" max="16" value="8">
+        <input type="range" id="kRange" min="4" max="16" value="8">
       </div>
       <div class="chips" id="chips"></div>
       <div class="el-tools" style="margin-top:8px">
@@ -1132,15 +1135,23 @@ function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   if (!S.src) return;
+  ctx.fillStyle = '#fbf7f1';
+  ctx.fillRect(0, 0, cssW, cssH);
+  const v = S.view;
+  const iw = S.w * v.scale, ih = S.h * v.scale;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(v.tx, v.ty, iw, ih);
+  ctx.clip();
   if (S.checker) drawChecker(ctx);
-  else { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cssW, cssH); }
+  else { ctx.fillStyle = '#ffffff'; ctx.fillRect(v.tx, v.ty, iw, ih); }
+  ctx.restore();
 
   const img = S.showOriginal ? S.src.canvas : S.flat;
   if (!img) return;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  const v = S.view;
-  ctx.drawImage(img, 0, 0, S.w, S.h, v.tx, v.ty, S.w * v.scale, S.h * v.scale);
+  ctx.drawImage(img, 0, 0, S.w, S.h, v.tx, v.ty, iw, ih);
 
   // 선택/호버 외곽선
   const pairs = [[S.hoverId, false], [S.selectedId, true]];
@@ -1321,7 +1332,7 @@ function renderPalette() {
       `<span class="sw" style="background:${c.hex}"></span>
        <div>
          <div class="nm"><span class="pn">${esc(c.name)}</span><span class="pct">${c.pct.toFixed(1)}%</span></div>
-         <div class="sm">${c.hex.toUpperCase()} · 파츠 ${n}개</div>
+         <div class="sm"><input class="hexin" data-ci="${ci}" value="${c.hex.toUpperCase()}" maxlength="7" spellcheck="false" aria-label="색 코드"><span class="pc">· 파츠 ${n}개</span></div>
        </div>
        <input type="color" value="${c.hex}" title="색 바꾸기" data-ci="${ci}">
        <button class="icon-btn" data-act="filter" data-ci="${ci}" title="이 색만 보기">◐</button>
@@ -1639,6 +1650,9 @@ async function dlImageTracer() {
     const c = document.createElement('canvas');
     c.width = S.w; c.height = S.h;
     const cx = c.getContext('2d');
+    // ImageTracer는 투명을 검게 보므로 흰 배경 위에 합성해서 따라 그린다
+    cx.fillStyle = '#ffffff';
+    cx.fillRect(0, 0, S.w, S.h);
     cx.drawImage(S.flat, 0, 0);
     const imgd = cx.getImageData(0, 0, S.w, S.h);
     const lt = parseFloat($('#itLt').value) || 1;
@@ -1739,23 +1753,50 @@ $('#resetColors').addEventListener('click', () => {
 });
 
 // 팔레트 상호작용
-$('#chips').addEventListener('input', e => {
-  const inp = e.target.closest('input[type=color]');
-  if (!inp) return;
-  const ci = +inp.dataset.ci;
-  const { r, g, b } = hexToRgb(inp.value);
+function applyPaletteColor(ci, hex) {
+  const p = S.palette[ci];
+  if (!p || !/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  const { r, g, b } = hexToRgb(hex);
   const newName = colorName(r, g, b);
-  S.palette[ci] = { ...S.palette[ci], r, g, b, hex: inp.value, name: newName };
+  S.palette[ci] = { ...p, r, g, b, hex, name: newName };
   S.elements.forEach(e => {
     if (e.colorIndex === ci && !e.customName) e.name = `${newName} ${e.seq}`;
   });
-  const chip = inp.closest('.chip');
-  chip.querySelector('.sw').style.background = inp.value;
-  chip.querySelector('.pn').textContent = newName;
-  chip.querySelector('.sm').textContent = `${inp.value.toUpperCase()} · 파츠 ${S.elements.filter(x => x.colorIndex === ci && !x.deleted).length}개`;
+  const chip = $(`#chips .chip[data-ci="${ci}"]`);
+  if (chip) {
+    chip.querySelector('.sw').style.background = hex;
+    chip.querySelector('.pn').textContent = newName;
+    const hx = chip.querySelector('.hexin');
+    if (hx && hx.value.toUpperCase() !== hex.toUpperCase()) hx.value = hex.toUpperCase();
+    const pc = chip.querySelector('.pc');
+    if (pc) pc.textContent = `· 파츠 ${S.elements.filter(x => x.colorIndex === ci && !x.deleted).length}개`;
+    const pick = chip.querySelector('input[type=color]');
+    if (pick && pick.value.toLowerCase() !== hex.toLowerCase()) pick.value = hex;
+  }
   makeFlat();
   requestAnimationFrame(draw);
   scheduleThumbRedraw();
+  return true;
+}
+
+$('#chips').addEventListener('input', e => {
+  const inp = e.target.closest('input[type=color]');
+  if (!inp) return;
+  applyPaletteColor(+inp.dataset.ci, inp.value);
+});
+$('#chips').addEventListener('change', e => {
+  const hx = e.target.closest('input.hexin');
+  if (!hx) return;
+  const ci = +hx.dataset.ci;
+  let v = hx.value.trim();
+  if (!v.startsWith('#')) v = '#' + v;
+  if (!applyPaletteColor(ci, v)) {
+    hx.value = S.palette[ci].hex.toUpperCase();
+    toast('색 코드는 #RRGGBB 형식으로 넣어 주세요');
+  }
+});
+$('#chips').addEventListener('keydown', e => {
+  if (e.target.matches('input.hexin') && e.key === 'Enter') e.target.blur();
 });
 const scheduleThumbRedraw = debounce(() => { renderElements(); renderElementsMeta(); }, 150);
 function renderElementsMeta() {
@@ -1784,6 +1825,7 @@ $('#chips').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('input[type=color]')) return;
+  if (e.target.closest('input.hexin')) return;
   S.colorFilter = (S.colorFilter === ci) ? null : ci;
   makeFlat(); renderPalette(); renderElements(); updateStatus(); draw();
 });
