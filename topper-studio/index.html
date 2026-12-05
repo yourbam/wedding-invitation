@@ -284,21 +284,26 @@ details.adv[open] summary::before{content:"▾"}
 @media (max-width:899px){
   body{height:auto;overflow:auto}
   .app{display:block}
-  header{padding:9px 12px;gap:8px}
-  .howto{order:3;margin-left:0;width:100%;gap:4px}
-  .howto .step{font-size:10.5px;padding:4px 8px 4px 5px}
-  .privacy{order:2;margin-left:auto;font-size:10px}
-  .stage{height:52vh;min-height:300px}
+  header{padding:8px 12px;gap:6px}
+  .howto{order:3;margin-left:0;width:100%;gap:4px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .howto::-webkit-scrollbar{display:none}
+  .howto .step{flex:0 0 auto;font-size:10px;padding:3px 8px 3px 4px}
+  .howto .step b{width:15px;height:15px;font-size:9.5px}
+  .howto .arrow{display:none}
+  .privacy{order:2;margin-left:auto;font-size:10px;padding:4px 8px}
+  .stage{height:50vh;min-height:300px}
   .canvas-wrap{margin:4px 8px 6px;border-radius:14px}
-  .stage-toolbar{padding:6px 10px 2px}
-  .statusbar{padding:0 12px 8px;font-size:10.5px}
+  .stage-toolbar{padding:6px 8px 2px;gap:6px}
+  .tbtn{font-size:11px;padding:4px 8px}
+  .tool-group{padding:2px}
+  .statusbar{padding:0 12px 8px;font-size:10.5px;gap:6px}
   .panel{border-left:0;border-top:1px solid var(--line);padding:10px 10px 60px;overflow:visible}
   .el-list{max-height:none}
   .card{border-radius:13px;padding:12px}
 }
 @media (max-width:420px){
   .brand{font-size:14.5px}
-  .howto .arrow{display:none}
+  .brand small{font-size:9.5px}
 }
 </style>
 </head>
