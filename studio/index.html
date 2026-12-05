@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>유어밤마켓 · 슬라이더 청첩장 스튜디오</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Caveat:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Cute+Font&family=Dancing+Script:wght@500;700&family=Do+Hyeon&family=Dongle:wght@400;700&family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Great+Vibes&family=Hi+Melody&family=Jua&family=Nanum+Brush+Script&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Pacifico&family=Parisienne&family=Poor+Story&family=Sacramento&family=Single+Day&family=Song+Myung&family=Yeon+Sung&display=swap" rel="stylesheet">
@@ -73,12 +73,25 @@
   .layer-item.active { border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
 
   .canvas-area {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
     padding: 16px; overflow: auto; position: relative;
   }
-  .canvas-toolbar {
-    margin-bottom: 8px; display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted); text-align: center;
+  .canvas-scroll-box {
+    width: 100%; overflow: auto; display: flex; justify-content: center; align-items: flex-start;
+    padding-bottom: 8px;
   }
+  .canvas-toolbar {
+    margin-bottom: 8px; display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); text-align: center;
+  }
+  .zoom-pill {
+    display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid var(--line);
+    border-radius: 99px; padding: 2px 6px;
+  }
+  .zoom-btn {
+    border: none; background: transparent; cursor: pointer; font-weight: 700; font-size: 13px;
+    padding: 2px 7px; color: var(--ink); border-radius: 6px;
+  }
+  .zoom-btn:hover { background: #f3f0eb; }
   .a4-wrap {
     position: relative;
     width: min(891px, 100%);
@@ -191,11 +204,19 @@
 
   <main class="canvas-area">
     <div class="canvas-toolbar">
-      <span>💡 <b>요소를 터치/클릭하고 드래그</b>하면 중앙선(분홍 점선)에 맞춰져요!</span>
+      <span>💡 <b>드래그</b>하면 중앙선(분홍 점선)에 맞춰져요!</span>
+      <span class="zoom-pill">
+        <button class="zoom-btn" id="zoomOutBtn" title="축소">➖</button>
+        <span id="zoomLabel" style="min-width:40px; font-weight:700; color:var(--ink);">100%</span>
+        <button class="zoom-btn" id="zoomInBtn" title="확대">➕</button>
+        <button class="zoom-btn" id="zoomResetBtn" style="font-size:11px; color:var(--muted);">맞춤</button>
+      </span>
       <span id="alignBadge" style="display:none; background:#ffe4e6; color:#be123c; padding:2px 8px; border-radius:99px; font-weight:700;">✓ 중앙 정렬됨</span>
     </div>
-    <div class="a4-wrap">
-      <canvas id="previewCanvas" width="1782" height="1260"></canvas>
+    <div class="canvas-scroll-box">
+      <div class="a4-wrap" id="a4Wrap">
+        <canvas id="previewCanvas" width="1782" height="1260"></canvas>
+      </div>
     </div>
   </main>
 
@@ -913,6 +934,25 @@ addImgInput.onchange = e => {
   r.readAsDataURL(f);
   e.target.value = "";
 };
+
+let zoomPct = 100;
+function applyZoom(pct) {
+  zoomPct = Math.max(75, Math.min(300, pct));
+  const wrap = document.getElementById("a4Wrap");
+  const scrollBox = wrap.parentElement;
+  if (zoomPct === 100) {
+    wrap.style.width = "min(891px, 100%)";
+    scrollBox.style.justifyContent = "center";
+  } else {
+    const baseW = Math.min(891, scrollBox.clientWidth - 4);
+    wrap.style.width = Math.round(baseW * zoomPct / 100) + "px";
+    scrollBox.style.justifyContent = zoomPct > 100 ? "flex-start" : "center";
+  }
+  document.getElementById("zoomLabel").textContent = zoomPct + "%";
+}
+document.getElementById("zoomInBtn").onclick = () => applyZoom(zoomPct + 25);
+document.getElementById("zoomOutBtn").onclick = () => applyZoom(zoomPct - 25);
+document.getElementById("zoomResetBtn").onclick = () => applyZoom(100);
 
 document.getElementById("undoBtn").onclick = undo;
 document.getElementById("redoBtn").onclick = redo;
