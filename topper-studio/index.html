@@ -842,7 +842,11 @@ function quantize(px, w, h, k) {
     const g = m ? m.g : Math.round(cent[c][1]);
     const b = m ? m.b : Math.round(cent[c][2]);
     const hex = rgbToHex(r, g, b);
-    const dup = pal.findIndex(x => x.hex === hex);
+    let dup = -1;
+    for (let i = 0; i < pal.length; i++) {
+      const q = pal[i];
+      if (q.hex === hex || d2(r, g, b, q.r, q.g, q.b) < 16 * 16) { dup = i; break; }
+    }
     if (dup >= 0) { map[c] = dup; pal[dup].count += counts[c]; }
     else { map[c] = pal.length; pal.push({ r, g, b, hex, count: counts[c] }); }
   }
