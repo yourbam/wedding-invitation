@@ -347,6 +347,7 @@ details.adv[open] summary::before{content:"▾"}
         <div class="title">토퍼 그림을 넣어 주세요</div>
         <div class="sub">창에 끌어다 놓거나 · Ctrl+V로 붙여넣기<br>휴대폰에선 사진 선택 버튼을 눌러 주세요</div>
         <button class="btn primary" id="emptyPick">이미지 선택</button>
+        <button class="btn" id="sampleBtn">샘플로 해보기</button>
         <div class="hintline">흰 배경 일러스트가 제일 잘 나와요</div>
       </div>
     </div>
@@ -363,7 +364,7 @@ details.adv[open] summary::before{content:"▾"}
       <h2><span class="num">1</span>이미지</h2>
       <input class="file-input" type="file" id="fileInput" accept="image/*">
       <div class="file-meta" id="fileMeta">PNG · JPG · WEBP 모두 OK · 서버 전송 없음</div>
-      <div class="note">붙여넣기(Ctrl+V)나 드래그앤드롭도 됩니다. 긴 쪽은 최대 1400px로 줄여서 작업해요.</div>
+      <div class="note">붙여넣기(Ctrl+V)나 드래그앤드롭도 됩니다. 긴 쪽은 최대 1400px로 줄여서 작업해요. 처음이면 <a href="#" id="sampleLink">샘플 이미지</a>로 해 보세요.</div>
     </section>
 
     <section class="card dim" id="cardBg">
@@ -1688,6 +1689,22 @@ $('#fileInput').addEventListener('change', e => {
   e.target.value = '';
 });
 $('#emptyPick').addEventListener('click', () => $('#fileInput').click());
+
+async function loadSample() {
+  try {
+    const r = await fetch('sample.png', { cache: 'no-cache' });
+    const b = await r.blob();
+    await loadFile(new File([b], 'sample-cake.png', { type: 'image/png' }));
+  } catch (err) {
+    console.error(err);
+    toast('샘플을 불러오지 못했어요');
+  }
+}
+$('#sampleBtn').addEventListener('click', loadSample);
+$('#sampleLink').addEventListener('click', e => { e.preventDefault(); loadSample(); });
+
+// 바깥에서 쓸 수 있게 (테스트·자동화용)
+window.topperStudio = { S, loadSample, loadFile, analyze, draw, selectElement };
 
 // 드래그앤드롭
 ['dragenter', 'dragover'].forEach(t => {
