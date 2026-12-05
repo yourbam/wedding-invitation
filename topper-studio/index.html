@@ -547,9 +547,9 @@ function colorName(r, g, b) {
     return '검정';
   }
   let base;
-  if (h < 12 || h >= 345) base = l > 0.62 ? '분홍' : '빨강';
-  else if (h < 28) base = '빨강';
-  else if (h < 45) base = l > 0.62 ? '살구' : '주황';
+  if (h < 12 || h >= 345) base = l > 0.62 ? '분홍' : (l < 0.42 ? '밤색' : '빨강');
+  else if (h < 28) base = l < 0.45 ? '밤색' : '빨강';
+  else if (h < 45) base = l < 0.45 ? '밤색' : (l > 0.62 ? '살구' : '주황');
   else if (h < 65) base = l > 0.70 ? '크림' : '노랑';
   else if (h < 88) base = '연두';
   else if (h < 150) base = '초록';
@@ -753,28 +753,44 @@ function quantize(px, w, h, k) {
   const n = samples.length / 3;
   if (n < 12) throw new Error('그림을 찾지 못했어요. 배경 판정을 낮춰 보세요.');
 
-  // 고정 시드 LCG
-  let seed = 0x1234abcd;
-  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   const d2 = (r1, g1, b1, r2, g2, b2) => { const dr = r1 - r2, dg = g1 - g2, db = b1 - b2; return dr * dr + dg * dg + db * db; };
 
-  // k-means++ 초기화
+  // 시드: 가장 많이 쓰인 실제 색부터 (플랫 일러스트의 색을 살림)
+  const hist = new Map();
+  for (let i = 0; i < samples.length; i += 3) {
+    const key = (samples[i] << 16) | (samples[i + 1] << 8) | samples[i + 2];
+    hist.set(key, (hist.get(key) || 0) + 1);
+  }
+  const peaks = Array.from(hist.keys()).sort((a, b) => hist.get(b) - hist.get(a));
   const cent = [];
-  const first = Math.floor(rnd() * n) * 3;
-  cent.push([samples[first], samples[first + 1], samples[first + 2]]);
-  const dists = new Float64Array(n).fill(Infinity);
-  while (cent.length < k) {
-    const last = cent[cent.length - 1];
-    let sum = 0;
+  const MINSEP = 26 * 26;
+  for (const key of peaks) {
+    if (cent.length >= k) break;
+    const r = (key >> 16) & 255, g = (key >> 8) & 255, b = key & 255;
+    if (cent.every(c => d2(r, g, b, c[0], c[1], c[2]) >= MINSEP)) cent.push([r, g, b]);
+  }
+  // 수가 모자라면 가장 먼 색으로 채움
+  if (cent.length < k) {
+    const dists = new Float64Array(n).fill(Infinity);
     for (let i = 0; i < n; i++) {
-      const d = d2(samples[i * 3], samples[i * 3 + 1], samples[i * 3 + 2], last[0], last[1], last[2]);
-      if (d < dists[i]) dists[i] = d;
-      sum += dists[i];
+      let best = Infinity;
+      for (const c of cent) {
+        const d = d2(samples[i * 3], samples[i * 3 + 1], samples[i * 3 + 2], c[0], c[1], c[2]);
+        if (d < best) best = d;
+      }
+      dists[i] = best;
     }
-    if (sum <= 0) break;
-    let r = rnd() * sum, idx = 0;
-    for (let i = 0; i < n; i++) { r -= dists[i]; if (r <= 0) { idx = i; break; } }
-    cent.push([samples[idx * 3], samples[idx * 3 + 1], samples[idx * 3 + 2]]);
+    while (cent.length < k) {
+      let bi = 0, bd = -1;
+      for (let i = 0; i < n; i++) if (dists[i] > bd) { bd = dists[i]; bi = i; }
+      if (bd <= 0) break;
+      const last = [samples[bi * 3], samples[bi * 3 + 1], samples[bi * 3 + 2]];
+      cent.push(last);
+      for (let i = 0; i < n; i++) {
+        const d = d2(samples[i * 3], samples[i * 3 + 1], samples[i * 3 + 2], last[0], last[1], last[2]);
+        if (d < dists[i]) dists[i] = d;
+      }
+    }
   }
   const K = cent.length;
 
