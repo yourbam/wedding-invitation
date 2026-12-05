@@ -1691,7 +1691,8 @@ async function dlImageTracer() {
     const po = parseInt($('#itPo').value, 10) || 0;
     const svg = ImageTracer.imagedataToSVG(imgd, {
       ltres: lt, qtres: qt, pathomit: po,
-      numberofcolors: Math.max(2, S.palette.length),
+      pal: S.palette.map(c => ({ r: c.r, g: c.g, b: c.b, a: 255 })).concat([{ r: 255, g: 255, b: 255, a: 255 }]),
+      numberofcolors: S.palette.length + 1,
       colorsampling: 0, colorquantcycles: 1,
       strokewidth: 0, viewbox: true, roundcoords: 2
     });
