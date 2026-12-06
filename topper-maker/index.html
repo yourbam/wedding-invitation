@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유어밤마켓 · 토퍼 도안 메이커</title>
+<meta name="description" content="주제와 문구만 적으면 투인토퍼 그림체로 왼쪽 완성 시안 + 오른쪽 카메오 5 투사용 파츠를 뽑아 주는 토퍼 도안 도구. 프롬프트 복사 또는 OpenAI API 키로 바로 생성.">
+<meta name="theme-color" content="#f7f2ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{
+  --bg:#f7f2ec;
+  --bg2:#fdf8f2;
+  --panel:#fffdfb;
+  --line:#eae1d7;
+  --line2:#f3ece4;
+  --ink:#2c2723;
+  --ink2:#5c534c;
+  --muted:#8d8279;
+  --accent:#e0708a;
+  --accent-d:#c95a74;
+  --accent-bg:#fdf0f3;
+  --butter:#f7cf7b;
+  --mint:#8fc7a6;
+  --ok:#4f9070;
+  --ok-bg:#eef7f1;
+  --shadow:0 8px 24px rgba(90,64,48,.08);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  -webkit-text-size-adjust:100%; line-height:1.5;
+  background-image:
+    radial-gradient(circle at 12% 0%, #fffaf3 0%, rgba(255,250,243,0) 45%),
+    radial-gradient(circle at 92% 8%, #fdf0f3 0%, rgba(253,240,243,0) 40%);
+  background-repeat:no-repeat;
+  min-height:100vh;
+}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent-d)}
+::selection{background:#fbd3dd}
+
+/* ---------- header ---------- */
+header{
+  position:sticky; top:0; z-index:30;
+  background:rgba(255,253,251,.94); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.hd-in{
+  max-width:1400px; margin:0 auto; padding:11px 20px;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+}
+.brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit; min-width:0}
+.brand .mark{font-size:24px; line-height:1; filter:drop-shadow(0 2px 2px rgba(200,150,130,.18))}
+.brand .txt{display:flex; flex-direction:column; min-width:0}
+.brand b{font-size:16px; font-weight:800; letter-spacing:-.3px; white-space:nowrap}
+.brand small{font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap}
+.hd-actions{margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.hd-link{
+  display:inline-flex; align-items:center; gap:6px;
+  border:1px solid var(--line); background:#fff; border-radius:99px;
+  padding:7px 13px; font-size:12px; font-weight:800; color:var(--ink2); text-decoration:none;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.hd-link:hover{transform:translateY(-1px); box-shadow:0 4px 12px rgba(120,90,70,.12); color:var(--accent-d)}
+.hd-link.solid{background:var(--accent-bg); border-color:#f7dbe3; color:var(--accent-d)}
+
+/* ---------- layout ---------- */
+.app{
+  max-width:1400px; margin:0 auto; padding:20px;
+  display:grid; grid-template-columns:minmax(0,436px) minmax(0,1fr); gap:18px; align-items:start;
+}
+.col-left,.col-right{display:flex; flex-direction:column; gap:14px; min-width:0}
+.col-right{position:sticky; top:76px}
+@media (min-width:1500px){ .app{grid-template-columns:minmax(0,464px) minmax(0,1fr)} }
+@media (max-width:1023px){
+  .app{grid-template-columns:minmax(0,1fr); padding:14px; gap:14px}
+  .col-right{position:static}
+}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:16px 16px 14px;
+}
+.card-head{display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap}
+.card-head .num{
+  display:inline-grid; place-items:center; width:21px; height:21px; border-radius:50%;
+  background:var(--accent); color:#fff; font-size:11px; font-weight:800; flex:none;
+}
+.card-head h2{
+  margin:0; font-size:14.5px; font-weight:800; letter-spacing:-.3px;
+  display:flex; align-items:center; gap:6px;
+}
+.card-head .sub{font-size:11px; color:var(--muted); font-weight:600; margin-left:auto}
+
+/* ---------- fields ---------- */
+.fld{display:block; margin-bottom:13px}
+.fld:last-child{margin-bottom:4px}
+.fld .lbl{
+  display:flex; align-items:center; gap:6px; margin-bottom:6px;
+  font-size:12.5px; font-weight:800; color:var(--ink);
+}
+.fld .lbl .en{font-size:10.5px; font-weight:700; color:#bfb3a8; letter-spacing:.2px}
+.fld .lbl .opt{
+  margin-left:auto; font-size:10.5px; font-weight:700; color:#b3a79c;
+  background:#faf5ef; border-radius:99px; padding:2px 7px;
+}
+textarea,input[type=text],input[type=password],select{
+  width:100%; border:1px solid var(--line); background:#fffdfa; border-radius:10px;
+  padding:10px 12px; font-size:13.5px; line-height:1.55; color:var(--ink);
+  transition:border-color .14s ease, box-shadow .14s ease;
+}
+textarea{resize:vertical; min-height:62px}
+textarea::placeholder,input::placeholder{color:#bcb1a7}
+textarea:focus,input:focus,select:focus{
+  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(224,112,138,.13);
+}
+.hint{font-size:11px; color:var(--muted); margin-top:5px; line-height:1.55}
+.hint b{color:var(--ink2); font-weight:700}
+
+/* presets */
+.presets{display:flex; flex-wrap:wrap; gap:7px; margin-top:2px}
+.chip{
+  border:1px solid var(--line); background:#fff; border-radius:99px;
+  padding:7px 12px; font-size:12px; font-weight:800; color:var(--ink2);
+  transition:all .13s ease; white-space:nowrap;
+}
+.chip:hover{border-color:var(--accent); color:var(--accent-d); background:var(--accent-bg); transform:translateY(-1px)}
+.chip:active{transform:translateY(0)}
+
+/* rules */
+.rule{
+  display:flex; gap:9px; align-items:flex-start;
+  border:1px solid var(--line2); background:#fffdfa; border-radius:11px;
+  padding:9px 11px; margin-bottom:7px; cursor:pointer;
+  transition:background .13s ease, border-color .13s ease;
+}
+.rule:hover{background:#fdf7f9; border-color:#f3dde3}
+.rule input{margin:3px 0 0; accent-color:var(--accent); width:15px; height:15px; flex:none; cursor:pointer}
+.rule .rt{font-size:12px; font-weight:800; line-height:1.45; display:block}
+.rule .rs{font-size:11px; color:var(--muted); line-height:1.5; display:block; margin-top:1px}
+.rule.off{background:#fbf7f2; opacity:.72}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  border:1px solid var(--line); background:#fff; color:var(--ink);
+  border-radius:10px; padding:9px 14px; font-size:13px; font-weight:800;
+  text-decoration:none; line-height:1.2; white-space:nowrap;
+  transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.btn:hover{transform:translateY(-1px); box-shadow:0 4px 12px rgba(120,90,70,.12)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.5; cursor:not-allowed; transform:none; box-shadow:none}
+.btn.primary{
+  background:linear-gradient(180deg,#eb8399 0%,var(--accent-d) 100%);
+  border-color:transparent; color:#fff;
+  box-shadow:0 8px 18px rgba(201,90,116,.26);
+}
+.btn.primary:hover{box-shadow:0 10px 22px rgba(201,90,116,.34)}
+.btn.soft{background:var(--accent-bg); border-color:#f7dbe3; color:var(--accent-d)}
+.btn.wide{width:100%}
+.btn.small{padding:6px 10px; font-size:11.5px; border-radius:8px}
+.btn-row{display:flex; gap:8px; flex-wrap:wrap}
+.btn-row > .btn{flex:1 1 auto}
+
+/* ---------- method A ---------- */
+.key-status{
+  display:flex; align-items:center; gap:7px; flex-wrap:wrap;
+  font-size:11.5px; font-weight:700; border-radius:10px; padding:8px 10px;
+  background:#fbf6ef; border:1px dashed var(--line); color:var(--muted);
+  margin-bottom:9px;
+}
+.key-status.on{background:var(--ok-bg); border:1px solid #d6eadf; color:#3f7d61}
+.key-status .dot{width:7px; height:7px; border-radius:50%; background:#c9bcaf; flex:none}
+.key-status.on .dot{background:var(--ok); box-shadow:0 0 0 3px rgba(79,144,112,.14)}
+.key-status code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px;
+  background:#fff; border:1px solid var(--line2); border-radius:6px; padding:1px 6px;
+}
+.opt-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:9px 0}
+.opt-row label{font-size:11.5px; font-weight:700; color:var(--ink2); display:flex; align-items:center; gap:5px}
+.opt-row select{width:auto; padding:6px 9px; font-size:11.5px; font-weight:700; border-radius:8px}
+.opt-row .grow{flex:1}
+.checkline{display:flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; color:var(--ink2); cursor:pointer}
+.checkline input{accent-color:var(--accent); width:14px; height:14px; margin:0}
+
+.msg{
+  display:none; font-size:11.5px; line-height:1.55; border-radius:10px;
+  padding:9px 11px; margin-top:9px; white-space:pre-wrap; word-break:break-word;
+}
+.msg.show{display:block}
+.msg.err{background:#fdf1f1; border:1px solid #f2d8d8; color:#a4444a}
+.msg.ok{background:var(--ok-bg); border:1px solid #d6eadf; color:#3f7d61}
+.msg.info{background:#f7f4ef; border:1px solid var(--line); color:var(--ink2)}
+
+.progress{display:none; margin-top:10px}
+.progress.show{display:block}
+.progress .bar{height:7px; border-radius:99px; background:#f2e9df; overflow:hidden}
+.progress .bar i{
+  display:block; height:100%; width:40%; border-radius:99px;
+  background:linear-gradient(90deg,#f7cf7b,#e0708a,#8fc7a6);
+  animation:slide 1.15s ease-in-out infinite;
+}
+@keyframes slide{0%{transform:translateX(-105%)}100%{transform:translateX(255%)}}
+.progress .pt{font-size:11px; color:var(--muted); font-weight:700; margin-top:5px}
+
+/* ---------- prompt ---------- */
+.prompt-box{position:relative}
+#promptOut{
+  width:100%; height:216px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace;
+  font-size:11px; line-height:1.6; background:#fffdfa; border:1px solid var(--line);
+  border-radius:10px; padding:10px 11px; color:#4a423b; white-space:pre; overflow:auto;
+}
+#promptOut:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(224,112,138,.13)}
+.prompt-meta{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:11px; color:var(--muted); font-weight:700; flex-wrap:wrap}
+.prompt-meta .sep{color:#d8ccc0}
+
+/* ---------- preview ---------- */
+.preview-card{padding:16px}
+.pv-box{
+  position:relative; border:1.5px dashed #e6d8c9; border-radius:14px; background:#fff;
+  min-height:352px; display:grid; place-items:center; overflow:hidden; padding:10px;
+  transition:box-shadow .15s ease, border-color .15s ease, background .15s ease;
+}
+.pv-box.has-img{border:1px solid var(--line); border-style:solid}
+.pv-box.dragover{border-color:var(--accent); background:#fff6f8; box-shadow:inset 0 0 0 3px rgba(224,112,138,.16)}
+.pv-box img{max-width:100%; max-height:min(64vh,620px); display:block; border-radius:6px}
+.pv-box img[hidden]{display:none}
+.pv-empty{
+  text-align:center; padding:26px 18px; color:var(--muted);
+  display:flex; flex-direction:column; align-items:center; gap:7px;
+}
+.pv-empty[hidden]{display:none}
+.pv-empty .em{font-size:44px; line-height:1; filter:drop-shadow(0 6px 10px rgba(200,140,120,.16))}
+.pv-empty .t{font-size:14px; font-weight:800; color:var(--ink2)}
+.pv-empty .s{font-size:11.5px; line-height:1.65}
+.pv-empty .kbd{
+  font-family:ui-monospace,monospace; font-size:10.5px; background:#fbf6ef;
+  border:1px solid var(--line); border-radius:6px; padding:2px 6px;
+}
+.pv-info{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  font-size:11px; color:var(--muted); font-weight:700; margin-top:9px;
+}
+.pv-info .tag{
+  background:#fbf6ef; border:1px solid var(--line2); border-radius:99px;
+  padding:2px 8px; color:var(--ink2);
+}
+.pv-info .tag.ok{background:var(--ok-bg); border-color:#d6eadf; color:#3f7d61}
+.pv-info .sp{flex:1}
+.pv-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.pv-actions .btn{flex:1 1 150px}
+.link-studio{
+  display:flex; align-items:center; gap:8px; margin-top:10px;
+  background:#f9f5ef; border:1px dashed #e3d6c6; border-radius:11px;
+  padding:10px 12px; font-size:11.5px; color:var(--ink2); font-weight:700; line-height:1.5;
+}
+.link-studio a{margin-left:auto; white-space:nowrap; font-weight:800}
+
+/* ---------- icons card ---------- */
+.icons-card{display:flex; gap:12px; align-items:center}
+.icons-thumb{
+  width:96px; height:96px; flex:none; border-radius:12px; border:1px solid var(--line);
+  background:#fff; padding:5px; cursor:pointer; transition:transform .13s ease, box-shadow .13s ease;
+}
+.icons-thumb:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(120,90,70,.16)}
+.icons-thumb img{width:100%; height:100%; object-fit:contain; display:block}
+.icons-body{min-width:0; flex:1}
+.icons-body h3{margin:0 0 3px; font-size:13.5px; font-weight:800; letter-spacing:-.2px}
+.icons-body p{margin:0 0 8px; font-size:11px; color:var(--muted); line-height:1.55}
+
+/* ---------- howto ---------- */
+details.howto{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+details.howto summary{
+  cursor:pointer; padding:13px 16px; font-size:13px; font-weight:800; letter-spacing:-.2px;
+  display:flex; align-items:center; gap:7px; list-style:none;
+}
+details.howto summary::-webkit-details-marker{display:none}
+details.howto summary::after{content:'▾'; margin-left:auto; color:var(--muted); font-size:12px; transition:transform .15s ease}
+details.howto[open] summary::after{transform:rotate(180deg)}
+.howto-body{padding:0 16px 15px; font-size:12px; color:var(--ink2); line-height:1.7}
+.howto-body ol{margin:0; padding-left:18px}
+.howto-body li{margin-bottom:6px}
+.howto-body b{font-weight:800}
+.howto-body .note{
+  margin-top:10px; background:#fbf6ef; border:1px dashed var(--line); border-radius:10px;
+  padding:9px 11px; font-size:11px; color:var(--muted); line-height:1.6;
+}
+
+footer{
+  max-width:1400px; margin:0 auto; padding:6px 20px 34px;
+  font-size:11px; color:var(--muted); line-height:1.7;
+}
+footer b{color:var(--ink2); font-weight:700}
+
+/* ---------- modal ---------- */
+.modal{
+  position:fixed; inset:0; z-index:80; background:rgba(44,39,35,.66);
+  display:flex; align-items:center; justify-content:center; padding:20px;
+  backdrop-filter:blur(3px);
+}
+.modal[hidden]{display:none}
+.modal-in{
+  background:var(--panel); border-radius:18px; padding:14px; max-width:min(96vw,940px);
+  max-height:94vh; display:flex; flex-direction:column; gap:11px; box-shadow:0 24px 60px rgba(30,20,14,.32);
+}
+.modal-top{display:flex; align-items:center; gap:10px}
+.modal-top h3{margin:0; font-size:14px; font-weight:800; letter-spacing:-.2px}
+.modal-top .sub{font-size:11px; color:var(--muted); font-weight:600}
+.modal-top .x{
+  margin-left:auto; border:0; background:#f6f0e9; border-radius:99px; width:30px; height:30px;
+  font-size:15px; font-weight:800; color:var(--ink2); display:grid; place-items:center; flex:none;
+}
+.modal-top .x:hover{background:#efe5da}
+.modal-img{
+  background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px;
+  display:grid; place-items:center; overflow:auto; min-height:0;
+}
+.modal-img img{max-width:100%; max-height:66vh; object-fit:contain; display:block}
+.modal-acts{display:flex; gap:8px; flex-wrap:wrap}
+.modal-acts .btn{flex:1 1 160px}
+
+/* ---------- toast ---------- */
+#toast{
+  position:fixed; left:50%; bottom:26px; transform:translate(-50%,20px);
+  background:#2c2723; color:#fff; border-radius:99px; padding:10px 18px;
+  font-size:12.5px; font-weight:800; z-index:120; opacity:0; pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease; box-shadow:0 12px 30px rgba(30,20,14,.3);
+  max-width:calc(100vw - 40px); text-align:center;
+}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+
+/* ---------- mobile tweaks ---------- */
+@media (max-width:640px){
+  .hd-in{padding:9px 14px; gap:9px}
+  .brand b{font-size:14.5px}
+  .brand small{font-size:10px}
+  .hd-link{padding:6px 10px; font-size:11px}
+  .card{padding:14px 13px 12px; border-radius:14px}
+  .card-head h2{font-size:13.5px}
+  .pv-box{min-height:238px}
+  .pv-box img{max-height:48vh}
+  .icons-thumb{width:78px; height:78px}
+  #promptOut{height:184px; font-size:10.5px}
+  footer{padding:4px 14px 30px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-in">
+    <a class="brand" href="./">
+      <span class="mark">🎨</span>
+      <span class="txt">
+        <b>토퍼 도안 메이커</b>
+        <small>유어밤마켓 · 투인토퍼 그림체</small>
+      </span>
+    </a>
+    <div class="hd-actions">
+      <button class="hd-link" id="btnOpenIcons" type="button">🌸 만능 아이콘 12종</button>
+      <a class="hd-link solid" href="../topper-studio/" target="_blank" rel="noopener">✂️ 토퍼 벡터 스튜디오</a>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ============ LEFT : 입력 ============ -->
+  <section class="col-left">
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num">1</span>
+        <h2>도안 내용 <span style="font-size:11px;color:var(--muted);font-weight:700">입력</span></h2>
+        <span class="sub">주제 + 문구만</span>
+      </div>
+
+      <label class="fld">
+        <span class="lbl">주제 / 캐릭터 설명 <span class="en">SUBJECT</span></span>
+        <textarea id="inTheme" rows="3" placeholder="예) 정년퇴임하는 경찰관 남녀
+남자는 경례하며 윙크, 여자는 큰 하트를 들고 활짝 웃는 모습"></textarea>
+        <span class="hint">누구를 · 어떤 포즈로 · 어떤 표정인지까지 적으면 훨씬 잘 나와요.</span>
+      </label>
+
+      <label class="fld">
+        <span class="lbl">메인 문구 <span class="en">MAIN TEXT</span><span class="opt">줄바꿈 = 둘째 줄</span></span>
+        <textarea id="inMain" rows="2" placeholder="정년퇴임
+축하드립니다"></textarea>
+        <span class="hint">슬래시( / )로 나눠도 두 줄로 들어가요. 비우면 문구 없이 그림만 나와요.</span>
+      </label>
+
+      <label class="fld">
+        <span class="lbl">하단 리본 문구 <span class="en">RIBBON</span></span>
+        <input type="text" id="inRibbon" placeholder="고생 많으셨습니다">
+        <span class="hint">비우면 리본을 아예 빼고 그려요.</span>
+      </label>
+
+      <label class="fld">
+        <span class="lbl">포인트 소품 / 말풍선 <span class="en">PROPS</span></span>
+        <input type="text" id="inProps" placeholder="미니 경찰차, 꽃, 별 / 말풍선: 이제 꽃길만!">
+        <span class="hint">쉼표로 소품을 나열하고, <b>말풍선:</b> 뒤에 대사를 적으면 말풍선 파츠도 같이 나와요.</span>
+      </label>
+
+      <div class="fld">
+        <span class="lbl">빠른 예시 <span class="en">PRESETS</span></span>
+        <div class="presets">
+          <button class="chip" type="button" data-preset="police">👮 정년퇴임 경찰관</button>
+          <button class="chip" type="button" data-preset="resign">💼 전력질주 퇴사</button>
+          <button class="chip" type="button" data-preset="anniv">💍 결혼 기념일</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num">2</span>
+        <h2>고정 스타일 규칙</h2>
+        <span class="sub">기본 전부 켜짐</span>
+      </div>
+
+      <label class="rule" id="ruleWrap1">
+        <input type="checkbox" id="ruleStyle" checked>
+        <span>
+          <span class="rt">투인토퍼 아기자기한 손그림 감성 + 균일한 굵은 검정 외곽선</span>
+          <span class="rs">처음부터 끝까지 똑같은 선 굵기 · 점눈 · 벙어리손 · 볼터치</span>
+        </span>
+      </label>
+      <label class="rule" id="ruleWrap2">
+        <input type="checkbox" id="ruleFlat" checked>
+        <span>
+          <span class="rt">그림자·그라데이션 0% (100% 단색 플랫)</span>
+          <span class="rs">견장·소매마크처럼 잘게 깨지는 미세 디테일도 제거</span>
+        </span>
+      </label>
+      <label class="rule" id="ruleWrap3">
+        <input type="checkbox" id="ruleParts" checked>
+        <span>
+          <span class="rt">왼쪽 완성 토퍼 + 오른쪽 비겹침 투사용 파츠</span>
+          <span class="rs">포즈·소품·리본 모양을 좌우 100% 똑같이 맞춤</span>
+        </span>
+      </label>
+    </div>
+
+    <!-- 방법 A -->
+    <div class="card">
+      <div class="card-head">
+        <span class="num">A</span>
+        <h2>바로 이미지 생성 <span style="font-size:10.5px;color:#b3a79c;font-weight:700">OpenAI API 키</span></h2>
+      </div>
+
+      <div class="key-status" id="keyStatus">
+        <span class="dot"></span><span id="keyStatusText">API 키가 아직 없어요 — 방법 B로도 충분히 뽑을 수 있어요.</span>
+      </div>
+
+      <label class="fld" style="margin-bottom:9px">
+        <span class="lbl">OpenAI API 키 <span class="en">sk-…</span></span>
+        <input type="password" id="inKey" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        <span class="hint">이 브라우저(localStorage)에만 저장되고 서버로는 전송되지 않아요.</span>
+      </label>
+
+      <div class="btn-row">
+        <button class="btn" type="button" id="btnKeySave">🔑 키 저장</button>
+        <button class="btn" type="button" id="btnKeyDel">🗑 저장 삭제</button>
+      </div>
+
+      <div class="opt-row">
+        <label>크기
+          <select id="selSize">
+            <option value="1536x1024" selected>가로 1536×1024</option>
+            <option value="1024x1536">세로 1024×1536</option>
+            <option value="1024x1024">정사각 1024×1024</option>
+          </select>
+        </label>
+        <label>품질
+          <select id="selQuality">
+            <option value="medium" selected>보통(추천)</option>
+            <option value="high">높음(느림·비쌈)</option>
+            <option value="low">낮음(빠름)</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="checkline" style="margin-bottom:10px">
+        <input type="checkbox" id="chkAttachIcons">
+        만능 기본 아이콘 12종도 참고 이미지로 함께 첨부
+      </label>
+
+      <button class="btn primary wide" type="button" id="btnGenerate">🎨 바로 이미지 생성</button>
+
+      <div class="progress" id="progress">
+        <div class="bar"><i></i></div>
+        <div class="pt" id="progressText">생성 중… 0초</div>
+      </div>
+      <div class="msg" id="apiMsg"></div>
+    </div>
+
+    <!-- 방법 B -->
+    <div class="card">
+      <div class="card-head">
+        <span class="num">B</span>
+        <h2>ChatGPT 앱에서 무료로 뽑기</h2>
+        <span class="sub">프롬프트 복사</span>
+      </div>
+      <p class="hint" style="margin:-4px 0 9px">입력한 내용으로 <b>정밀 프롬프트</b>가 실시간으로 만들어져요. 복사해서 ChatGPT에 붙이고, 아래 참고 그림체를 함께 첨부하면 돼요.</p>
+
+      <div class="prompt-box">
+        <textarea id="promptOut" readonly spellcheck="false"></textarea>
+      </div>
+      <div class="prompt-meta">
+        <span id="promptLen">0자</span>
+        <span class="sep">·</span>
+        <span>영문/한글 하이브리드</span>
+        <span class="sep">·</span>
+        <span>오늘 확정된 v9 그림체 기준</span>
+      </div>
+
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn primary" type="button" id="btnCopyPrompt">📋 프롬프트 복사</button>
+        <a class="btn" id="btnSaveRef" href="assets/style-ref.png" download="투인토퍼_그림체_참고.png">🖼️ 참고 그림체 저장</a>
+      </div>
+      <p class="hint">ChatGPT에 붙일 때 <b>프롬프트 + 참고 그림체 이미지</b>를 같이 넣고 “이 그림체 그대로 그려줘”라고 하면 가장 잘 나와요.</p>
+    </div>
+
+    <details class="howto">
+      <summary>📖 이렇게 쓰면 돼요</summary>
+      <div class="howto-body">
+        <ol>
+          <li><b>1</b> 주제·문구를 적거나 빠른 예시를 눌러요.</li>
+          <li><b>2</b> 방법 B에서 <b>프롬프트 복사</b> + <b>참고 그림체 저장</b> → ChatGPT 앱에 사진 첨부하고 붙여넣어 이미지를 뽑아요.</li>
+          <li><b>3</b> 나온 그림을 오른쪽 미리보기에 <b>드래그</b>하거나 <b>Ctrl+V</b>로 붙여넣어요.</li>
+          <li><b>4</b> ✨ 순백 정리로 잡티·미세 조각을 털어내고 <b>PNG 저장</b>.</li>
+          <li><b>5</b> ✂️ 토퍼 벡터 스튜디오에서 색·파츠를 나눠 SVG로 뽑아 카메오 5에 투사해요.</li>
+        </ol>
+        <div class="note">
+          방법 A는 OpenAI API 키가 있을 때 한 번에 뽑는 방식이에요(생성 비용은 지혜 님 계정으로 나가요). 키가 없으면 방법 B만 써도 똑같이 나와요. 이미지는 브라우저 안에서만 처리돼요.
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ RIGHT : 결과 ============ -->
+  <section class="col-right">
+
+    <div class="card preview-card">
+      <div class="card-head">
+        <span class="num">3</span>
+        <h2>결과 미리보기 · 카메오 5 보정</h2>
+        <span class="sub" id="pvState">이미지 없음</span>
+      </div>
+
+      <div class="pv-box" id="pvBox">
+        <div class="pv-empty" id="pvEmpty">
+          <span class="em">🍰</span>
+          <span class="t">도안 이미지를 여기에 놓아 주세요</span>
+          <span class="s">ChatGPT에서 받은 그림을 끌어다 놓거나 <span class="kbd">Ctrl</span>+<span class="kbd">V</span>로 붙여넣기<br>또는 아래 버튼으로 파일 선택</span>
+          <button class="btn soft" type="button" id="btnPick" style="margin-top:4px">📂 이미지 파일 선택</button>
+          <input type="file" id="filePick" accept="image/*" hidden>
+        </div>
+        <img id="pvImg" alt="생성된 토퍼 도안" hidden>
+      </div>
+
+      <div class="pv-info">
+        <span class="tag" id="tagSource">대기 중</span>
+        <span class="tag" id="tagSize" hidden>—</span>
+        <span class="tag ok" id="tagClean" hidden>순백 정리됨</span>
+        <span class="sp"></span>
+        <span id="pvHint">PNG로 저장하면 바로 스튜디오에서 열 수 있어요</span>
+      </div>
+
+      <div class="pv-actions">
+        <button class="btn soft" type="button" id="btnClean" disabled>✨ 미세 잡티 제거 · 순백 정리</button>
+        <button class="btn" type="button" id="btnUndo" disabled>↩︎ 원본 복원</button>
+      </div>
+      <div class="pv-actions" style="margin-top:8px">
+        <button class="btn primary" type="button" id="btnDownload" disabled>💾 PNG 다운로드</button>
+        <a class="btn" id="btnStudio" href="../topper-studio/" target="_blank" rel="noopener">✂️ 벡터 스튜디오에서 열기</a>
+      </div>
+      <div class="msg" id="pvMsg"></div>
+
+      <div class="link-studio">
+        <span>🧷 카메오 5 투사용은 <b>오른쪽 파츠</b>가 있는 도안을 쓰면 돼요. 색 분리는 스튜디오에서 3초면 끝나요.</span>
+      </div>
+    </div>
+
+    <div class="card icons-card">
+      <button class="icons-thumb" type="button" id="iconsThumb" title="만능 기본 아이콘 12종 크게 보기">
+        <img src="assets/basic-icons-12.png" alt="만능 기본 아이콘 12종 미리보기">
+      </button>
+      <div class="icons-body">
+        <h3>🌸 만능 기본 아이콘 12종</h3>
+        <p>하트·별·반짝이·꽃·튤립·잎·구름·왕관·리본·말풍선·폭죽·선물상자. 토퍼 중간중간 채워 넣는 만능 세트예요.</p>
+        <div class="btn-row">
+          <button class="btn small" type="button" id="btnIconsOpen">크게 보기</button>
+          <a class="btn small" href="assets/basic-icons-12.png" download="토퍼_기본아이콘_12종.png">💾 아이콘 세트 PNG 저장</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:13px 15px">
+      <div class="card-head" style="margin-bottom:8px">
+        <h2 style="font-size:13px">📎 참고 그림체 (오늘 확정 v9)</h2>
+        <span class="sub"><a href="assets/style-ref.png" target="_blank" rel="noopener">원본 열기</a></span>
+      </div>
+      <img src="assets/style-ref.png" alt="오늘 확정된 투인토퍼 그림체 기준 이미지" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block">
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <b>유어밤마켓 · 토퍼 도안 메이커</b> — 이미지 보정은 브라우저 안에서만 돌아가고 아무것도 업로드되지 않아요. API 키는 이 브라우저에만 저장됩니다.
+  <br>결과가 마음에 안 들면 프롬프트에 포즈·표정·소품을 더 구체적으로 적어 다시 뽑아 보세요.
+</footer>
+
+<!-- 아이콘 모달 -->
+<div class="modal" id="iconsModal" hidden>
+  <div class="modal-in">
+    <div class="modal-top">
+      <h3>🌸 만능 기본 아이콘 12종</h3>
+      <span class="sub">하트 · 별 · 반짝이 · 꽃 · 튤립 · 잎 · 구름 · 왕관 · 리본 · 말풍선 · 폭죽 · 선물상자</span>
+      <button class="x" type="button" id="btnIconsClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-img"><img id="iconsBig" src="assets/basic-icons-12.png" alt="만능 기본 아이콘 12종"></div>
+    <div class="modal-acts">
+      <a class="btn primary" href="assets/basic-icons-12.png" download="토퍼_기본아이콘_12종.png">💾 아이콘 세트 PNG 저장</a>
+      <button class="btn" type="button" id="btnIconsClose2">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- helpers ---------------- */
+  const $ = (id) => document.getElementById(id);
+  let toastTimer = null;
+  function toast(msg){
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function showMsg(el, text, kind){
+    el.textContent = text;
+    el.className = 'msg show ' + (kind || 'info');
+  }
+  function hideMsg(el){ el.className = 'msg'; el.textContent = ''; }
+
+  /* ---------------- state ---------------- */
+  const LS_KEY   = 'topper-maker:openai-key';
+  const LS_FORM  = 'topper-maker:form';
+
+  const el = {
+    theme: $('inTheme'), main: $('inMain'), ribbon: $('inRibbon'), props: $('inProps'),
+    rStyle: $('ruleStyle'), rFlat: $('ruleFlat'), rParts: $('ruleParts'),
+    prompt: $('promptOut'), promptLen: $('promptLen'),
+    keyInput: $('inKey'), keyStatus: $('keyStatus'), keyStatusText: $('keyStatusText'),
+    size: $('selSize'), quality: $('selQuality'), attachIcons: $('chkAttachIcons'),
+    gen: $('btnGenerate'), progress: $('progress'), progressText: $('progressText'), apiMsg: $('apiMsg'),
+    pvBox: $('pvBox'), pvImg: $('pvImg'), pvEmpty: $('pvEmpty'), pvState: $('pvState'),
+    tagSource: $('tagSource'), tagSize: $('tagSize'), tagClean: $('tagClean'),
+    clean: $('btnClean'), undo: $('btnUndo'), download: $('btnDownload'), pvMsg: $('pvMsg')
+  };
+
+  /* ---------------- form persistence ---------------- */
+  function saveForm(){
+    try{
+      localStorage.setItem(LS_FORM, JSON.stringify({
+        theme: el.theme.value, main: el.main.value, ribbon: el.ribbon.value, props: el.props.value,
+        rStyle: el.rStyle.checked, rFlat: el.rFlat.checked, rParts: el.rParts.checked,
+        size: el.size.value, quality: el.quality.value
+      }));
+    }catch(e){}
+  }
+  function loadForm(){
+    let d = null;
+    try{ d = JSON.parse(localStorage.getItem(LS_FORM) || 'null'); }catch(e){}
+    if(!d) return;
+    if(typeof d.theme === 'string') el.theme.value = d.theme;
+    if(typeof d.main === 'string') el.main.value = d.main;
+    if(typeof d.ribbon === 'string') el.ribbon.value = d.ribbon;
+    if(typeof d.props === 'string') el.props.value = d.props;
+    if(typeof d.rStyle === 'boolean') el.rStyle.checked = d.rStyle;
+    if(typeof d.rFlat === 'boolean') el.rFlat.checked = d.rFlat;
+    if(typeof d.rParts === 'boolean') el.rParts.checked = d.rParts;
+    if(d.size) el.size.value = d.size;
+    if(d.quality) el.quality.value = d.quality;
+  }
+
+  /* ---------------- presets ---------------- */
+  const PRESETS = {
+    police: {
+      theme: '정년퇴임하는 경찰관 남녀 — 남자 경찰관은 한 손으로 경례하며 윙크, 여자 경찰관은 큰 하트를 들고 활짝 웃는 모습. 둘이 어깨동무하듯 가까이 서 있어요.',
+      main: '정년퇴임\n축하드립니다',
+      ribbon: '고생 많으셨습니다',
+      props: '미니 경찰차, 꽃, 별 / 말풍선: 이제 꽃길만!'
+    },
+    resign: {
+      theme: '사직서를 들고 전력질주하는 직장인 — 넥타이가 날리고 이마에 땀방울, 신나서 환호하는 표정. 뒤로 사무실 서류가 흩날려요.',
+      main: '사직서\n던졌습니다',
+      ribbon: '오늘부터 백수',
+      props: '사직서, 날리는 서류, 번개, 커피컵 / 말풍선: 야호!'
+    },
+    anniv: {
+      theme: '결혼기념일을 맞은 신랑 신부 커플 — 신부는 꽃다발을 들고, 신랑은 하트 풍선을 들고 서로 마주 보며 웃는 모습.',
+      main: '결혼기념일\n축하해',
+      ribbon: '우리 1주년',
+      props: '하트 풍선, 꽃다발, 반지, 별 / 말풍선: 평생 함께해!'
+    }
+  };
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const p = PRESETS[btn.getAttribute('data-preset')];
+      if(!p) return;
+      el.theme.value = p.theme;
+      el.main.value = p.main;
+      el.ribbon.value = p.ribbon;
+      el.props.value = p.props;
+      syncRules();
+      updatePrompt();
+      saveForm();
+      toast('예시를 채웠어요 🎉');
+      el.theme.focus();
+    });
+  });
+
+  /* ---------------- props parsing ---------------- */
+  function parseProps(raw){
+    const t = (raw || '').trim();
+    let bubble = '';
+    let rest = t;
+    const m = t.match(/말풍선\s*[:：]\s*([^\n\/]+)/);
+    if(m){
+      bubble = m[1].trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+      rest = t.replace(m[0], ' ');
+    }
+    const items = rest.split(/[,、·•\/\n]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    return { items: items, bubble: bubble };
+  }
+
+  /* ---------------- prompt builder ---------------- */
+  function quote(s){ return '"' + s + '"'; }
+
+  function buildPrompt(s){
+    const L = [];
+    const theme = (s.theme || '').trim();
+    const mainLines = (s.main || '').split(/\n|\//).map(function(x){ return x.trim(); }).filter(Boolean);
+    const ribbon = (s.ribbon || '').trim();
+    const parsed = parseProps(s.props);
+    const props = parsed.items;
+    const bubble = parsed.bubble;
+    const hasParts = s.rParts;
+
+    // ---- opening : style of the reference ----
+    if(s.rStyle){
+      L.push('Draw in the EXACT hand-drawn cute Korean illustration style of the reference topper photo I attached — the same faces (tiny solid dot eyes or a happy wink arc, small smile, soft oval pink cheek blush), the same voluminous cute hair shapes, the same chubby 2-head-tall proportions, the same chunky mitten hands with NO finger lines, and the SAME uniform medium-thick black line weight on every single outline and inner line.');
+    }else{
+      L.push('Draw a clean flat 2D cute Korean illustration on a pure solid white background, with bold black outlines.');
+    }
+    L.push('Pure solid white background (#FFFFFF). No stick, no table, no photo frame, no hand, no 3D mockup, no paper grain, no drop shadow, no vignette.');
+    L.push('');
+
+    // ---- subject ----
+    L.push('[주제 · SUBJECT]');
+    L.push(theme || '아기자기하고 귀여운 축하 토퍼 (주제는 자유롭게, 귀여움 최우선)');
+    L.push('→ 아기자기하고 귀여운 2등신 캐릭터. 표정과 포즈는 생동감 있게, 밋밋한 차렷 자세 금지.');
+    L.push('');
+
+    // ---- lettering ----
+    L.push('[메인 문구 · MAIN LETTERING — Korean]');
+    if(mainLines.length){
+      mainLines.forEach(function(line, i){
+        L.push('Line ' + (i + 1) + ': ' + quote(line));
+      });
+      L.push('→ 캐릭터 아래에 큼직하게 ' + mainLines.length + '줄로. 둥글둥글 굵은 한글 타이포, 흰색·파스텔 글자에 굵은 검정 테두리. 글자는 서로 붙어 있어도 좋아요.');
+    }else{
+      L.push('(문구 없음 — 글자 없이 캐릭터와 소품만)');
+    }
+    L.push('');
+
+    // ---- ribbon ----
+    L.push('[하단 리본 · BOTTOM RIBBON]');
+    if(ribbon){
+      L.push(quote(ribbon));
+      L.push('→ 양끝이 접힌 리본 배너 안에 넣고, 메인 문구 바로 아래에. 리본 모양은 좌우 파츠에서도 100% 같게.');
+    }else{
+      L.push('(리본 생략 — 리본 배너를 그리지 마세요)');
+    }
+    L.push('');
+
+    // ---- props ----
+    L.push('[포인트 소품 · PROPS]');
+    L.push(props.length ? props.join(', ') : '꽃, 별, 반짝이 같은 기본 장식 몇 개');
+    L.push('');
+
+    if(bubble){
+      L.push('[말풍선 · SPEECH BUBBLE]');
+      L.push(quote(bubble));
+      L.push('→ 캐릭터 옆에 둥근 말풍선 하나, 그 안에 이 문구.');
+      L.push('');
+    }
+
+    // ---- rules ----
+    const rules = [];
+    if(s.rStyle){
+      rules.push('UNIFORM MONOLINE THICK BLACK STROKE: every outer outline and inner line uses the exact same medium-thick rounded black line. NO thin hairlines, NO varying line weights.');
+    }else{
+      rules.push('Clean bold black outlines, no hairlines.');
+    }
+    if(s.rFlat){
+      rules.push('100% CLOSED CONTOUR: every single color area must be completely enclosed by a black line (car doors, windows, roof lights, wheels, sleeves, ribbon ends). NO open line ends, NO gap where two colors meet.');
+      rules.push('100% FLAT SOLID COLOR: zero shading, zero shadows, zero highlights, zero gradients — each enclosed area is ONE pure flat color. Skin is one single flat peach tone (no inner-ear or finger shadow).');
+      rules.push('NO tiny broken details that cannot be cut: no tiny epaulettes, no tiny sleeve patches, no tiny text, no 1–2px specks. Every piece must be big enough to cut and weed from colored vinyl.');
+    }
+    L.push('[필수 규칙 · MANDATORY RULES — Silhouette Cameo 5 투사용]');
+    rules.forEach(function(r, i){ L.push((i + 1) + '. ' + r); });
+    L.push('');
+
+    // ---- left ----
+    L.push('[왼쪽 · LEFT SIDE — 완성된 토퍼 시안]');
+    L.push('A single assembled, lively cake topper: ' + (theme || 'the cute subject above') + ' Together with the Korean lettering' + (ribbon ? ', the ribbon banner' : '') + (bubble ? ', the speech bubble' : '') + (props.length ? ', and the props (' + props.join(', ') + ')' : '') + '. Every element touches or slightly overlaps so the whole topper reads as one fun composition. 귀여운 여백 채우기로 꽃·별·하트를 조금 곁들여 주세요.');
+    L.push('');
+
+    // ---- right : cameo parts ----
+    if(hasParts){
+      L.push('[오른쪽 · RIGHT SIDE — 카메오 5 투사용 파츠]');
+      L.push('Exactly the SAME characters with the SAME poses, expressions, props, ribbon shape and line weight as the LEFT side. Each part drawn ALONE, fully visible, nothing overlapping, arranged neatly with wide white gaps between every part. Same scale as the LEFT side.');
+      let n = 0;
+      L.push((++n) + '. LEFT에 나온 인물 각각 1개씩 — 단독 전신, 포즈·표정·든 소품 100% 동일 (가려짐 없이)');
+      props.forEach(function(p){
+        L.push((++n) + '. ' + p + ' 단독 (LEFT와 같은 모양·같은 선 굵기)');
+      });
+      if(bubble) L.push((++n) + '. 말풍선 ' + quote(bubble) + ' 단독');
+      if(ribbon) L.push((++n) + '. 리본 배너 단독 — 문구 없이, 왼쪽 리본과 똑같은 접힌 모양');
+      L.push('오른쪽에는 큰 글자(레터링)를 넣지 말고, 받침 판·꼬치·그림자도 넣지 마세요.');
+      L.push('');
+    }
+
+    L.push('[마무리 · FINISH]');
+    L.push('Crisp flat vector look, high resolution, print-ready, everything outside the shapes is pure white (#FFFFFF).');
+
+    return L.join('\n');
+  }
+
+  function readForm(){
+    return {
+      theme: el.theme.value, main: el.main.value, ribbon: el.ribbon.value, props: el.props.value,
+      rStyle: el.rStyle.checked, rFlat: el.rFlat.checked, rParts: el.rParts.checked
+    };
+  }
+
+  function updatePrompt(){
+    const text = buildPrompt(readForm());
+    el.prompt.value = text;
+    el.promptLen.textContent = text.length.toLocaleString('ko-KR') + '자';
+  }
+
+  function syncRules(){
+    [['ruleWrap1', el.rStyle], ['ruleWrap2', el.rFlat], ['ruleWrap3', el.rParts]].forEach(function(pair){
+      const wrap = $(pair[0]);
+      if(wrap) wrap.classList.toggle('off', !pair[1].checked);
+    });
+  }
+
+  ['theme', 'main', 'ribbon', 'props'].forEach(function(k){
+    el[k].addEventListener('input', function(){ updatePrompt(); saveForm(); });
+  });
+  [el.rStyle, el.rFlat, el.rParts].forEach(function(cb){
+    cb.addEventListener('change', function(){ syncRules(); updatePrompt(); saveForm(); });
+  });
+  el.size.addEventListener('change', saveForm);
+  el.quality.addEventListener('change', saveForm);
+
+  /* ---------------- copy prompt ---------------- */
+  async function copyText(text){
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    }catch(e){}
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
+  $('btnCopyPrompt').addEventListener('click', async function(){
+    const ok = await copyText(el.prompt.value);
+    toast(ok ? '프롬프트 복사됐어요 📋 ChatGPT에 붙여넣기!' : '복사가 막혔어요 — 프롬프트 칸을 길게 눌러 전체 선택 후 복사해 주세요');
+  });
+
+  /* ---------------- API key ---------------- */
+  function getKey(){
+    try{ return localStorage.getItem(LS_KEY) || ''; }catch(e){ return ''; }
+  }
+  function maskKey(k){
+    if(!k) return '';
+    if(k.length <= 10) return k.slice(0, 3) + '…';
+    return k.slice(0, 3) + '…' + k.slice(-4);
+  }
+  function refreshKeyUI(){
+    const k = getKey();
+    if(k){
+      el.keyStatus.classList.add('on');
+      el.keyStatusText.innerHTML = '키 연결됨 <code>' + maskKey(k) + '</code> — 바로 생성할 수 있어요.';
+      el.gen.disabled = false;
+      el.keyInput.placeholder = '새 키로 바꾸려면 여기에 입력';
+    }else{
+      el.keyStatus.classList.remove('on');
+      el.keyStatusText.textContent = 'API 키가 아직 없어요 — 방법 B로도 충분히 뽑을 수 있어요.';
+      el.gen.disabled = false;
+      el.keyInput.placeholder = 'sk-...';
+    }
+  }
+  $('btnKeySave').addEventListener('click', function(){
+    const v = (el.keyInput.value || '').trim();
+    if(!v){ toast('키를 입력해 주세요'); el.keyInput.focus(); return; }
+    if(!/^sk-[A-Za-z0-9_\-]{16,}$/.test(v)){
+      showMsg(el.apiMsg, '키 형식이 sk- 로 시작하는지 확인해 주세요. (붙여넣을 때 앞뒤 공백·줄바꿈이 섞이기도 해요)', 'err');
+      return;
+    }
+    try{
+      localStorage.setItem(LS_KEY, v);
+      el.keyInput.value = '';
+      refreshKeyUI();
+      hideMsg(el.apiMsg);
+      toast('키를 이 브라우저에만 저장했어요 🔒');
+    }catch(e){
+      showMsg(el.apiMsg, '브라우저 저장이 막혀 있어요(시크릿 모드 등). 이번 세션에서만 쓰려면 키를 다시 입력해 주세요.', 'err');
+    }
+  });
+  $('btnKeyDel').addEventListener('click', function(){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    el.keyInput.value = '';
+    refreshKeyUI();
+    toast('저장된 키를 지웠어요');
+  });
+
+  /* ---------------- preview state ---------------- */
+  const pv = {
+    original: null,      // HTMLCanvasElement (원본)
+    current: null,       // HTMLCanvasElement (현재 표시)
+    cleanCount: 0,
+    source: '',
+    fileName: 'topper_design'
+  };
+
+  function setCanvasToPreview(canvas, source, note){
+    pv.current = canvas;
+    el.pvImg.src = canvas.toDataURL('image/png');
+    el.pvImg.hidden = false;
+    el.pvEmpty.hidden = true;
+    el.pvBox.classList.add('has-img');
+    el.pvState.textContent = '미리보기';
+    el.tagSource.textContent = source || '이미지';
+    el.tagSize.hidden = false;
+    el.tagSize.textContent = canvas.width + ' × ' + canvas.height + ' px';
+    el.clean.disabled = false;
+    el.download.disabled = false;
+    el.undo.disabled = !pv.original;
+    el.tagClean.hidden = !(pv.cleanCount > 0);
+    if(pv.cleanCount > 0) el.tagClean.textContent = '순백 정리됨 · 잡티 ' + pv.cleanCount + '개 제거';
+    if(note) showMsg(el.pvMsg, note, 'ok'); else hideMsg(el.pvMsg);
+  }
+
+  function loadImageToCanvas(img, source, name){
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if(!w || !h){ showMsg(el.pvMsg, '이미지를 읽지 못했어요. 다른 파일로 다시 시도해 주세요.', 'err'); return; }
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    // 투명 PNG는 흰 배경으로 눕혀서 저장 (카메오 트레이스용)
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0);
+    pv.original = c;
+    pv.cleanCount = 0;
+    pv.source = source;
+    pv.fileName = (name || 'topper_design').replace(/\.[^.]+$/, '');
+    setCanvasToPreview(c, source);
+  }
+
+  function loadFromFile(file){
+    if(!file || !/^image\//.test(file.type)){ toast('이미지 파일만 넣을 수 있어요'); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function(){
+      loadImageToCanvas(img, '업로드', file.name);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      showMsg(el.pvMsg, '이 파일은 브라우저가 열 수 없는 형식이에요. PNG나 JPG로 저장해서 넣어 주세요.', 'err');
+    };
+    img.src = url;
+  }
+
+  function loadFromDataUrl(dataUrl, source){
+    const img = new Image();
+    img.onload = function(){ loadImageToCanvas(img, source || '이미지'); };
+    img.onerror = function(){ showMsg(el.pvMsg, '이미지를 표시하지 못했어요.', 'err'); };
+    img.src = dataUrl;
+  }
+
+  /* ---------------- drag / drop / paste / pick ---------------- */
+  el.pvBox.addEventListener('dragover', function(e){
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    el.pvBox.classList.add('dragover');
+  });
+  el.pvBox.addEventListener('dragleave', function(){ el.pvBox.classList.remove('dragover'); });
+  el.pvBox.addEventListener('drop', function(e){
+    e.preventDefault();
+    el.pvBox.classList.remove('dragover');
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFromFile(f);
+  });
+  // 페이지 어디에 놓아도 받기
+  window.addEventListener('dragover', function(e){ e.preventDefault(); });
+  window.addEventListener('drop', function(e){
+    if(e.target.closest && e.target.closest('#pvBox')) return;
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFromFile(f);
+  });
+  window.addEventListener('paste', function(e){
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    for(let i = 0; i < items.length; i++){
+      if(items[i].type && items[i].type.indexOf('image/') === 0){
+        const f = items[i].getAsFile();
+        if(f){ e.preventDefault(); loadFromFile(f); return; }
+      }
+    }
+  });
+  $('btnPick').addEventListener('click', function(){ $('filePick').click(); });
+  el.pvBox.addEventListener('click', function(e){
+    if(e.target === el.pvEmpty || el.pvEmpty.contains(e.target)) return;
+    if(!pv.current) $('filePick').click();
+  });
+  $('filePick').addEventListener('change', function(e){
+    const f = e.target.files && e.target.files[0];
+    if(f) loadFromFile(f);
+    e.target.value = '';
+  });
+
+  /* ---------------- 순백 정리 (canvas pixel cleaning) ---------------- */
+  function removeSmallComponents(mask, w, h, minArea){
+    const n = w * h;
+    const seen = new Uint8Array(n);
+    const stack = new Int32Array(n);
+    const comp = new Int32Array(2048);
+    let removed = 0;
+    for(let start = 0; start < n; start++){
+      if(!mask[start] || seen[start]) continue;
+      let sp = 0, cnt = 0;
+      stack[sp++] = start;
+      seen[start] = 1;
+      let overflow = false;
+      while(sp > 0){
+        const idx = stack[--sp];
+        if(cnt < comp.length) comp[cnt] = idx; else overflow = true;
+        cnt++;
+        const x = idx % w, y = (idx / w) | 0;
+        if(x > 0 && mask[idx - 1] && !seen[idx - 1]){ seen[idx - 1] = 1; stack[sp++] = idx - 1; }
+        if(x < w - 1 && mask[idx + 1] && !seen[idx + 1]){ seen[idx + 1] = 1; stack[sp++] = idx + 1; }
+        if(y > 0 && mask[idx - w] && !seen[idx - w]){ seen[idx - w] = 1; stack[sp++] = idx - w; }
+        if(y < h - 1 && mask[idx + w] && !seen[idx + w]){ seen[idx + w] = 1; stack[sp++] = idx + w; }
+      }
+      if(cnt < minArea && !overflow){
+        removed++;
+        for(let k = 0; k < cnt; k++) mask[comp[k]] = 0;
+      }
+    }
+    return removed;
+  }
+
+  function cleanCanvas(src){
+    const w = src.width, h = src.height;
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0);
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+    const n = w * h;
+
+    // 1) 거의 흰색(회색기 있는 크림톤 포함) → 완전 순백
+    const isWhite = new Uint8Array(n);
+    for(let i = 0, p = 0; i < n; i++, p += 4){
+      const r = d[p], g = d[p + 1], b = d[p + 2];
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if(mx - mn <= 18 && mn >= 232){
+        d[p] = 255; d[p + 1] = 255; d[p + 2] = 255; d[p + 3] = 255;
+        isWhite[i] = 1;
+      }
+    }
+
+    // 2) 잉크(어두운 선) / 색면 마스크
+    const ink = new Uint8Array(n);
+    const col = new Uint8Array(n);
+    for(let i = 0, p = 0; i < n; i++, p += 4){
+      if(isWhite[i]) continue;
+      const l = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      if(l < 105) ink[i] = 1;
+      else col[i] = 1;
+    }
+
+    // 3) 아주 작은 고립 조각 제거 (선 조각 16px 미만 / 색 조각 60px 미만)
+    const inkRemoved = removeSmallComponents(ink, w, h, 16);
+    const colRemoved = removeSmallComponents(col, w, h, 60);
+    // 남은 마스크 기준으로 흰색으로 칠하기
+    for(let i = 0, p = 0; i < n; i++, p += 4){
+      if(isWhite[i]) continue;
+      if(!ink[i] && !col[i]){
+        d[p] = 255; d[p + 1] = 255; d[p + 2] = 255; d[p + 3] = 255;
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return { canvas: out, removed: inkRemoved + colRemoved };
+  }
+
+  el.clean.addEventListener('click', function(){
+    if(!pv.current) return;
+    const btn = el.clean;
+    btn.disabled = true;
+    const before = btn.textContent;
+    btn.textContent = '정리 중…';
+    setTimeout(function(){
+      try{
+        const r = cleanCanvas(pv.original || pv.current);
+        pv.cleanCount = r.removed;
+        setCanvasToPreview(r.canvas, (pv.source || '이미지') + ' · 정리', '순백 배경 + 고립 잡티 ' + r.removed + '개를 정리했어요. 마음에 안 들면 [원본 복원]을 눌러요.');
+        toast('순백 정리 완료 ✨ 잡티 ' + r.removed + '개 제거');
+      }catch(err){
+        showMsg(el.pvMsg, '정리 중 문제가 생겼어요: ' + (err && err.message ? err.message : err), 'err');
+      }finally{
+        btn.disabled = false;
+        btn.textContent = before;
+      }
+    }, 30);
+  });
+
+  el.undo.addEventListener('click', function(){
+    if(!pv.original) return;
+    pv.cleanCount = 0;
+    setCanvasToPreview(pv.original, pv.source || '원본');
+    toast('원본으로 되돌렸어요');
+  });
+
+  /* ---------------- download ---------------- */
+  el.download.addEventListener('click', function(){
+    if(!pv.current){ toast('먼저 이미지를 넣어 주세요'); return; }
+    pv.current.toBlob(function(blob){
+      if(!blob){ toast('저장에 실패했어요'); return; }
+      const a = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = (pv.fileName || 'topper_design') + '.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+      toast('PNG로 저장했어요 💾');
+    }, 'image/png');
+  });
+
+  /* ---------------- icons modal ---------------- */
+  const modal = $('iconsModal');
+  function openIcons(){
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('btnIconsClose').focus();
+  }
+  function closeIcons(){
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+  $('btnOpenIcons').addEventListener('click', openIcons);
+  $('btnIconsOpen').addEventListener('click', openIcons);
+  $('iconsThumb').addEventListener('click', openIcons);
+  $('btnIconsClose').addEventListener('click', closeIcons);
+  $('btnIconsClose2').addEventListener('click', closeIcons);
+  modal.addEventListener('click', function(e){ if(e.target === modal) closeIcons(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !modal.hidden) closeIcons();
+  });
+
+  /* ---------------- Method A : OpenAI images/edits ---------------- */
+  const refFileCache = new Map();
+  function getRefFile(name, path){
+    if(!refFileCache.has(path)){
+      const p = fetch(path, { cache: 'force-cache' }).then(function(r){
+        if(!r.ok) throw new Error('참고 이미지를 불러오지 못했어요 (' + r.status + ')');
+        return r.blob();
+      }).then(function(b){
+        return { blob: b, name: name };
+      });
+      p.catch(function(){ refFileCache.delete(path); });
+      refFileCache.set(path, p);
+    }
+    return refFileCache.get(path);
+  }
+
+  let timer = null, startedAt = 0;
+  function startProgress(){
+    startedAt = Date.now();
+    el.progress.classList.add('show');
+    el.progressText.textContent = '생성 중… 0초';
+    clearInterval(timer);
+    timer = setInterval(function(){
+      const s = Math.round((Date.now() - startedAt) / 1000);
+      el.progressText.textContent = '생성 중… ' + s + '초 (보통 20~60초 걸려요)';
+    }, 1000);
+  }
+  function stopProgress(){
+    clearInterval(timer);
+    el.progress.classList.remove('show');
+  }
+
+  el.gen.addEventListener('click', async function(){
+    hideMsg(el.apiMsg);
+    const key = getKey();
+    if(!key){
+      showMsg(el.apiMsg, '먼저 위에 OpenAI API 키를 저장해 주세요. 키가 없으면 방법 B(프롬프트 복사)로 ChatGPT 앱에서 뽑으면 돼요.', 'err');
+      el.keyInput.focus();
+      return;
+    }
+    const form = readForm();
+    if(!form.theme.trim()){
+      showMsg(el.apiMsg, '주제/캐릭터 설명을 먼저 적어 주세요.', 'err');
+      el.theme.focus();
+      return;
+    }
+
+    el.gen.disabled = true;
+    el.gen.textContent = '🎨 생성 중…';
+    startProgress();
+
+    const ctrl = new AbortController();
+    const abortTimer = setTimeout(function(){ ctrl.abort(); }, 180000);
+
+    try{
+      const fd = new FormData();
+      fd.append('model', 'gpt-image-1');
+      fd.append('prompt', buildPrompt(form));
+      fd.append('size', el.size.value);
+      fd.append('quality', el.quality.value);
+      fd.append('n', '1');
+
+      const ref = await getRefFile('style-ref.png', 'assets/style-ref.png');
+      if(el.attachIcons.checked){
+        const icons = await getRefFile('basic-icons-12.png', 'assets/basic-icons-12.png');
+        fd.append('image[]', ref.blob, ref.name);
+        fd.append('image[]', icons.blob, icons.name);
+      }else{
+        fd.append('image', ref.blob, ref.name);
+      }
+
+      const res = await fetch('https://api.openai.com/v1/images/edits', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + key },
+        body: fd,
+        signal: ctrl.signal
+      });
+
+      let json = null;
+      try{ json = await res.json(); }catch(e){}
+
+      if(!res.ok){
+        const m = (json && json.error && json.error.message) ? json.error.message : ('HTTP ' + res.status);
+        let guide = '';
+        if(res.status === 401) guide = '\n→ 키가 틀렸거나 만료됐어요. 키를 다시 저장해 주세요.';
+        else if(res.status === 403) guide = '\n→ 이 키로는 이미지 생성 권한이 없어요. OpenAI 결제/권한을 확인해 주세요.';
+        else if(res.status === 429) guide = '\n→ 사용량 한도 또는 결제 한도에 걸렸어요. 잠시 뒤 다시 하거나 방법 B로 뽑아 주세요.';
+        else if(res.status >= 500) guide = '\n→ OpenAI 쪽 일시 오류예요. 잠시 뒤 다시 시도해 주세요.';
+        throw new Error(m + guide);
+      }
+
+      const item = json && json.data && json.data[0];
+      if(!item) throw new Error('응답에 이미지가 없어요. 다시 시도해 주세요.');
+
+      if(item.b64_json){
+        loadFromDataUrl('data:image/png;base64,' + item.b64_json, 'API 생성');
+      }else if(item.url){
+        const ir = await fetch(item.url);
+        const b = await ir.blob();
+        const u = URL.createObjectURL(b);
+        const img = new Image();
+        img.onload = function(){ loadImageToCanvas(img, 'API 생성'); URL.revokeObjectURL(u); };
+        img.src = u;
+      }else{
+        throw new Error('이미지 데이터가 비어 있어요.');
+      }
+
+      showMsg(el.apiMsg, '생성 완료! 오른쪽에서 확인하고 ✨ 순백 정리 → 💾 PNG 저장으로 이어 가세요.', 'ok');
+      toast('도안이 나왔어요 🎉');
+    }catch(err){
+      const isAbort = err && err.name === 'AbortError';
+      const msg = isAbort
+        ? '3분 안에 응답이 없어 멈췄어요. 잠시 뒤 다시 시도하거나 방법 B로 뽑아 주세요.'
+        : ('생성 실패: ' + (err && err.message ? err.message : err)) + '\n→ 브라우저·네트워크에서 직접 호출이 막히면 방법 B(프롬프트 복사)로 뽑으면 똑같이 나와요.';
+      showMsg(el.apiMsg, msg, 'err');
+    }finally{
+      clearTimeout(abortTimer);
+      stopProgress();
+      el.gen.disabled = false;
+      el.gen.textContent = '🎨 바로 이미지 생성';
+    }
+  });
+
+  /* ---------------- init ---------------- */
+  loadForm();
+  syncRules();
+  updatePrompt();
+  refreshKeyUI();
+
+  let hasSaved = false;
+  try{ hasSaved = !!localStorage.getItem(LS_FORM); }catch(e){}
+  if(!hasSaved){
+    // 첫 방문엔 예시로 시작 (빈 화면에서 헤매지 않게)
+    const p = PRESETS.police;
+    el.theme.value = p.theme;
+    el.main.value = p.main;
+    el.ribbon.value = p.ribbon;
+    el.props.value = p.props;
+    updatePrompt();
+    saveForm();
+  }
+})();
+</script>
+</body>
+</html>
