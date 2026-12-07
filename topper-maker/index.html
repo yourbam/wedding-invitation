@@ -1375,7 +1375,7 @@ footer b{color:var(--ink2); font-weight:700}
     }
     const totalH = lh * lines.length;
     let y = o.cy - totalH / 2 + lh / 2;
-    const fills = o.fills || ['#d9f1ec', '#fbe0c4', '#fbd0de', '#e5daf8'];
+    const fills = o.fills || ['#c9ece2', '#fbd9b4', '#f9c6d8', '#e0d3f6'];
     const handFont = LIVE_STATE.font === 'hand';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1384,15 +1384,21 @@ footer b{color:var(--ink2); font-weight:700}
     for(let i = 0; i < lines.length; i++){
       ctx.font = liveSetFont(size);
       const cy = y + i * lh;
-      if(o.stroke){
-        ctx.lineWidth = Math.max(3, size * (o.strokeW || (handFont ? 0.135 : 0.095)));
-        ctx.strokeStyle = o.stroke;
-        ctx.strokeText(lines[i], o.cx, cy);
-      }
       let fill;
       if(o.accent && i === lines.length - 1) fill = o.accent;
       else if(o.fill) fill = o.fill;
       else fill = fills[i % fills.length];
+      // 손글씨 폰트는 획이 가늘어서 같은 색으로 한 번 더 둘러 살찌운다
+      if(handFont){
+        ctx.lineWidth = Math.max(2, size * 0.19);
+        ctx.strokeStyle = fill;
+        ctx.strokeText(lines[i], o.cx, cy);
+      }
+      if(o.stroke){
+        ctx.lineWidth = Math.max(3, size * (o.strokeW || (handFont ? 0.115 : 0.095)));
+        ctx.strokeStyle = o.stroke;
+        ctx.strokeText(lines[i], o.cx, cy);
+      }
       ctx.fillStyle = fill;
       ctx.fillText(lines[i], o.cx, cy);
     }
@@ -1488,10 +1494,10 @@ footer b{color:var(--ink2); font-weight:700}
       drawSmallText(ctx, t, 600, 186, 128, 44, '#2b2b2b');
     }
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 560, maxW: 760, maxH: 400, base: 118, scale: d.scale,
+      cx: 600, cy: 575, maxW: 760, maxH: 400, base: 118, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
-    drawRibbon(ctx, 600, 942, d.ribbon, {
+    drawRibbon(ctx, 600, 985, d.ribbon, {
       fill: '#bfe2f0', tail: '#a3cfe2', edge: '#5a8ea6', color: '#1c4152', size: 50, minW: 430
     });
   }
@@ -1502,10 +1508,10 @@ footer b{color:var(--ink2); font-weight:700}
     rr(ctx, 220, 330, 760, 470, 30, '#1b1714');
     rr(ctx, 220, 330, 760, 470, 30, null, '#000000', 5);
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 570, maxW: 600, maxH: 380, base: 160, scale: d.scale,
+      cx: 600, cy: 580, maxW: 600, maxH: 380, base: 160, scale: d.scale,
       fill: '#ffffff', accent: '#ffd058', stroke: '#000000', strokeW: 0.10
     });
-    drawRibbon(ctx, 600, 950, d.ribbon, {
+    drawRibbon(ctx, 600, 985, d.ribbon, {
       fill: '#171412', tail: '#171412', edge: '#171412', color: '#ffffff', size: 48, minW: 440
     });
   }
@@ -1515,10 +1521,10 @@ footer b{color:var(--ink2); font-weight:700}
     artZone(ctx, 230, 52, 740, 326, '#ffffff', '인물 자리');
     drawBadgePill(ctx, d.badge, 600, 436, { fill: '#ffffff', edge: '#2f3e5c', color: '#2f3e5c', size: 34, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 632, maxW: 820, maxH: 250, base: 114, scale: d.scale,
+      cx: 600, cy: 645, maxW: 820, maxH: 250, base: 114, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
-    drawRibbon(ctx, 600, 918, d.ribbon, {
+    drawRibbon(ctx, 600, 960, d.ribbon, {
       fill: '#efdcbd', tail: '#e2cba4', edge: '#cfae7d', color: '#4a3a24', size: 48, minW: 420
     });
   }
@@ -1528,10 +1534,10 @@ footer b{color:var(--ink2); font-weight:700}
     artZone(ctx, 210, 52, 780, 336, '#ffffff', '강아지·케이크 자리');
     drawBadgePill(ctx, d.badge, 600, 440, { fill: '#ffffff', edge: '#e57b96', color: '#e57b96', size: 32, maxW: 430 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 642, maxW: 800, maxH: 260, base: 114, scale: d.scale,
+      cx: 600, cy: 660, maxW: 800, maxH: 260, base: 114, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
-    drawRibbon(ctx, 600, 934, d.ribbon, {
+    drawRibbon(ctx, 600, 975, d.ribbon, {
       fill: '#fde3ea', tail: '#f7c3d1', edge: '#e57b96', color: '#7b3040', size: 48, minW: 420
     });
   }
@@ -1540,7 +1546,7 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveMoney(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#fff8ea', edge: '#d8b571', color: '#8a6520', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 288, maxW: 820, maxH: 190, base: 106, scale: d.scale,
+      cx: 600, cy: 292, maxW: 820, maxH: 190, base: 106, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 지폐 2장 (카드 프레임 뒤로)
@@ -1550,7 +1556,7 @@ footer b{color:var(--ink2); font-weight:700}
     rr(ctx, 380, 470, 440, 292, 30, '#fffdf7', '#1a1a1a', 10);
     rr(ctx, 418, 508, 364, 216, 18, '#fdf4e7', '#d9c6a9', 5);
     drawSmallText(ctx, '지폐 자리', 600, 616, 320, 26, 'rgba(150,130,105,.62)');
-    drawRibbon(ctx, 600, 918, d.ribbon, {
+    drawRibbon(ctx, 600, 960, d.ribbon, {
       fill: '#fff6e2', tail: '#efd9ad', edge: '#cfae7d', color: '#6a4f1c', size: 46, minW: 420
     });
   }
@@ -1559,14 +1565,14 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveBaby(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#ffffff', edge: '#7fb6cf', color: '#2b5b73', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 288, maxW: 820, maxH: 190, base: 106, scale: d.scale,
+      cx: 600, cy: 292, maxW: 820, maxH: 190, base: 106, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 초음파 프레임
     rr(ctx, 390, 400, 420, 430, 28, '#26262a', '#1a1a1a', 10);
     rr(ctx, 414, 424, 372, 382, 18, '#4a4a50', '#5f5f66', 4);
     drawSmallText(ctx, '사진 자리', 600, 615, 320, 28, 'rgba(255,255,255,.55)');
-    drawRibbon(ctx, 600, 918, d.ribbon, {
+    drawRibbon(ctx, 600, 960, d.ribbon, {
       fill: '#bfe2f0', tail: '#a9d7ea', edge: '#5a8ea6', color: '#23485c', size: 46, minW: 420
     });
   }
