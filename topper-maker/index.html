@@ -1360,7 +1360,7 @@ footer b{color:var(--ink2); font-weight:700}
     const lh = fit.lh;
     const totalH = lh * lines.length;
     let y = o.cy - totalH / 2 + lh / 2;
-    const fills = o.fills || ['#ffffff', '#cfeeea', '#fbd0de', '#fde3c9'];
+    const fills = o.fills || ['#d9f1ec', '#fbe0c4', '#fbd0de', '#e5daf8'];
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -1457,22 +1457,22 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---- 프리셋 1 : 감사패 + 꽃장식 ---- */
   function drawLivePlaque(ctx, d){
-    artZone(ctx, 330, 52, 540, 278, '#fdf1f5', '메달·꽃 그림 영역');
-    octagonPath(ctx, 600, 194, 94);
+    artZone(ctx, 330, 52, 540, 250, '#fdf1f5', '메달·꽃 그림 영역');
+    octagonPath(ctx, 600, 186, 100);
     shapeFill(ctx, '#f0c766', '#1a1a1a', 7);
-    octagonPath(ctx, 600, 194, 72);
+    octagonPath(ctx, 600, 186, 77);
     shapeFill(ctx, '#fffdf3', '#1a1a1a', 6);
     const t = String(d.badge || '').trim();
     const parts = t.split(/\s+/).filter(Boolean);
     if(parts.length > 1){
       const mid = Math.ceil(parts.length / 2);
-      drawSmallText(ctx, parts.slice(0, mid).join(' '), 600, 170, 118, 38, '#2b2b2b');
-      drawSmallText(ctx, parts.slice(mid).join(' '), 600, 214, 118, 38, '#2b2b2b');
+      drawSmallText(ctx, parts.slice(0, mid).join(' '), 600, 161, 126, 40, '#2b2b2b');
+      drawSmallText(ctx, parts.slice(mid).join(' '), 600, 208, 126, 40, '#2b2b2b');
     }else if(t){
-      drawSmallText(ctx, t, 600, 194, 120, 42, '#2b2b2b');
+      drawSmallText(ctx, t, 600, 186, 128, 44, '#2b2b2b');
     }
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 556, maxW: 780, maxH: 400, base: Math.round(118 * d.scale),
+      cx: 600, cy: 560, maxW: 780, maxH: 400, base: Math.round(118 * d.scale),
       stroke: '#1a1a1a', strokeW: 0.095
     });
     drawRibbon(ctx, 600, 942, d.ribbon, {
@@ -1524,7 +1524,7 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveMoney(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#fff8ea', edge: '#d8b571', color: '#8a6520', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 282, maxW: 880, maxH: 160, base: Math.round(106 * d.scale),
+      cx: 600, cy: 288, maxW: 880, maxH: 190, base: Math.round(106 * d.scale),
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 지폐 2장 (카드 프레임 뒤로)
@@ -1543,7 +1543,7 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveBaby(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#ffffff', edge: '#7fb6cf', color: '#2b5b73', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 282, maxW: 880, maxH: 160, base: Math.round(106 * d.scale),
+      cx: 600, cy: 288, maxW: 880, maxH: 190, base: Math.round(106 * d.scale),
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 초음파 프레임
