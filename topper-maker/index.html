@@ -724,7 +724,7 @@ footer b{color:var(--ink2); font-weight:700}
           <button class="btn" type="button" id="btnLivePrompt">📋 이 배치로 프롬프트 복사</button>
         </div>
 
-        <p class="live-hint">이 시안은 <b>글자·줄바꿈·크기 배치</b>만 확인하는 시안이에요(그림은 AI가 그려요). 저장한 PNG를 ChatGPT에 올리고 <b>“이 배치와 글자 그대로 예쁘게 그려줘”</b>라고 하면 구도가 훨씬 정확해져요.</p>
+        <p class="live-hint">점선 박스는 <b>그림이 들어갈 자리</b>예요. 이 시안으로 글자·줄바꿈·크기 배치만 확인하고, 저장한 PNG를 ChatGPT에 올려 <b>“이 배치와 글자 그대로 예쁘게 그려줘”</b>라고 하면 구도가 훨씬 정확해져요.</p>
       </div>
 
       <!-- ===== AI 생성 결과 보정 ===== -->
@@ -1318,19 +1318,19 @@ footer b{color:var(--ink2); font-weight:700}
   function artZone(ctx, x, y, w, h, fill, label){
     ctx.save();
     rrPath(ctx, x, y, w, h, 28);
-    ctx.fillStyle = fill || '#fdf3f6';
+    ctx.fillStyle = fill || '#ffffff';
     ctx.fill();
-    ctx.setLineDash([16, 12]);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(120,110,100,.30)';
+    ctx.setLineDash([18, 14]);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(150,140,128,.45)';
     ctx.stroke();
     ctx.restore();
     if(label){
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(120,110,100,.48)';
-      ctx.font = liveSetFont(28);
+      ctx.fillStyle = 'rgba(150,140,128,.62)';
+      ctx.font = liveSetFont(26);
       ctx.fillText(label, x + w / 2, y + h / 2);
       ctx.restore();
     }
@@ -1356,20 +1356,36 @@ footer b{color:var(--ink2); font-weight:700}
   // 글자 모양을 따라가는 얇고 균일한 외곽선 + 줄마다 다른 파스텔 속채움
   function drawOutlinedLines(ctx, lines, o){
     if(!lines || !lines.length) return null;
-    const fit = fitBlock(ctx, lines, o.maxW, o.maxH, o.base || 110, o.minSize || 34);
-    const lh = fit.lh;
+    const minS = o.minSize || 34;
+    const fit0 = fitBlock(ctx, lines, o.maxW, o.maxH, o.base || 110, minS);
+    let size = fit0.size;
+    let lh = fit0.lh;
+    const scale = o.scale || 1;
+    if(Math.abs(scale - 1) > 0.001){
+      let target = size * scale;
+      const capW = o.maxW * (1 + Math.max(0, scale - 1) * 0.85);
+      ctx.font = liveSetFont(Math.round(target));
+      let widest = 0;
+      for(let i = 0; i < lines.length; i++) widest = Math.max(widest, ctx.measureText(lines[i]).width);
+      if(widest > capW) target = target * capW / widest;
+      const maxHSize = (o.maxH * (1 + Math.max(0, scale - 1) * 0.7)) / (lines.length * 1.26);
+      target = Math.min(target, maxHSize);
+      size = Math.max(minS, Math.floor(target));
+      lh = size * 1.26;
+    }
     const totalH = lh * lines.length;
     let y = o.cy - totalH / 2 + lh / 2;
     const fills = o.fills || ['#d9f1ec', '#fbe0c4', '#fbd0de', '#e5daf8'];
+    const handFont = LIVE_STATE.font === 'hand';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.miterLimit = 2;
     for(let i = 0; i < lines.length; i++){
-      ctx.font = liveSetFont(fit.size);
+      ctx.font = liveSetFont(size);
       const cy = y + i * lh;
       if(o.stroke){
-        ctx.lineWidth = Math.max(3, fit.size * (o.strokeW || 0.095));
+        ctx.lineWidth = Math.max(3, size * (o.strokeW || (handFont ? 0.135 : 0.095)));
         ctx.strokeStyle = o.stroke;
         ctx.strokeText(lines[i], o.cx, cy);
       }
@@ -1380,7 +1396,7 @@ footer b{color:var(--ink2); font-weight:700}
       ctx.fillStyle = fill;
       ctx.fillText(lines[i], o.cx, cy);
     }
-    return fit;
+    return { size: size, lh: lh };
   }
 
   function drawSmallText(ctx, text, cx, cy, maxW, size, color){
@@ -1457,7 +1473,7 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---- 프리셋 1 : 감사패 + 꽃장식 ---- */
   function drawLivePlaque(ctx, d){
-    artZone(ctx, 330, 52, 540, 250, '#fdf1f5', '메달·꽃 그림 영역');
+    artZone(ctx, 330, 52, 540, 250, '#ffffff', '메달·꽃 자리');
     octagonPath(ctx, 600, 186, 100);
     shapeFill(ctx, '#f0c766', '#1a1a1a', 7);
     octagonPath(ctx, 600, 186, 77);
@@ -1472,7 +1488,7 @@ footer b{color:var(--ink2); font-weight:700}
       drawSmallText(ctx, t, 600, 186, 128, 44, '#2b2b2b');
     }
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 560, maxW: 780, maxH: 400, base: Math.round(118 * d.scale),
+      cx: 600, cy: 560, maxW: 760, maxH: 400, base: 118, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     drawRibbon(ctx, 600, 942, d.ribbon, {
@@ -1482,11 +1498,11 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---- 프리셋 2 : 뒷모습 시크/유쾌 ---- */
   function drawLiveQuit(ctx, d){
-    artZone(ctx, 250, 52, 700, 240, '#f2f5f2', '뒷모습 캐릭터 그림 영역');
+    artZone(ctx, 250, 52, 700, 240, '#ffffff', '캐릭터 자리');
     rr(ctx, 220, 330, 760, 470, 30, '#1b1714');
     rr(ctx, 220, 330, 760, 470, 30, null, '#000000', 5);
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 570, maxW: 660, maxH: 380, base: Math.round(160 * d.scale),
+      cx: 600, cy: 570, maxW: 600, maxH: 380, base: 160, scale: d.scale,
       fill: '#ffffff', accent: '#ffd058', stroke: '#000000', strokeW: 0.10
     });
     drawRibbon(ctx, 600, 950, d.ribbon, {
@@ -1496,10 +1512,10 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---- 프리셋 3 : 인물 커플/직업 ---- */
   function drawLiveCouple(ctx, d){
-    artZone(ctx, 230, 52, 740, 326, '#f1f7fb', '인물 2명 그림 영역');
+    artZone(ctx, 230, 52, 740, 326, '#ffffff', '인물 자리');
     drawBadgePill(ctx, d.badge, 600, 436, { fill: '#ffffff', edge: '#2f3e5c', color: '#2f3e5c', size: 34, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 632, maxW: 880, maxH: 250, base: Math.round(114 * d.scale),
+      cx: 600, cy: 632, maxW: 820, maxH: 250, base: 114, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     drawRibbon(ctx, 600, 918, d.ribbon, {
@@ -1509,10 +1525,10 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---- 프리셋 4 : 반려견·캐릭터 생일 ---- */
   function drawLivePet(ctx, d){
-    artZone(ctx, 210, 52, 780, 336, '#fdf5ef', '반려견·케이크 그림 영역');
+    artZone(ctx, 210, 52, 780, 336, '#ffffff', '강아지·케이크 자리');
     drawBadgePill(ctx, d.badge, 600, 440, { fill: '#ffffff', edge: '#e57b96', color: '#e57b96', size: 32, maxW: 430 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 642, maxW: 860, maxH: 260, base: Math.round(114 * d.scale),
+      cx: 600, cy: 642, maxW: 800, maxH: 260, base: 114, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     drawRibbon(ctx, 600, 934, d.ribbon, {
@@ -1524,7 +1540,7 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveMoney(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#fff8ea', edge: '#d8b571', color: '#8a6520', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 288, maxW: 880, maxH: 190, base: Math.round(106 * d.scale),
+      cx: 600, cy: 288, maxW: 820, maxH: 190, base: 106, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 지폐 2장 (카드 프레임 뒤로)
@@ -1533,7 +1549,7 @@ footer b{color:var(--ink2); font-weight:700}
     // 카드 프레임 + 지폐 슬롯
     rr(ctx, 380, 470, 440, 292, 30, '#fffdf7', '#1a1a1a', 10);
     rr(ctx, 418, 508, 364, 216, 18, '#fdf4e7', '#d9c6a9', 5);
-    drawSmallText(ctx, '지폐를 끼우는 자리', 600, 616, 320, 26, 'rgba(150,130,105,.65)');
+    drawSmallText(ctx, '지폐 자리', 600, 616, 320, 26, 'rgba(150,130,105,.62)');
     drawRibbon(ctx, 600, 918, d.ribbon, {
       fill: '#fff6e2', tail: '#efd9ad', edge: '#cfae7d', color: '#6a4f1c', size: 46, minW: 420
     });
@@ -1543,13 +1559,13 @@ footer b{color:var(--ink2); font-weight:700}
   function drawLiveBaby(ctx, d){
     drawBadgePill(ctx, d.badge, 600, 132, { fill: '#ffffff', edge: '#7fb6cf', color: '#2b5b73', size: 32, maxW: 420 });
     drawOutlinedLines(ctx, d.mainLines, {
-      cx: 600, cy: 288, maxW: 880, maxH: 190, base: Math.round(106 * d.scale),
+      cx: 600, cy: 288, maxW: 820, maxH: 190, base: 106, scale: d.scale,
       stroke: '#1a1a1a', strokeW: 0.095
     });
     // 초음파 프레임
     rr(ctx, 390, 400, 420, 430, 28, '#26262a', '#1a1a1a', 10);
     rr(ctx, 414, 424, 372, 382, 18, '#4a4a50', '#5f5f66', 4);
-    drawSmallText(ctx, '초음파 사진 영역', 600, 615, 320, 28, 'rgba(255,255,255,.55)');
+    drawSmallText(ctx, '사진 자리', 600, 615, 320, 28, 'rgba(255,255,255,.55)');
     drawRibbon(ctx, 600, 918, d.ribbon, {
       fill: '#bfe2f0', tail: '#a9d7ea', edge: '#5a8ea6', color: '#23485c', size: 46, minW: 420
     });
@@ -1678,7 +1694,7 @@ footer b{color:var(--ink2); font-weight:700}
   });
 
   $('btnLivePrompt').addEventListener('click', async function(){
-    const extra = '[배치] 첨부한 미리보기 PNG의 글자 위치·줄바꿈·크기 그대로. 문구는 한 글자도 바꾸지 말고 똑같이.';
+    const extra = '[배치] 첨부한 미리보기 PNG는 글자 배치 참고용이야. 점선 박스와 자리 표시 글자는 그리지 말고 그 자리에 그림을 그려줘. 글자는 미리보기와 같은 위치·줄바꿈·크기로, 한 글자도 바꾸지 말고 똑같이.';
     const ok = await copyText(el.prompt.value + '\n' + extra);
     toast(ok ? '배치 문구까지 붙여서 복사했어요 📋' : '복사가 막혔어요 — 프롬프트 칸에서 직접 복사해 주세요');
   });
