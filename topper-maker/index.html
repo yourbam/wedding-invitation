@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>유어밤마켓 · 토퍼 도안 메이커</title>
-<meta name="description" content="주제와 문구만 적으면 투인토퍼 그림체로 왼쪽 완성 시안 + 오른쪽 카메오 5 투사용 파츠를 뽑아 주는 토퍼 도안 도구. 프롬프트 복사 또는 OpenAI API 키로 바로 생성.">
+<meta name="description" content="6가지 스타일 프리셋을 고르고 문구만 적으면 왼쪽 완성 시안 + 오른쪽 카메오 5 투사용 파츠를 뽑아 주는 토퍼 도안 도구. 짧아진 프롬프트 복사 또는 OpenAI API 키로 바로 생성.">
 <meta name="theme-color" content="#f7f2ec">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -26,6 +26,7 @@
   --mint:#8fc7a6;
   --ok:#4f9070;
   --ok-bg:#eef7f1;
+  --warn:#b4762a;
   --shadow:0 8px 24px rgba(90,64,48,.08);
   --radius:16px;
 }
@@ -74,11 +75,11 @@ header{
 /* ---------- layout ---------- */
 .app{
   max-width:1400px; margin:0 auto; padding:20px;
-  display:grid; grid-template-columns:minmax(0,436px) minmax(0,1fr); gap:18px; align-items:start;
+  display:grid; grid-template-columns:minmax(0,452px) minmax(0,1fr); gap:18px; align-items:start;
 }
 .col-left,.col-right{display:flex; flex-direction:column; gap:14px; min-width:0}
 .col-right{position:sticky; top:76px}
-@media (min-width:1500px){ .app{grid-template-columns:minmax(0,464px) minmax(0,1fr)} }
+@media (min-width:1500px){ .app{grid-template-columns:minmax(0,480px) minmax(0,1fr)} }
 @media (max-width:1023px){
   .app{grid-template-columns:minmax(0,1fr); padding:14px; gap:14px}
   .col-right{position:static}
@@ -99,6 +100,33 @@ header{
   display:flex; align-items:center; gap:6px;
 }
 .card-head .sub{font-size:11px; color:var(--muted); font-weight:600; margin-left:auto}
+
+/* ---------- style presets ---------- */
+.style-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+@media (max-width:700px){ .style-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.style-item{
+  display:flex; flex-direction:column; gap:6px; text-align:left;
+  border:1.5px solid var(--line); background:#fff; border-radius:12px;
+  padding:7px 7px 8px; transition:border-color .13s ease, background .13s ease, box-shadow .13s ease, transform .13s ease;
+  min-width:0;
+}
+.style-item:hover{border-color:#eccbd5; transform:translateY(-1px)}
+.style-item .th{
+  display:block; width:100%; aspect-ratio:4/3; border-radius:8px; overflow:hidden;
+  background:#fff; border:1px solid var(--line2);
+}
+.style-item .th img{width:100%; height:100%; object-fit:contain; display:block}
+.style-item .tt{display:block; min-width:0}
+.style-item b{display:block; font-size:11.5px; font-weight:800; letter-spacing:-.3px; line-height:1.3; color:var(--ink)}
+.style-item small{display:block; font-size:10px; font-weight:700; color:var(--muted); line-height:1.35; margin-top:1px}
+.style-item.on{border-color:var(--accent); background:var(--accent-bg); box-shadow:0 0 0 3px rgba(224,112,138,.12)}
+.style-item.on b{color:var(--accent-d)}
+.style-item.on small{color:#b9748a}
+.style-desc{
+  margin-top:10px; font-size:11.5px; line-height:1.6; color:var(--ink2);
+  background:#fbf6ef; border:1px dashed var(--line); border-radius:10px; padding:8px 10px;
+}
+.style-desc b{font-weight:800; color:var(--ink)}
 
 /* ---------- fields ---------- */
 .fld{display:block; margin-bottom:13px}
@@ -215,13 +243,16 @@ textarea:focus,input:focus,select:focus{
 /* ---------- prompt ---------- */
 .prompt-box{position:relative}
 #promptOut{
-  width:100%; height:216px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace;
+  width:100%; height:212px; resize:vertical; font-family:ui-monospace,SFMono-Regular,Menlo,'Cascadia Code',monospace;
   font-size:11px; line-height:1.6; background:#fffdfa; border:1px solid var(--line);
   border-radius:10px; padding:10px 11px; color:#4a423b; white-space:pre; overflow:auto;
 }
 #promptOut:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(224,112,138,.13)}
 .prompt-meta{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:11px; color:var(--muted); font-weight:700; flex-wrap:wrap}
 .prompt-meta .sep{color:#d8ccc0}
+.prompt-meta .len b{color:var(--ok); font-weight:800}
+.prompt-meta .len.over b{color:var(--warn)}
+.prompt-meta .reason{color:var(--warn)}
 
 /* ---------- preview ---------- */
 .preview-card{padding:16px}
@@ -276,6 +307,13 @@ textarea:focus,input:focus,select:focus{
 .icons-body{min-width:0; flex:1}
 .icons-body h3{margin:0 0 3px; font-size:13.5px; font-weight:800; letter-spacing:-.2px}
 .icons-body p{margin:0 0 8px; font-size:11px; color:var(--muted); line-height:1.55}
+
+/* ---------- ref card ---------- */
+.ref-card{padding:13px 15px}
+.ref-card .ref-img{
+  width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; display:block;
+}
+.ref-card .btn{margin-top:9px}
 
 /* ---------- howto ---------- */
 details.howto{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
@@ -346,10 +384,12 @@ footer b{color:var(--ink2); font-weight:700}
   .hd-link{padding:6px 10px; font-size:11px}
   .card{padding:14px 13px 12px; border-radius:14px}
   .card-head h2{font-size:13.5px}
+  .style-item b{font-size:11px}
+  .style-item small{font-size:9.5px}
   .pv-box{min-height:238px}
   .pv-box img{max-height:48vh}
   .icons-thumb{width:78px; height:78px}
-  #promptOut{height:184px; font-size:10.5px}
+  #promptOut{height:180px; font-size:10.5px}
   footer{padding:4px 14px 30px}
 }
 </style>
@@ -362,7 +402,7 @@ footer b{color:var(--ink2); font-weight:700}
       <span class="mark">🎨</span>
       <span class="txt">
         <b>토퍼 도안 메이커</b>
-        <small>유어밤마켓 · 투인토퍼 그림체</small>
+        <small>유어밤마켓 · 6가지 스타일 프리셋</small>
       </span>
     </a>
     <div class="hd-actions">
@@ -377,24 +417,58 @@ footer b{color:var(--ink2); font-weight:700}
   <!-- ============ LEFT : 입력 ============ -->
   <section class="col-left">
 
+    <!-- 스타일 프리셋 -->
     <div class="card">
       <div class="card-head">
         <span class="num">1</span>
+        <h2>스타일 프리셋</h2>
+        <span class="sub">누르면 예시 문구까지 채워져요</span>
+      </div>
+      <div class="style-grid" id="styleGrid">
+        <button class="style-item" type="button" data-style="plaque">
+          <span class="th"><img src="assets/thumb-plaque.jpg" alt="감사패 꽃장식 참고 이미지"></span>
+          <span class="tt"><b>🌸 감사패 + 꽃장식</b><small>퇴직 · 칠순 · 감사</small></span>
+        </button>
+        <button class="style-item" type="button" data-style="quit">
+          <span class="th"><img src="assets/thumb-quit.jpg" alt="뒷모습 퇴사 참고 이미지"></span>
+          <span class="tt"><b>🏃 뒷모습 시크/유쾌</b><small>퇴사 · 응원</small></span>
+        </button>
+        <button class="style-item" type="button" data-style="police">
+          <span class="th"><img src="assets/thumb-police.jpg" alt="인물 커플 직업 참고 이미지"></span>
+          <span class="tt"><b>👮 인물 커플/직업</b><small>정년퇴임 · 승진</small></span>
+        </button>
+        <button class="style-item" type="button" data-style="pet">
+          <span class="th"><img src="assets/thumb-pet.jpg" alt="반려견 생일 참고 이미지"></span>
+          <span class="tt"><b>🐾 반려견·캐릭터 생일</b><small>첫돌 · 생일</small></span>
+        </button>
+        <button class="style-item" type="button" data-style="money">
+          <span class="th"><img src="assets/thumb-money.jpg" alt="용돈 홀더 참고 이미지"></span>
+          <span class="tt"><b>💸 용돈 홀더/기프트카드</b><small>부모님 · 명절 · 수능</small></span>
+        </button>
+        <button class="style-item" type="button" data-style="baby">
+          <span class="th"><img src="assets/thumb-baby.jpg" alt="임밍아웃 초음파 참고 이미지"></span>
+          <span class="tt"><b>👶 임밍아웃/초음파</b><small>임신 축하</small></span>
+        </button>
+      </div>
+      <div class="style-desc" id="styleDesc"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num">2</span>
         <h2>도안 내용 <span style="font-size:11px;color:var(--muted);font-weight:700">입력</span></h2>
         <span class="sub">주제 + 문구만</span>
       </div>
 
       <label class="fld">
         <span class="lbl">주제 / 캐릭터 설명 <span class="en">SUBJECT</span></span>
-        <textarea id="inTheme" rows="3" placeholder="예) 정년퇴임하는 경찰관 남녀
-남자는 경례하며 윙크, 여자는 큰 하트를 들고 활짝 웃는 모습"></textarea>
-        <span class="hint">누구를 · 어떤 포즈로 · 어떤 표정인지까지 적으면 훨씬 잘 나와요.</span>
+        <textarea id="inTheme" rows="3" placeholder="예) 정년퇴임하는 경찰관 남녀&#10;남자는 경례하며 윙크, 여자는 큰 하트를 들고 활짝 웃는 모습"></textarea>
+        <span class="hint">누구를 · 어떤 포즈로 · 어떤 표정인지까지 적으면 훨씬 잘 나와요. <b>두 줄 안으로</b> 짧게 적으면 그림체가 더 정확해요.</span>
       </label>
 
       <label class="fld">
         <span class="lbl">메인 문구 <span class="en">MAIN TEXT</span><span class="opt">줄바꿈 = 둘째 줄</span></span>
-        <textarea id="inMain" rows="2" placeholder="정년퇴임
-축하드립니다"></textarea>
+        <textarea id="inMain" rows="2" placeholder="정년퇴임&#10;축하드립니다"></textarea>
         <span class="hint">슬래시( / )로 나눠도 두 줄로 들어가요. 비우면 문구 없이 그림만 나와요.</span>
       </label>
 
@@ -411,18 +485,18 @@ footer b{color:var(--ink2); font-weight:700}
       </label>
 
       <div class="fld">
-        <span class="lbl">빠른 예시 <span class="en">PRESETS</span></span>
+        <span class="lbl">문구만 다른 예시 <span class="en">QUICK</span></span>
         <div class="presets">
-          <button class="chip" type="button" data-preset="police">👮 정년퇴임 경찰관</button>
-          <button class="chip" type="button" data-preset="resign">💼 전력질주 퇴사</button>
-          <button class="chip" type="button" data-preset="anniv">💍 결혼 기념일</button>
+          <button class="chip" type="button" data-preset="anniv">💍 결혼기념일</button>
+          <button class="chip" type="button" data-preset="first">🎂 첫돌</button>
+          <button class="chip" type="button" data-preset="promo">🎉 승진</button>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <span class="num">2</span>
+        <span class="num">3</span>
         <h2>고정 스타일 규칙</h2>
         <span class="sub">기본 전부 켜짐</span>
       </div>
@@ -430,14 +504,14 @@ footer b{color:var(--ink2); font-weight:700}
       <label class="rule" id="ruleWrap1">
         <input type="checkbox" id="ruleStyle" checked>
         <span>
-          <span class="rt">투인토퍼 아기자기한 손그림 감성 + 균일한 굵은 검정 외곽선</span>
+          <span class="rt">아기자기한 손그림 감성 + 균일한 굵은 검정 외곽선</span>
           <span class="rs">처음부터 끝까지 똑같은 선 굵기 · 점눈 · 벙어리손 · 볼터치</span>
         </span>
       </label>
       <label class="rule" id="ruleWrap2">
         <input type="checkbox" id="ruleFlat" checked>
         <span>
-          <span class="rt">그림자·그라데이션 0% (100% 단색 플랫)</span>
+          <span class="rt">그림자·그라데이션 0% (100% 단색 플랫 · 폐곡선)</span>
           <span class="rs">견장·소매마크처럼 잘게 깨지는 미세 디테일도 제거</span>
         </span>
       </label>
@@ -493,6 +567,7 @@ footer b{color:var(--ink2); font-weight:700}
         <input type="checkbox" id="chkAttachIcons">
         만능 기본 아이콘 12종도 참고 이미지로 함께 첨부
       </label>
+      <p class="hint" style="margin:-4px 0 10px">선택한 스타일의 참고 이미지(<b id="apiRefName">ref-plaque.png</b>)가 자동으로 함께 첨부돼요.</p>
 
       <button class="btn primary wide" type="button" id="btnGenerate">🎨 바로 이미지 생성</button>
 
@@ -510,38 +585,39 @@ footer b{color:var(--ink2); font-weight:700}
         <h2>ChatGPT 앱에서 무료로 뽑기</h2>
         <span class="sub">프롬프트 복사</span>
       </div>
-      <p class="hint" style="margin:-4px 0 9px">입력한 내용으로 <b>정밀 프롬프트</b>가 실시간으로 만들어져요. 복사해서 ChatGPT에 붙이고, 아래 참고 그림체를 함께 첨부하면 돼요.</p>
+      <p class="hint" style="margin:-4px 0 9px">입력한 내용으로 <b>짧고 강한 프롬프트</b>가 실시간으로 만들어져요. 복사해서 ChatGPT에 붙이고, 아래 참고 이미지를 함께 첨부하면 돼요.</p>
 
       <div class="prompt-box">
         <textarea id="promptOut" readonly spellcheck="false"></textarea>
       </div>
       <div class="prompt-meta">
-        <span id="promptLen">0자</span>
+        <span class="len" id="promptLen">0자</span>
         <span class="sep">·</span>
-        <span>영문/한글 하이브리드</span>
+        <span>권장 800~1,100자</span>
         <span class="sep">·</span>
-        <span>오늘 확정된 v9 그림체 기준</span>
+        <span id="promptStyle">감사패 + 꽃장식</span>
       </div>
 
       <div class="btn-row" style="margin-top:10px">
         <button class="btn primary" type="button" id="btnCopyPrompt">📋 프롬프트 복사</button>
-        <a class="btn" id="btnSaveRef" href="assets/style-ref.png" download="투인토퍼_그림체_참고.png">🖼️ 참고 그림체 저장</a>
+        <a class="btn" id="btnSaveRef" href="assets/ref-plaque.png" download="감사패_꽃장식_참고.png">🖼️ 참고 이미지 저장</a>
       </div>
-      <p class="hint">ChatGPT에 붙일 때 <b>프롬프트 + 참고 그림체 이미지</b>를 같이 넣고 “이 그림체 그대로 그려줘”라고 하면 가장 잘 나와요.</p>
+      <p class="hint">ChatGPT에 붙일 때 <b>프롬프트 + 참고 이미지</b>를 같이 넣고 “이 그림체 그대로 그려줘”라고 하면 가장 잘 나와요.</p>
     </div>
 
     <details class="howto">
       <summary>📖 이렇게 쓰면 돼요</summary>
       <div class="howto-body">
         <ol>
-          <li><b>1</b> 주제·문구를 적거나 빠른 예시를 눌러요.</li>
-          <li><b>2</b> 방법 B에서 <b>프롬프트 복사</b> + <b>참고 그림체 저장</b> → ChatGPT 앱에 사진 첨부하고 붙여넣어 이미지를 뽑아요.</li>
-          <li><b>3</b> 나온 그림을 오른쪽 미리보기에 <b>드래그</b>하거나 <b>Ctrl+V</b>로 붙여넣어요.</li>
-          <li><b>4</b> ✨ 순백 정리로 잡티·미세 조각을 털어내고 <b>PNG 저장</b>.</li>
-          <li><b>5</b> ✂️ 토퍼 벡터 스튜디오에서 색·파츠를 나눠 SVG로 뽑아 카메오 5에 투사해요.</li>
+          <li><b>1</b> 위에서 스타일 프리셋(감사패·뒷모습·인물·반려견·용돈·임밍아웃)을 하나 골라요.</li>
+          <li><b>2</b> 주제·문구를 내 토퍼에 맞게 고쳐요.</li>
+          <li><b>3</b> 방법 B에서 <b>프롬프트 복사</b> + <b>참고 이미지 저장</b> → ChatGPT 앱에 사진 첨부하고 붙여넣어 이미지를 뽑아요.</li>
+          <li><b>4</b> 나온 그림을 오른쪽 미리보기에 <b>드래그</b>하거나 <b>Ctrl+V</b>로 붙여넣어요.</li>
+          <li><b>5</b> ✨ 순백 정리로 잡티·미세 조각을 털어내고 <b>PNG 저장</b>.</li>
+          <li><b>6</b> ✂️ 토퍼 벡터 스튜디오에서 색·파츠를 나눠 SVG로 뽑아 카메오 5에 투사해요.</li>
         </ol>
         <div class="note">
-          방법 A는 OpenAI API 키가 있을 때 한 번에 뽑는 방식이에요(생성 비용은 지혜 님 계정으로 나가요). 키가 없으면 방법 B만 써도 똑같이 나와요. 이미지는 브라우저 안에서만 처리돼요.
+          프롬프트는 800~1,100자 안으로 짧게 만들었어요. 이보다 길면 ChatGPT가 그림체를 놓쳐서 선이 흐트러져요. 주제를 두 줄 넘게 쓰면 자동으로 길어지니 짧게 적어 주세요. 방법 A는 OpenAI API 키가 있을 때 한 번에 뽑는 방식이에요(생성 비용은 지혜 님 계정으로 나가요). 이미지는 브라우저 안에서만 처리돼요.
         </div>
       </div>
     </details>
@@ -552,7 +628,7 @@ footer b{color:var(--ink2); font-weight:700}
 
     <div class="card preview-card">
       <div class="card-head">
-        <span class="num">3</span>
+        <span class="num">4</span>
         <h2>결과 미리보기 · 카메오 5 보정</h2>
         <span class="sub" id="pvState">이미지 없음</span>
       </div>
@@ -605,12 +681,13 @@ footer b{color:var(--ink2); font-weight:700}
       </div>
     </div>
 
-    <div class="card" style="padding:13px 15px">
+    <div class="card ref-card">
       <div class="card-head" style="margin-bottom:8px">
-        <h2 style="font-size:13px">📎 참고 그림체 (오늘 확정 v9)</h2>
-        <span class="sub"><a href="assets/style-ref.png" target="_blank" rel="noopener">원본 열기</a></span>
+        <h2 style="font-size:13px" id="refTitle">📎 참고 그림체</h2>
+        <span class="sub"><a id="refOpen" href="assets/ref-plaque.png" target="_blank" rel="noopener">원본 열기</a></span>
       </div>
-      <img src="assets/style-ref.png" alt="오늘 확정된 투인토퍼 그림체 기준 이미지" style="width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block">
+      <img class="ref-img" id="refImg" src="assets/thumb-plaque.jpg" alt="선택한 스타일의 참고 그림체 이미지">
+      <a class="btn small wide" id="refDownload" href="assets/ref-plaque.png" download="감사패_꽃장식_참고.png">💾 이 스타일 참고 이미지 저장</a>
     </div>
 
   </section>
@@ -662,18 +739,114 @@ footer b{color:var(--ink2); font-weight:700}
   /* ---------------- state ---------------- */
   const LS_KEY   = 'topper-maker:openai-key';
   const LS_FORM  = 'topper-maker:form';
+  const FIELDS   = ['theme', 'main', 'ribbon', 'props'];
+  const PROMPT_TARGET = 1100;
 
   const el = {
     theme: $('inTheme'), main: $('inMain'), ribbon: $('inRibbon'), props: $('inProps'),
     rStyle: $('ruleStyle'), rFlat: $('ruleFlat'), rParts: $('ruleParts'),
-    prompt: $('promptOut'), promptLen: $('promptLen'),
+    prompt: $('promptOut'), promptLen: $('promptLen'), promptStyle: $('promptStyle'),
     keyInput: $('inKey'), keyStatus: $('keyStatus'), keyStatusText: $('keyStatusText'),
     size: $('selSize'), quality: $('selQuality'), attachIcons: $('chkAttachIcons'),
     gen: $('btnGenerate'), progress: $('progress'), progressText: $('progressText'), apiMsg: $('apiMsg'),
     pvBox: $('pvBox'), pvImg: $('pvImg'), pvEmpty: $('pvEmpty'), pvState: $('pvState'),
     tagSource: $('tagSource'), tagSize: $('tagSize'), tagClean: $('tagClean'),
-    clean: $('btnClean'), undo: $('btnUndo'), download: $('btnDownload'), pvMsg: $('pvMsg')
+    clean: $('btnClean'), undo: $('btnUndo'), download: $('btnDownload'), pvMsg: $('pvMsg'),
+    styleDesc: $('styleDesc'), saveRef: $('btnSaveRef'), refImg: $('refImg'),
+    refOpen: $('refOpen'), refDownload: $('refDownload'), refTitle: $('refTitle'),
+    apiRefName: $('apiRefName')
   };
+
+  /* ---------------- style presets ---------------- */
+  const STYLES = {
+    plaque: {
+      title: '감사패 + 꽃장식',
+      emoji: '🌸',
+      tags: '퇴직 · 칠순 · 감사',
+      summary: '<b>감사패 + 꽃장식</b> — 상단 금색 월계관 메달, 좌우 벚꽃·라일락꽃, 맨 아래 리본 배너.',
+      guide: '상단 중앙에 금색 원형 메달(월계관 잎 테두리, 안에 짧은 두 줄 글자), 좌우에 큰 벚꽃과 라일락꽃·잎을 대칭으로, 그 아래 메인 문구 여러 줄, 맨 아래 하늘색 리본 배너.',
+      ref: 'assets/ref-plaque.png',
+      thumb: 'assets/thumb-plaque.jpg',
+      refName: '감사패_꽃장식_참고.png',
+      theme: '퇴직을 축하하는 감사패 토퍼 — 위쪽에 금색 월계관 메달, 좌우에 큰 벚꽃과 라일락꽃·잎 장식',
+      main: '수고 많으셨습니다\n빛나는 제2의 인생을\n진심으로 응원합니다',
+      ribbon: '꽃길만 걸으세요',
+      props: '벚꽃, 라일락꽃, 잎, 하트'
+    },
+    quit: {
+      title: '뒷모습 시크/유쾌',
+      emoji: '🏃',
+      tags: '퇴사 · 응원',
+      summary: '<b>뒷모습 시크/유쾌</b> — 뒷모습 전신 전력질주, 검정 바탕 판에 흰 글자 + 노란 강조, 검정 리본.',
+      guide: '캐릭터 뒷모습 전신이 위로 뛰어오르는 구도(한 손엔 종이비행기, 한 손엔 사직서), 캐릭터 뒤에 딱 붙는 검정 바탕 판, 그 아래 흰색 굵은 글자와 노란 강조 글자, 맨 아래 흰 테두리 검정 리본 배너.',
+      ref: 'assets/ref-quit.png',
+      thumb: 'assets/thumb-quit.jpg',
+      refName: '뒷모습_퇴사_참고.png',
+      theme: '퇴사하는 직장인의 뒷모습 — 민트 가디건에 검은 바지, 한 손엔 종이비행기를 던지고 다른 손엔 노란 사직서를 들고 전력질주',
+      main: '축\n퇴사',
+      ribbon: '뒤돌아보지말고 어여가세요!',
+      props: '종이비행기, 별, 반짝이'
+    },
+    police: {
+      title: '인물 커플/직업',
+      emoji: '👮',
+      tags: '정년퇴임 · 승진',
+      summary: '<b>인물 커플/직업</b> — 두 캐릭터가 나란히, 굵은 글자, 베이지 리본. 직업·커플 토퍼 기본형.',
+      guide: '위쪽에 캐릭터 두 명이 어깨동무하듯 나란히 서고, 그 아래 글자 줄, 맨 아래 접힌 베이지 리본 배너. 캐릭터 뒤에 검정 바탕 판.',
+      ref: 'assets/style-ref.png',
+      thumb: 'assets/thumb-police.jpg',
+      refName: '인물_커플_참고.png',
+      theme: '정년퇴임하는 경찰관 남녀 — 남자 경찰관은 한 손으로 경례하며 윙크, 여자 경찰관은 큰 하트를 들고 활짝 웃는 모습. 둘이 어깨동무하듯 가까이 서 있어요.',
+      main: '정년퇴임\n축하드립니다',
+      ribbon: '고생 많으셨습니다',
+      props: '미니 경찰차, 꽃, 별'
+    },
+    pet: {
+      title: '반려견·캐릭터 생일',
+      emoji: '🐾',
+      tags: '첫돌 · 생일',
+      summary: '<b>반려견·캐릭터 생일</b> — 고깔모자 쓴 강아지가 케이크를 들고, 풍선·선물상자·뼈다귀 장식.',
+      guide: '가운데 강아지가 고깔모자를 쓰고 케이크를 든 채 앉아 있고, 좌우에 풍선·선물상자·뼈다귀·꽃, 옆에 이름 말풍선. 아래에 영문 레터링, 맨 아래 작은 리본 배너.',
+      ref: 'assets/ref-pet.png',
+      thumb: 'assets/thumb-pet.jpg',
+      refName: '반려견_생일_참고.png',
+      theme: '첫돌을 맞은 강아지 — 고깔모자 쓰고 케이크 앞에 앉아 앞발로 손 흔드는 모습, 옆에 풍선과 선물상자',
+      main: 'HAPPY\nBIRTHDAY',
+      ribbon: '첫돌 축하해',
+      props: '케이크, 풍선, 선물상자, 고깔모자, 뼈다귀'
+    },
+    money: {
+      title: '용돈 홀더/기프트카드',
+      emoji: '💸',
+      tags: '부모님 · 명절 · 수능',
+      summary: '<b>용돈 홀더/기프트카드</b> — 가운데 카드 프레임에 지폐를 끼우고, 꽃·리본 활·하트 장식.',
+      guide: '가운데 둥근 사각 카드 프레임(지폐를 끼울 수 있게 안을 비우기), 프레임 뒤로 5만원권 지폐 두 장이 비스듬히, 좌우에 꽃과 리본 활, 아래에 크림색 이름 판과 리본 배너.',
+      ref: 'assets/ref-money.png',
+      thumb: 'assets/thumb-money.jpg',
+      refName: '용돈홀더_참고.png',
+      theme: '부모님 용돈 토퍼 — 가운데 카드 프레임, 그 뒤로 5만원권 두 장, 꽃·리본 활·하트 장식',
+      main: '사랑합니다\n감사합니다',
+      ribbon: '자식농사 만점',
+      props: '5만원권 지폐 2장, 꽃, 리본 활, 하트'
+    },
+    baby: {
+      title: '임밍아웃/초음파',
+      emoji: '👶',
+      tags: '임신 축하',
+      summary: '<b>임밍아웃/초음파</b> — 초음파 프레임 위로 띠 동물 아기가 얼굴을 내밀고, 젖병·쪽쪽이·발자국 장식.',
+      guide: '가운데 세로 사각 초음파 프레임(안쪽은 흑백 초음파 사진 느낌), 프레임 위로 아기가 얼굴을 내밀고, 좌우에 젖병·쪽쪽이·아기 발자국·하트·별, 아래에 하늘색 리본 배너.',
+      ref: 'assets/ref-baby.png',
+      thumb: 'assets/thumb-baby.jpg',
+      refName: '임밍아웃_초음파_참고.png',
+      theme: '임신을 알리는 초음파 액자 토퍼 — 아기 곰 후드 모자를 쓴 아기가 초음파 프레임 위로 얼굴을 내미는 모습',
+      main: '우리에게\n아기가 와요',
+      ribbon: '임밍아웃',
+      props: '젖병, 쪽쪽이, 아기 발자국, 하트, 별'
+    }
+  };
+
+  let currentStyle = 'plaque';
+  let lastApplied = null;   // 마지막으로 예시를 채운 값 (사용자가 고쳤는지 판단)
 
   /* ---------------- form persistence ---------------- */
   function saveForm(){
@@ -681,14 +854,14 @@ footer b{color:var(--ink2); font-weight:700}
       localStorage.setItem(LS_FORM, JSON.stringify({
         theme: el.theme.value, main: el.main.value, ribbon: el.ribbon.value, props: el.props.value,
         rStyle: el.rStyle.checked, rFlat: el.rFlat.checked, rParts: el.rParts.checked,
-        size: el.size.value, quality: el.quality.value
+        size: el.size.value, quality: el.quality.value, style: currentStyle
       }));
     }catch(e){}
   }
   function loadForm(){
     let d = null;
     try{ d = JSON.parse(localStorage.getItem(LS_FORM) || 'null'); }catch(e){}
-    if(!d) return;
+    if(!d) return false;
     if(typeof d.theme === 'string') el.theme.value = d.theme;
     if(typeof d.main === 'string') el.main.value = d.main;
     if(typeof d.ribbon === 'string') el.ribbon.value = d.ribbon;
@@ -698,42 +871,98 @@ footer b{color:var(--ink2); font-weight:700}
     if(typeof d.rParts === 'boolean') el.rParts.checked = d.rParts;
     if(d.size) el.size.value = d.size;
     if(d.quality) el.quality.value = d.quality;
+    if(d.style && STYLES[d.style]) currentStyle = d.style;
+    return true;
   }
 
-  /* ---------------- presets ---------------- */
-  const PRESETS = {
-    police: {
-      theme: '정년퇴임하는 경찰관 남녀 — 남자 경찰관은 한 손으로 경례하며 윙크, 여자 경찰관은 큰 하트를 들고 활짝 웃는 모습. 둘이 어깨동무하듯 가까이 서 있어요.',
-      main: '정년퇴임\n축하드립니다',
-      ribbon: '고생 많으셨습니다',
-      props: '미니 경찰차, 꽃, 별 / 말풍선: 이제 꽃길만!'
-    },
-    resign: {
-      theme: '사직서를 들고 전력질주하는 직장인 — 넥타이가 날리고 이마에 땀방울, 신나서 환호하는 표정. 뒤로 사무실 서류가 흩날려요.',
-      main: '사직서\n던졌습니다',
-      ribbon: '오늘부터 백수',
-      props: '사직서, 날리는 서류, 번개, 커피컵 / 말풍선: 야호!'
-    },
+  /* ---------------- style UI ---------------- */
+  function styleItems(){ return document.querySelectorAll('[data-style]'); }
+
+  function paintStyleUI(){
+    const s = STYLES[currentStyle] || STYLES.plaque;
+    styleItems().forEach(function(btn){
+      btn.classList.toggle('on', btn.getAttribute('data-style') === currentStyle);
+    });
+    el.styleDesc.innerHTML = s.emoji + ' ' + s.summary + '<br><span style="color:var(--muted)">구도 지시: ' + s.guide + '</span>';
+    el.promptStyle.textContent = s.title;
+    el.saveRef.href = s.ref;
+    el.saveRef.setAttribute('download', s.refName);
+    el.refImg.src = s.thumb;
+    el.refOpen.href = s.ref;
+    el.refDownload.href = s.ref;
+    el.refDownload.setAttribute('download', s.refName);
+    el.refTitle.textContent = '📎 참고 그림체 · ' + s.title;
+    el.apiRefName.textContent = s.ref.split('/').pop();
+  }
+
+  function applyStyle(key){
+    const s = STYLES[key];
+    if(!s) return;
+
+    const dirty = lastApplied && FIELDS.some(function(f){
+      return (el[f].value || '').trim() !== (lastApplied[f] || '').trim();
+    });
+
+    let fill = true;
+    if(dirty){
+      fill = window.confirm('지금 입력해 둔 내용을 「' + s.emoji + ' ' + s.title + '」 예시 문구로 바꿀까요?\n\n확인 = 예시로 채우기\n취소 = 내가 쓴 문구 그대로 두고 스타일만 바꾸기');
+    }
+
+    currentStyle = key;
+    if(fill){
+      FIELDS.forEach(function(f){ el[f].value = s[f]; });
+      lastApplied = { theme: s.theme, main: s.main, ribbon: s.ribbon, props: s.props };
+    }else{
+      // 사용자가 쓴 내용 유지 → 지금 값을 기준점으로 다시 잡기
+      lastApplied = {
+        theme: el.theme.value, main: el.main.value, ribbon: el.ribbon.value, props: el.props.value
+      };
+    }
+
+    paintStyleUI();
+    syncRules();
+    updatePrompt();
+    saveForm();
+    toast(fill ? (s.emoji + ' ' + s.title + ' 예시를 채웠어요') : (s.emoji + ' ' + s.title + ' 스타일만 바꿨어요'));
+  }
+
+  styleItems().forEach(function(btn){
+    btn.addEventListener('click', function(){
+      applyStyle(btn.getAttribute('data-style'));
+    });
+  });
+
+  /* ---------------- 문구만 바꾸는 예시 ---------------- */
+  const QUICK = {
     anniv: {
       theme: '결혼기념일을 맞은 신랑 신부 커플 — 신부는 꽃다발을 들고, 신랑은 하트 풍선을 들고 서로 마주 보며 웃는 모습.',
       main: '결혼기념일\n축하해',
       ribbon: '우리 1주년',
-      props: '하트 풍선, 꽃다발, 반지, 별 / 말풍선: 평생 함께해!'
+      props: '하트 풍선, 꽃다발, 반지, 별'
+    },
+    first: {
+      theme: '첫돌을 맞은 아기 — 복주머니를 안고 앉아 방긋 웃는 모습, 머리에 작은 고깔모자',
+      main: '첫돌\n축하해',
+      ribbon: '건강하게 자라줘',
+      props: '복주머니, 돌잡이 상, 하트, 별, 꽃'
+    },
+    promo: {
+      theme: '승진한 직장인 — 정장에 한 손엔 커피, 다른 손엔 브이, 활짝 웃는 모습',
+      main: '승진\n축하드립니다',
+      ribbon: '앞으로도 잘 부탁드려요',
+      props: '커피컵, 꽃다발, 반짝이, 별'
     }
   };
   document.querySelectorAll('[data-preset]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      const p = PRESETS[btn.getAttribute('data-preset')];
+      const p = QUICK[btn.getAttribute('data-preset')];
       if(!p) return;
-      el.theme.value = p.theme;
-      el.main.value = p.main;
-      el.ribbon.value = p.ribbon;
-      el.props.value = p.props;
+      FIELDS.forEach(function(f){ el[f].value = p[f]; });
+      lastApplied = { theme: p.theme, main: p.main, ribbon: p.ribbon, props: p.props };
       syncRules();
       updatePrompt();
       saveForm();
-      toast('예시를 채웠어요 🎉');
-      el.theme.focus();
+      toast('문구 예시를 채웠어요 🎉');
     });
   });
 
@@ -751,106 +980,57 @@ footer b{color:var(--ink2); font-weight:700}
     return { items: items, bubble: bubble };
   }
 
-  /* ---------------- prompt builder ---------------- */
-  function quote(s){ return '"' + s + '"'; }
+  /* ---------------- prompt builder (짧고 강하게 800~1,100자) ---------------- */
+  function q(s){ return '"' + s + '"'; }
 
   function buildPrompt(s){
-    const L = [];
-    const theme = (s.theme || '').trim();
+    const st = STYLES[currentStyle] || STYLES.plaque;
+    const theme = (s.theme || '').trim().replace(/\s*\n\s*/g, ' ');
     const mainLines = (s.main || '').split(/\n|\//).map(function(x){ return x.trim(); }).filter(Boolean);
     const ribbon = (s.ribbon || '').trim();
     const parsed = parseProps(s.props);
     const props = parsed.items;
     const bubble = parsed.bubble;
-    const hasParts = s.rParts;
+    const L = [];
 
-    // ---- opening : style of the reference ----
+    L.push('[작업] 첨부한 참고 이미지와 똑같은 플랫 스티커 그림체로 ' +
+      (s.rParts
+        ? '2등분해 그려줘. 왼쪽=완성 토퍼 시안, 오른쪽=카메오5 투사용 파츠(글자 없이 아이콘만, 서로 겹치지 않고 넓은 흰 여백).'
+        : '토퍼 도안 한 장을 그려줘.'));
+
     if(s.rStyle){
-      L.push('Draw in the EXACT hand-drawn cute Korean illustration style of the reference topper photo I attached — the same faces (tiny solid dot eyes or a happy wink arc, small smile, soft oval pink cheek blush), the same voluminous cute hair shapes, the same chubby 2-head-tall proportions, the same chunky mitten hands with NO finger lines, and the SAME uniform medium-thick black line weight on every single outline and inner line.');
+      L.push('[그림체] 굵기가 처음부터 끝까지 똑같은 순수 검정 외곽선(#000000). 2등신 동글 캐릭터(점눈 또는 윙크·작은 미소·볼터치·벙어리 손).');
     }else{
-      L.push('Draw a clean flat 2D cute Korean illustration on a pure solid white background, with bold black outlines.');
-    }
-    L.push('Pure solid white background (#FFFFFF). No stick, no table, no photo frame, no hand, no 3D mockup, no paper grain, no drop shadow, no vignette.');
-    L.push('');
-
-    // ---- subject ----
-    L.push('[주제 · SUBJECT]');
-    L.push(theme || '아기자기하고 귀여운 축하 토퍼 (주제는 자유롭게, 귀여움 최우선)');
-    L.push('→ 아기자기하고 귀여운 2등신 캐릭터. 표정과 포즈는 생동감 있게, 밋밋한 차렷 자세 금지.');
-    L.push('');
-
-    // ---- lettering ----
-    L.push('[메인 문구 · MAIN LETTERING — Korean]');
-    if(mainLines.length){
-      mainLines.forEach(function(line, i){
-        L.push('Line ' + (i + 1) + ': ' + quote(line));
-      });
-      L.push('→ 캐릭터 아래에 큼직하게 ' + mainLines.length + '줄로. 둥글둥글 굵은 한글 타이포, 흰색·파스텔 글자에 굵은 검정 테두리. 글자는 서로 붙어 있어도 좋아요.');
-    }else{
-      L.push('(문구 없음 — 글자 없이 캐릭터와 소품만)');
-    }
-    L.push('');
-
-    // ---- ribbon ----
-    L.push('[하단 리본 · BOTTOM RIBBON]');
-    if(ribbon){
-      L.push(quote(ribbon));
-      L.push('→ 양끝이 접힌 리본 배너 안에 넣고, 메인 문구 바로 아래에. 리본 모양은 좌우 파츠에서도 100% 같게.');
-    }else{
-      L.push('(리본 생략 — 리본 배너를 그리지 마세요)');
-    }
-    L.push('');
-
-    // ---- props ----
-    L.push('[포인트 소품 · PROPS]');
-    L.push(props.length ? props.join(', ') : '꽃, 별, 반짝이 같은 기본 장식 몇 개');
-    L.push('');
-
-    if(bubble){
-      L.push('[말풍선 · SPEECH BUBBLE]');
-      L.push(quote(bubble));
-      L.push('→ 캐릭터 옆에 둥근 말풍선 하나, 그 안에 이 문구.');
-      L.push('');
+      L.push('[그림체] 굵은 검정 외곽선의 깔끔한 2D 일러스트.');
     }
 
-    // ---- rules ----
-    const rules = [];
-    if(s.rStyle){
-      rules.push('UNIFORM MONOLINE THICK BLACK STROKE: every outer outline and inner line uses the exact same medium-thick rounded black line. NO thin hairlines, NO varying line weights.');
-    }else{
-      rules.push('Clean bold black outlines, no hairlines.');
-    }
     if(s.rFlat){
-      rules.push('100% CLOSED CONTOUR: every single color area must be completely enclosed by a black line (car doors, windows, roof lights, wheels, sleeves, ribbon ends). NO open line ends, NO gap where two colors meet.');
-      rules.push('100% FLAT SOLID COLOR: zero shading, zero shadows, zero highlights, zero gradients — each enclosed area is ONE pure flat color. Skin is one single flat peach tone (no inner-ear or finger shadow).');
-      rules.push('NO tiny broken details that cannot be cut: no tiny epaulettes, no tiny sleeve patches, no tiny text, no 1–2px specks. Every piece must be big enough to cut and weed from colored vinyl.');
-    }
-    L.push('[필수 규칙 · MANDATORY RULES — Silhouette Cameo 5 투사용]');
-    rules.forEach(function(r, i){ L.push((i + 1) + '. ' + r); });
-    L.push('');
-
-    // ---- left ----
-    L.push('[왼쪽 · LEFT SIDE — 완성된 토퍼 시안]');
-    L.push('A single assembled, lively cake topper: ' + (theme || 'the cute subject above') + ' Together with the Korean lettering' + (ribbon ? ', the ribbon banner' : '') + (bubble ? ', the speech bubble' : '') + (props.length ? ', and the props (' + props.join(', ') + ')' : '') + '. Every element touches or slightly overlaps so the whole topper reads as one fun composition. 귀여운 여백 채우기로 꽃·별·하트를 조금 곁들여 주세요.');
-    L.push('');
-
-    // ---- right : cameo parts ----
-    if(hasParts){
-      L.push('[오른쪽 · RIGHT SIDE — 카메오 5 투사용 파츠]');
-      L.push('Exactly the SAME characters with the SAME poses, expressions, props, ribbon shape and line weight as the LEFT side. Each part drawn ALONE, fully visible, nothing overlapping, arranged neatly with wide white gaps between every part. Same scale as the LEFT side.');
-      let n = 0;
-      L.push((++n) + '. LEFT에 나온 인물 각각 1개씩 — 단독 전신, 포즈·표정·든 소품 100% 동일 (가려짐 없이)');
-      props.forEach(function(p){
-        L.push((++n) + '. ' + p + ' 단독 (LEFT와 같은 모양·같은 선 굵기)');
-      });
-      if(bubble) L.push((++n) + '. 말풍선 ' + quote(bubble) + ' 단독');
-      if(ribbon) L.push((++n) + '. 리본 배너 단독 — 문구 없이, 왼쪽 리본과 똑같은 접힌 모양');
-      L.push('오른쪽에는 큰 글자(레터링)를 넣지 말고, 받침 판·꼬치·그림자도 넣지 마세요.');
-      L.push('');
+      L.push('[채색] 100% 단색 파스텔 플랫. 그라데이션·그림자·음영·하이라이트·질감 0%. 배경 순백(#FFFFFF), 꼬치·받침판·손·사진 배경 없음.');
     }
 
-    L.push('[마무리 · FINISH]');
-    L.push('Crisp flat vector look, high resolution, print-ready, everything outside the shapes is pure white (#FFFFFF).');
+    L.push('[구도] ' + st.guide);
+    L.push('[주제] ' + (theme || '아기자기하고 귀여운 축하 토퍼, 귀여움 최우선'));
+
+    if(mainLines.length){
+      L.push('[문구] 메인 ' + mainLines.map(q).join(' ') + (ribbon ? ' / 리본 ' + q(ribbon) : ''));
+    }else if(ribbon){
+      L.push('[문구] 리본 ' + q(ribbon) + ' (큰 제목 글자는 없이)');
+    }
+
+    if(s.rStyle){
+      L.push('[글자] 왼쪽은 굵은 검정 바탕 판 위에 흰색 굵은 한글 글자. 모든 요소가 서로 맞닿아 한 덩어리 토퍼로 보이게.');
+    }
+
+    if(props.length) L.push('[소품] ' + props.join(', '));
+    if(bubble) L.push('[말풍선] ' + q(bubble) + ' — 캐릭터 옆 둥근 말풍선에 넣고, 오른쪽에도 같은 말풍선 파츠 하나.');
+
+    if(s.rParts){
+      L.push('[오른쪽] 왼쪽과 같은 포즈·표정·소품·선 굵기로 하나씩 단독. 큰 글자·받침판·꼬치·그림자 금지.');
+    }
+
+    if(s.rFlat){
+      L.push('[금지] 모든 면은 검정 선으로 100% 닫힌 폐곡선. 잘라낼 수 없는 1~2px 잔선·미세 무늬·작은 글자 금지.');
+    }
 
     return L.join('\n');
   }
@@ -865,7 +1045,9 @@ footer b{color:var(--ink2); font-weight:700}
   function updatePrompt(){
     const text = buildPrompt(readForm());
     el.prompt.value = text;
-    el.promptLen.textContent = text.length.toLocaleString('ko-KR') + '자';
+    const n = text.length;
+    el.promptLen.innerHTML = '<b>' + n.toLocaleString('ko-KR') + '자</b>';
+    el.promptLen.classList.toggle('over', n > PROMPT_TARGET);
   }
 
   function syncRules(){
@@ -875,7 +1057,7 @@ footer b{color:var(--ink2); font-weight:700}
     });
   }
 
-  ['theme', 'main', 'ribbon', 'props'].forEach(function(k){
+  FIELDS.forEach(function(k){
     el[k].addEventListener('input', function(){ updatePrompt(); saveForm(); });
   });
   [el.rStyle, el.rFlat, el.rParts].forEach(function(cb){
@@ -962,8 +1144,8 @@ footer b{color:var(--ink2); font-weight:700}
 
   /* ---------------- preview state ---------------- */
   const pv = {
-    original: null,      // HTMLCanvasElement (원본)
-    current: null,       // HTMLCanvasElement (현재 표시)
+    original: null,
+    current: null,
     cleanCount: 0,
     source: '',
     fileName: 'topper_design'
@@ -1040,7 +1222,6 @@ footer b{color:var(--ink2); font-weight:700}
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
     if(f) loadFromFile(f);
   });
-  // 페이지 어디에 놓아도 받기
   window.addEventListener('dragover', function(e){ e.preventDefault(); });
   window.addEventListener('drop', function(e){
     if(e.target.closest && e.target.closest('#pvBox')) return;
@@ -1133,7 +1314,6 @@ footer b{color:var(--ink2); font-weight:700}
     // 3) 아주 작은 고립 조각 제거 (선 조각 16px 미만 / 색 조각 60px 미만)
     const inkRemoved = removeSmallComponents(ink, w, h, 16);
     const colRemoved = removeSmallComponents(col, w, h, 60);
-    // 남은 마스크 기준으로 흰색으로 칠하기
     for(let i = 0, p = 0; i < n; i++, p += 4){
       if(isWhite[i]) continue;
       if(!ink[i] && !col[i]){
@@ -1266,6 +1446,7 @@ footer b{color:var(--ink2); font-weight:700}
     const abortTimer = setTimeout(function(){ ctrl.abort(); }, 180000);
 
     try{
+      const st = STYLES[currentStyle] || STYLES.plaque;
       const fd = new FormData();
       fd.append('model', 'gpt-image-1');
       fd.append('prompt', buildPrompt(form));
@@ -1273,7 +1454,7 @@ footer b{color:var(--ink2); font-weight:700}
       fd.append('quality', el.quality.value);
       fd.append('n', '1');
 
-      const ref = await getRefFile('style-ref.png', 'assets/style-ref.png');
+      const ref = await getRefFile(st.refName, st.ref);
       if(el.attachIcons.checked){
         const icons = await getRefFile('basic-icons-12.png', 'assets/basic-icons-12.png');
         fd.append('image[]', ref.blob, ref.name);
@@ -1306,13 +1487,13 @@ footer b{color:var(--ink2); font-weight:700}
       if(!item) throw new Error('응답에 이미지가 없어요. 다시 시도해 주세요.');
 
       if(item.b64_json){
-        loadFromDataUrl('data:image/png;base64,' + item.b64_json, 'API 생성');
+        loadFromDataUrl('data:image/png;base64,' + item.b64_json, 'API 생성 · ' + st.title);
       }else if(item.url){
         const ir = await fetch(item.url);
         const b = await ir.blob();
         const u = URL.createObjectURL(b);
         const img = new Image();
-        img.onload = function(){ loadImageToCanvas(img, 'API 생성'); URL.revokeObjectURL(u); };
+        img.onload = function(){ loadImageToCanvas(img, 'API 생성 · ' + st.title); URL.revokeObjectURL(u); };
         img.src = u;
       }else{
         throw new Error('이미지 데이터가 비어 있어요.');
@@ -1335,23 +1516,21 @@ footer b{color:var(--ink2); font-weight:700}
   });
 
   /* ---------------- init ---------------- */
-  loadForm();
+  const hasSaved = loadForm();
+  if(!hasSaved){
+    const s = STYLES[currentStyle];
+    FIELDS.forEach(function(f){ el[f].value = s[f]; });
+    lastApplied = { theme: s.theme, main: s.main, ribbon: s.ribbon, props: s.props };
+  }else{
+    lastApplied = {
+      theme: el.theme.value, main: el.main.value, ribbon: el.ribbon.value, props: el.props.value
+    };
+  }
+  paintStyleUI();
   syncRules();
   updatePrompt();
   refreshKeyUI();
-
-  let hasSaved = false;
-  try{ hasSaved = !!localStorage.getItem(LS_FORM); }catch(e){}
-  if(!hasSaved){
-    // 첫 방문엔 예시로 시작 (빈 화면에서 헤매지 않게)
-    const p = PRESETS.police;
-    el.theme.value = p.theme;
-    el.main.value = p.main;
-    el.ribbon.value = p.ribbon;
-    el.props.value = p.props;
-    updatePrompt();
-    saveForm();
-  }
+  saveForm();
 })();
 </script>
 </body>
