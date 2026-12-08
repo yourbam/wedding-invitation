@@ -508,9 +508,6 @@ function drawInsertBackFrames(c) {
   c.save();
   [88.59, 460.36].forEach(fbx => {
     const bx = A4_W_PT - (fbx + SC_W) + offPt;
-    c.strokeStyle = "#D8D2CA";
-    c.lineWidth = 0.6 * s;
-    c.strokeRect((bx + 8*MM_TO_PT)*s, (SY_TOP + 8*MM_TO_PT)*s, (SC_W - 16*MM_TO_PT)*s, (SC_H - 16*MM_TO_PT)*s);
     c.strokeStyle = "#BDB5AB";
     for (let r = 0; r < 10; r++) {
       const ly = SY_TOP + 32*MM_TO_PT + r * 9.5*MM_TO_PT;
