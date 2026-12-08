@@ -160,6 +160,7 @@
     <button class="btn" id="resetBtn">초기화</button>
     <button class="btn primary" id="dlSleeveBtn">📄 겉면 PDF</button>
     <button class="btn primary" id="dlInsertBtn">📄 속지 PDF</button>
+    <button class="btn" id="dlCurrentSingleBtn" style="background:#fdf2f8; border-color:#f9a8d4; color:#9d174d;">🖨️ 현재 면만 PDF</button>
   </div>
 </header>
 
@@ -183,9 +184,9 @@
       <input type="text" id="qrUrlInput" value="https://yourbam.github.io/wedding-invitation/">
     </div>
     <div class="field">
-      <label>속지 양면 프린터 보정 (mm)</label>
-      <input type="number" id="duplexOffsetInput" step="0.5" value="3.0">
-      <div class="hint">기본 +3.0mm (L6190 기준). 편지지가 오른쪽으로 치우치면 값을 줄이세요.</div>
+      <label>프린터 양면 좌우 보정 (mm)</label>
+      <input type="number" id="duplexOffsetInput" step="0.5" value="0">
+      <div class="hint">기본 0mm (한쪽씩 단면 인쇄 정중앙 기준). 뒷면이 오른쪽으로 밀리면 값을 음수(-1.0 등)로, 왼쪽으로 밀리면 양수(+1.0 등)로 조절하세요.</div>
     </div>
 
     <div class="section-title">그림체 변환 (혼자 쓰기)</div>
@@ -284,7 +285,7 @@ const COLOR_PALETTE = [
 
 const DEFAULT_STATE = {
   qrUrl: "https://yourbam.github.io/wedding-invitation/",
-  duplexOffsetMm: 3.0,
+  duplexOffsetMm: 0,
   elements: [
     { id: "sf_eng", tab: "sleeve_front", type: "text", label: "상단 영문", text: "WEDDING INVITATION", x: 502.5, y: 112, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.3 },
     { id: "sf_names", tab: "sleeve_front", type: "text", label: "신랑 · 신부 이름", text: "최민준 ♥ 형지혜", x: 502.5, y: 455, font: "Gowun Batang", size: 22, color: "#000000", align: "center", lineHeight: 1.3 },
@@ -478,16 +479,17 @@ function drawGuides(c, tab) {
     c.strokeStyle = "rgba(220, 80, 80, 0.7)";
     c.strokeRect(394.8 * s, 128 * s, 215.4 * s, 277.8 * s);
   } else if (tab === "sleeve_back") {
+    const offPt = (state.duplexOffsetMm || 0) * MM_TO_PT;
     c.strokeStyle = "rgba(220, 80, 80, 0.65)";
     c.lineWidth = 2;
     c.setLineDash([8, 6]);
-    c.strokeRect((841.89 - 394.8 - 215.4) * s, 128 * s, 215.4 * s, 277.8 * s);
+    c.strokeRect((841.89 - 394.8 - 215.4 + offPt) * s, 128 * s, 215.4 * s, 277.8 * s);
   } else if (tab === "insert_front") {
     if (guideImgInsert && guideImgInsert.complete) {
       c.drawImage(guideImgInsert, 0, 0, canvas.width, canvas.height);
     }
   } else if (tab === "insert_back") {
-    const offPt = state.duplexOffsetMm * MM_TO_PT;
+    const offPt = (state.duplexOffsetMm || 0) * MM_TO_PT;
     [88.59, 460.36].forEach(fbx => {
       const bx = A4_W_PT - (fbx + 266.46) + offPt;
       c.strokeStyle = "rgba(220, 80, 80, 0.45)";
@@ -501,7 +503,7 @@ function drawGuides(c, tab) {
 
 function drawInsertBackFrames(c) {
   const s = canvas.width / A4_W_PT;
-  const offPt = state.duplexOffsetMm * MM_TO_PT;
+  const offPt = (state.duplexOffsetMm || 0) * MM_TO_PT;
   const SY_TOP = 72.51, SC_W = 266.46, SC_H = 408.19;
   c.save();
   [88.59, 460.36].forEach(fbx => {
@@ -544,7 +546,7 @@ function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getE
   if (tab === "insert_back") drawInsertBackFrames(targetCtx);
 
   const els = state.elements.filter(e => e.tab === tab);
-  const offPt = (tab === "insert_back") ? state.duplexOffsetMm * MM_TO_PT : 0;
+  const offPt = (tab === "sleeve_back" || tab === "insert_back") ? (state.duplexOffsetMm || 0) * MM_TO_PT : 0;
 
   els.forEach(el => {
     if (el.type === "text") {
@@ -552,13 +554,19 @@ function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getE
         const dx2 = -371.77;
         drawTextEl(targetCtx, el, offPt - 3.0 * MM_TO_PT);
         drawTextEl(targetCtx, el, offPt - 3.0 * MM_TO_PT + dx2);
+      } else if (tab === "sleeve_back") {
+        drawTextEl(targetCtx, el, offPt);
       } else {
         drawTextEl(targetCtx, el, 0);
         if (tab === "insert_front") drawTextEl(targetCtx, el, 371.77);
       }
     } else {
-      drawImageEl(targetCtx, el, 0);
-      if (tab === "insert_front") drawImageEl(targetCtx, el, 371.77);
+      if (tab === "sleeve_back") {
+        drawImageEl(targetCtx, el, offPt);
+      } else {
+        drawImageEl(targetCtx, el, 0);
+        if (tab === "insert_front") drawImageEl(targetCtx, el, 371.77);
+      }
     }
   });
 
@@ -585,7 +593,11 @@ function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getE
     targetCtx.lineWidth = 2.5;
     targetCtx.setLineDash([7, 5]);
     if (snapGuides.x !== null) {
-      const gx = (tab === "insert_back") ? (snapGuides.x + (state.duplexOffsetMm - 3.0) * MM_TO_PT) : snapGuides.x;
+      const gx = (tab === "insert_back")
+        ? (snapGuides.x + ((state.duplexOffsetMm || 0) - 3.0) * MM_TO_PT)
+        : (tab === "sleeve_back")
+          ? (snapGuides.x + (state.duplexOffsetMm || 0) * MM_TO_PT)
+          : snapGuides.x;
       targetCtx.beginPath();
       targetCtx.moveTo(gx * s, 40 * s);
       targetCtx.lineTo(gx * s, (A4_H_PT - 40) * s);
@@ -1031,6 +1043,48 @@ async function exportDuplexPDF(marksPdfUrl, frontTab, backTab, filename) {
   a.click();
 }
 
+async function exportSingleSidePDF(tabName) {
+  const { PDFDocument } = PDFLib;
+  const isFront = (tabName === "sleeve_front" || tabName === "insert_front");
+  let pdfDoc;
+  if (isFront) {
+    const marksUrl = (tabName === "sleeve_front") ? "assets/sleeve_marks.pdf" : "assets/insert_marks.pdf";
+    const marksBytes = await fetch(marksUrl).then(r => r.arrayBuffer());
+    pdfDoc = await PDFDocument.load(marksBytes);
+    while (pdfDoc.getPageCount() > 1) pdfDoc.removePage(1);
+  } else {
+    pdfDoc = await PDFDocument.create();
+    pdfDoc.addPage([A4_W_PT, A4_H_PT]);
+  }
+
+  const off = document.createElement("canvas");
+  off.width = 3508; off.height = 2480;
+  const octx = off.getContext("2d");
+  octx.clearRect(0, 0, off.width, off.height);
+  octx.save();
+  octx.scale(off.width / canvas.width, off.height / canvas.height);
+  render(octx, tabName, false);
+  octx.restore();
+  const pngBytes = await fetch(off.toDataURL("image/png")).then(r => r.arrayBuffer());
+
+  const page = pdfDoc.getPage(0);
+  const png = await pdfDoc.embedPng(pngBytes);
+  page.drawImage(png, { x: 0, y: 0, width: A4_W_PT, height: A4_H_PT });
+
+  const names = {
+    sleeve_front: "슬라이더청첩장_1_겉면앞_단면.pdf",
+    sleeve_back: "슬라이더청첩장_2_겉면뒤_단면.pdf",
+    insert_front: "슬라이더청첩장_3_속지앞_단면.pdf",
+    insert_back: "슬라이더청첩장_4_속지뒤_단면.pdf"
+  };
+  const outBytes = await pdfDoc.save();
+  const blob = new Blob([outBytes], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = names[tabName] || "슬라이더청첩장_단면.pdf";
+  a.click();
+}
+
 document.getElementById("dlSleeveBtn").onclick = async e => {
   const orig = e.target.textContent;
   e.target.disabled = true; e.target.textContent = "PDF 만드는 중...";
@@ -1042,6 +1096,13 @@ document.getElementById("dlInsertBtn").onclick = async e => {
   const orig = e.target.textContent;
   e.target.disabled = true; e.target.textContent = "PDF 만드는 중...";
   try { await exportDuplexPDF("assets/insert_marks.pdf", "insert_front", "insert_back", "슬라이더청첩장_속지_양면완성.pdf"); }
+  finally { e.target.disabled = false; e.target.textContent = orig; }
+};
+
+document.getElementById("dlCurrentSingleBtn").onclick = async e => {
+  const orig = e.target.textContent;
+  e.target.disabled = true; e.target.textContent = "PDF 만드는 중...";
+  try { await exportSingleSidePDF(currentTab); }
   finally { e.target.disabled = false; e.target.textContent = orig; }
 };
 
