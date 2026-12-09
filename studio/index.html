@@ -115,6 +115,13 @@
     font-family: inherit; font-size: 13px; color: var(--ink); background: #fff;
   }
   .field textarea { resize: vertical; min-height: 85px; line-height: 1.5; }
+  .rich-editor {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px;
+    font-family: inherit; font-size: 13px; color: var(--ink); background: #fff;
+    min-height: 85px; max-height: 200px; overflow-y: auto; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word; outline: none;
+  }
+  .rich-editor:focus { border-color: var(--accent); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
@@ -288,18 +295,18 @@ const DEFAULT_STATE = {
   duplexOffsetMm: 0,
   elements: [
     { id: "sf_eng", tab: "sleeve_front", type: "text", label: "상단 영문", text: "WEDDING INVITATION", x: 502.5, y: 112, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.3 },
-    { id: "sf_names", tab: "sleeve_front", type: "text", label: "신랑 · 신부 이름", text: "최민준 ♥ 형지혜", x: 502.5, y: 455, font: "Gowun Batang", size: 22, color: "#000000", align: "center", lineHeight: 1.3 },
+    { id: "sf_names", tab: "sleeve_front", type: "text", label: "신랑 · 신부 이름", text: "최민준 ♥ 형지혜", runs: [{ text: "최민준 ", color: "#000000" }, { text: "♥", color: "#d48296" }, { text: " 형지혜", color: "#000000" }], x: 502.5, y: 455, font: "Gowun Batang", size: 22, color: "#000000", align: "center", lineHeight: 1.3 },
     { id: "sf_info", tab: "sleeve_front", type: "text", label: "예식 일시 · 장소", text: "2027.03.27 SAT 12:30 PM\n대구 라테라스 웨딩 3층 라끄블랑홀", x: 502.5, y: 482, font: "Gowun Dodum", size: 10.5, color: "#000000", align: "center", lineHeight: 1.45 },
     { id: "sf_loc_eng", tab: "sleeve_front", type: "text", label: "약도 영문 제목", text: "LOCATION & INFO", x: 219, y: 112, font: "Gowun Batang", size: 10.5, color: "#000000", align: "center", lineHeight: 1.3 },
     { id: "sf_hall", tab: "sleeve_front", type: "text", label: "예식장 제목 · 주소", text: "라테라스 웨딩 3층 라끄블랑홀\n대구광역시 달서구 구마로 152  |  053-654-3322", x: 219, y: 142, font: "Gowun Dodum", size: 11, color: "#000000", align: "center", lineHeight: 1.5 },
-    { id: "sf_map", tab: "sleeve_front", type: "image", label: "약도 이미지", src: "assets/default_map.png", x: 223.4, y: 243, w: 187.2, h: 143.6 },
+    { id: "sf_map", tab: "sleeve_front", type: "image", label: "약도 이미지", src: "assets/default_map.png", x: 219, y: 248, w: 195, h: 130 },
     { id: "sf_trans", tab: "sleeve_front", type: "text", label: "교통 안내", text: "주차  |  대구공업대학교 내 500대 이상 동시 주차 가능\n자차  |  남대구 IC 본리동 방면 1.5km 전방 우측\n기차  |  서대구역 남구2 → 한국섬유개발연구원 → 726 환승\n지하철 | 1호선 성당못역 3번 도보 12분 · 2호선 죽전역 택시 6분\n버스  |  본리네거리 / 라테라스 하차 600 · 651 · 726 · 달서3", x: 136, y: 332, font: "Gowun Dodum", size: 6.8, color: "#000000", align: "left", lineHeight: 1.5 },
     { id: "sf_qr", tab: "sleeve_front", type: "qr", label: "모바일 청첩장 QR", x: 218.4, y: 433, w: 72, h: 72 },
     { id: "sf_qr_cap", tab: "sleeve_front", type: "text", label: "QR 안내 문구", text: "모바일 청첩장 & 참석 여부 확인", x: 218.4, y: 482, font: "Gowun Dodum", size: 8, color: "#000000", align: "center", lineHeight: 1.3 },
 
-    { id: "sb_title", tab: "sleeve_back", type: "text", label: "모시는 글 제목", text: "모시는 글", x: 622.9, y: 168, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4 },
-    { id: "sb_body", tab: "sleeve_back", type: "text", label: "모시는 글 본문", text: "한 사람의 일생을 영화로 담으려면\n115만 킬로의 필름이 필요하다고 합니다.\n\n저희는 그 긴 필름에\n마주 앉아 저녁을 먹는 날도,\n서로의 눈가에 웃음 주름이 깊어지는 날도\n차곡차곡 담아 가려 합니다.\n\n그렇게 한평생을 함께하기로 약속하는 날,\n저희가 사랑하는 분들을 모시고 싶습니다.\n먼 훗날 둘이서 이날을 떠올리면\n반가운 얼굴부터 생각날 것 같습니다.", x: 622.9, y: 198, font: "Gowun Batang", size: 8.8, color: "#000000", align: "center", lineHeight: 1.55 },
-    { id: "sb_parents", tab: "sleeve_back", type: "text", label: "혼주 성함", text: "서남숙 의 아들  민준\n형모환 · 이정숙 의 딸 지혜", x: 622.9, y: 382, font: "Gowun Batang", size: 9.2, color: "#000000", align: "center", lineHeight: 1.6 },
+    { id: "sb_title", tab: "sleeve_back", type: "text", label: "모시는 글 제목", text: "모시는 글", x: 622.9, y: 152, font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4 },
+    { id: "sb_body", tab: "sleeve_back", type: "text", label: "모시는 글 본문", text: "한 사람의 일생을 영화로 담으려면\n115만 킬로의 필름이 필요하다고 합니다.\n\n저희는 그 긴 필름에\n마주 앉아 저녁을 먹는 날도,\n서로의 눈가에 웃음 주름이 깊어지는 날도\n차곡차곡 담아 가려 합니다.\n\n그렇게 한평생을 함께하기로 약속하는 날,\n저희가 사랑하는 분들을 모시고 싶습니다.\n먼 훗날 둘이서 이날을 떠올리면\n반가운 얼굴부터 생각날 것 같습니다.", x: 622.9, y: 180, font: "Gowun Batang", size: 8.4, color: "#000000", align: "center", lineHeight: 1.5 },
+    { id: "sb_parents", tab: "sleeve_back", type: "text", label: "혼주 성함", text: "서남숙 의 아들  민준\n형모환 · 이정숙 의 딸 지혜", x: 622.9, y: 348, font: "Gowun Batang", size: 9.0, color: "#000000", align: "center", lineHeight: 1.55 },
 
     { id: "if_doodle", tab: "insert_front", type: "image", label: "신랑·신부 누끼 일러스트", src: "assets/default_doodle.png", x: 221.8, y: 268, w: 165, h: 248 },
     { id: "if_bubble", tab: "insert_front", type: "image", label: "말풍선 (아이콘)", src: "assets/default_bubble.png", x: 244, y: 148, w: 88, h: 68, visible: true },
@@ -312,6 +319,30 @@ const DEFAULT_STATE = {
 };
 
 let state = JSON.parse(localStorage.getItem("yourbam_slider_studio_v1") || "null") || JSON.parse(JSON.stringify(DEFAULT_STATE));
+if (!localStorage.getItem("yourbam_slider_studio_v14_applied")) {
+  const mapEl = state.elements.find(e => e.id === "sf_map");
+  if (mapEl && (!mapEl.src || mapEl.src === "assets/default_map.png")) {
+    mapEl.x = 219; mapEl.y = 248; mapEl.w = 195; mapEl.h = 130;
+  }
+  const namesEl = state.elements.find(e => e.id === "sf_names");
+  if (namesEl && !namesEl.runs && namesEl.text && namesEl.text.includes("♥")) {
+    const parts = namesEl.text.split("♥");
+    const baseC = namesEl.color || "#000000";
+    namesEl.runs = [
+      { text: parts[0], color: baseC },
+      { text: "♥", color: "#d48296" },
+      { text: parts.slice(1).join("♥"), color: baseC }
+    ].filter(r => r.text.length > 0);
+  }
+  const sbTitle = state.elements.find(e => e.id === "sb_title");
+  if (sbTitle) { sbTitle.font = "Gowun Batang"; sbTitle.x = 622.9; sbTitle.y = 152; sbTitle.size = 11; }
+  const sbBody = state.elements.find(e => e.id === "sb_body");
+  if (sbBody) { sbBody.font = "Gowun Batang"; sbBody.x = 622.9; sbBody.y = 180; sbBody.size = 8.4; sbBody.lineHeight = 1.5; }
+  const sbParents = state.elements.find(e => e.id === "sb_parents");
+  if (sbParents) { sbParents.font = "Gowun Batang"; sbParents.x = 622.9; sbParents.y = 348; sbParents.size = 9.0; sbParents.lineHeight = 1.55; }
+  localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
+  localStorage.setItem("yourbam_slider_studio_v14_applied", "1");
+}
 let currentTab = "sleeve_front";
 let selectedId = null;
 let imgCache = {};
@@ -432,22 +463,52 @@ document.getElementById("copyPromptBtn").onclick = async () => {
 
 rebuildQR();
 document.fonts.ready.then(() => render());
+if (document.fonts && document.fonts.addEventListener) {
+  document.fonts.addEventListener("loadingdone", () => render());
+}
 
 const canvas = document.getElementById("previewCanvas");
 const ctx = canvas.getContext("2d");
+
+function getElRuns(el) {
+  if (Array.isArray(el.runs) && el.runs.length > 0) return el.runs;
+  return [{ text: el.text || "", color: el.color || "#000000" }];
+}
+
+function splitRunsByLine(runs, defaultColor) {
+  const lines = [[]];
+  runs.forEach(r => {
+    const col = r.color || defaultColor || "#000000";
+    const parts = (r.text || "").split("\n");
+    parts.forEach((p, idx) => {
+      if (idx > 0) lines.push([]);
+      if (p.length > 0) lines[lines.length - 1].push({ text: p, color: col });
+    });
+  });
+  return lines;
+}
 
 function drawTextEl(c, el, dxPt = 0) {
   if (el.visible === false) return;
   const s = canvas.width / A4_W_PT;
   c.save();
-  c.fillStyle = el.color || "#000000";
   c.font = `${el.size * s}px "${el.font}", sans-serif`;
-  c.textAlign = el.align || "center";
+  c.textAlign = "left";
   c.textBaseline = "top";
-  const lines = (el.text || "").split("\n");
+  const lineRuns = splitRunsByLine(getElRuns(el), el.color);
   const lh = el.size * (el.lineHeight || 1.4) * s;
-  lines.forEach((ln, i) => {
-    c.fillText(ln, (el.x + dxPt) * s, el.y * s + i * lh);
+  const baseX = (el.x + dxPt) * s;
+  lineRuns.forEach((segs, i) => {
+    const totalW = segs.reduce((acc, seg) => acc + c.measureText(seg.text).width, 0);
+    let curX = baseX;
+    if (el.align === "center") curX = baseX - totalW / 2;
+    else if (el.align === "right") curX = baseX - totalW;
+    const curY = el.y * s + i * lh;
+    segs.forEach(seg => {
+      c.fillStyle = seg.color || el.color || "#000000";
+      c.fillText(seg.text, curX, curY);
+      curX += c.measureText(seg.text).width;
+    });
   });
   c.restore();
 }
@@ -484,6 +545,8 @@ function drawGuides(c, tab) {
     c.lineWidth = 2;
     c.setLineDash([8, 6]);
     c.strokeRect((841.89 - 394.8 - 215.4 + offPt) * s, 128 * s, 215.4 * s, 277.8 * s);
+    c.strokeStyle = "rgba(220, 80, 80, 0.55)";
+    c.strokeRect((622.9 - 215.4 / 2 + offPt) * s, 128 * s, 215.4 * s, 277.8 * s);
   } else if (tab === "insert_front") {
     if (guideImgInsert && guideImgInsert.complete) {
       c.drawImage(guideImgInsert, 0, 0, canvas.width, canvas.height);
@@ -686,11 +749,13 @@ function refreshInspector() {
   }
 
   if (el.type === "text") {
+    const escHtml = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const runsHtml = getElRuns(el).map(r => `<span style="color:${r.color || el.color || "#000000"}">${escHtml(r.text)}</span>`).join("");
     const swatches = COLOR_PALETTE.map(c =>
       `<button type="button" class="swatch-btn" data-color="${c}" style="width:24px;height:24px;border-radius:50%;border:2px solid ${el.color.toLowerCase()===c ? "#2563eb" : "#d6d3cd"};background:${c};cursor:pointer;padding:0;" title="${c}"></button>`
     ).join("");
     box.innerHTML = `
-      <div class="field"><label>내용</label><textarea id="inpText">${el.text}</textarea></div>
+      <div class="field"><label>내용 (일부 드래그 후 색을 누르면 부분 색상 변경!)</label><div id="inpText" class="rich-editor" contenteditable="true">${runsHtml}</div></div>
       <div class="field">
         <label>글꼴 (모양 미리보기 · 상업적 무료)</label>
         <div id="fontPicker" style="max-height:190px; overflow-y:auto; border:1px solid var(--line); border-radius:7px; padding:4px; background:#faf9f7; display:grid; grid-template-columns:1fr; gap:4px;">
@@ -702,7 +767,7 @@ function refreshInspector() {
         <div class="field"><label>줄간격</label><input type="number" id="inpLH" step="0.05" value="${el.lineHeight||1.4}"></div>
       </div>
       <div class="field">
-        <label>문구 색상표</label>
+        <label>문구 색상표 (드래그 선택 시 부분 적용)</label>
         <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
           ${swatches}
           <input type="color" id="inpColor" value="${el.color}" title="직접 색 고르기" style="width:28px;height:26px;padding:0;border:1px solid #d6d3cd;border-radius:6px;cursor:pointer;">
@@ -715,11 +780,78 @@ function refreshInspector() {
       <button class="small-btn" id="centerXBtn" style="margin-top:4px; background:#fff1f2; border-color:#fecdd3; color:#be123c;">↔️ 카드 가로 정중앙에 맞추기</button>
       <button class="small-btn" id="delElBtn" style="margin-top:6px; background:#fef2f2; border-color:#fecaca; color:#b91c1c;">🗑️ 이 요소 삭제</button>
     `;
+    const inpTextEl = document.getElementById("inpText");
+    let savedRange = null;
+    const captureSel = () => {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0) {
+        const r = sel.getRangeAt(0);
+        if (inpTextEl.contains(r.commonAncestorContainer) && !r.collapsed) {
+          savedRange = r.cloneRange();
+        }
+      }
+    };
+    inpTextEl.addEventListener("mouseup", captureSel);
+    inpTextEl.addEventListener("keyup", captureSel);
+    inpTextEl.addEventListener("touchend", () => setTimeout(captureSel, 20));
+
+    function extractRunsFromEditor() {
+      const runs = [];
+      function walk(node, col) {
+        if (node.nodeType === 3) {
+          const t = node.nodeValue || "";
+          if (t.length > 0) {
+            if (runs.length > 0 && runs[runs.length - 1].color === col) runs[runs.length - 1].text += t;
+            else runs.push({ text: t, color: col });
+          }
+        } else if (node.nodeType === 1) {
+          if (node.tagName === "BR") {
+            if (runs.length > 0) runs[runs.length - 1].text += "\n";
+            else runs.push({ text: "\n", color: col });
+            return;
+          }
+          const nextCol = (node.style && node.style.color) ? node.style.color : (node.getAttribute && node.getAttribute("color")) || col;
+          const isBlock = (node.tagName === "DIV" || node.tagName === "P") && node !== inpTextEl;
+          if (isBlock && runs.length > 0 && !runs[runs.length - 1].text.endsWith("\n")) {
+            runs[runs.length - 1].text += "\n";
+          }
+          node.childNodes.forEach(ch => walk(ch, nextCol));
+        }
+      }
+      walk(inpTextEl, el.color || "#000000");
+      el.runs = runs.length > 0 ? runs : [{ text: "", color: el.color || "#000000" }];
+      el.text = el.runs.map(r => r.text).join("");
+    }
+
+    function applyColorToSelectionOrAll(color) {
+      const sel = window.getSelection();
+      let range = null;
+      if (sel && sel.rangeCount > 0 && inpTextEl.contains(sel.getRangeAt(0).commonAncestorContainer) && !sel.getRangeAt(0).collapsed) {
+        range = sel.getRangeAt(0);
+      } else if (savedRange && inpTextEl.contains(savedRange.commonAncestorContainer) && !savedRange.collapsed) {
+        range = savedRange;
+      }
+      if (range) {
+        sel.removeAllRanges();
+        sel.addRange(range);
+        inpTextEl.focus();
+        document.execCommand("styleWithCSS", false, true);
+        document.execCommand("foreColor", false, color);
+        extractRunsFromEditor();
+        savedRange = null;
+        saveState(); render();
+      } else {
+        el.color = color;
+        el.runs = [{ text: el.text, color }];
+        saveState(); refreshInspector(); render();
+      }
+    }
+
+    inpTextEl.oninput = () => { extractRunsFromEditor(); saveState(); render(); };
     const bind = (id, fn) => document.getElementById(id).oninput = e => { fn(e.target.value); saveState(); render(); };
-    bind("inpText", v => el.text = v);
     bind("inpSize", v => el.size = parseFloat(v) || 10);
     bind("inpLH", v => el.lineHeight = parseFloat(v) || 1.4);
-    bind("inpColor", v => { el.color = v; });
+    document.getElementById("inpColor").oninput = e => applyColorToSelectionOrAll(e.target.value);
     bind("inpAlign", v => el.align = v);
     bind("inpX", v => el.x = parseFloat(v) || 0);
     bind("inpY", v => el.y = parseFloat(v) || 0);
@@ -730,10 +862,8 @@ function refreshInspector() {
       };
     });
     box.querySelectorAll(".swatch-btn").forEach(btn => {
-      btn.onclick = () => {
-        el.color = btn.dataset.color;
-        saveState(); refreshInspector(); render();
-      };
+      btn.onmousedown = e => e.preventDefault();
+      btn.onclick = () => applyColorToSelectionOrAll(btn.dataset.color);
     });
     document.getElementById("centerXBtn").onclick = () => {
       const { xList } = getCardCenters(el.tab, el.x);
