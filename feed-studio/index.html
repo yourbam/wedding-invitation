@@ -102,6 +102,8 @@
     font-family: inherit;
   }
   .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .btn:disabled:active { transform: none; }
   .btn-primary {
     background: var(--accent);
     color: #fffdf9;
@@ -150,7 +152,7 @@
     gap: 8px;
     overflow-x: auto;
     padding-bottom: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     min-width: 0;
   }
   .slide-strip::-webkit-scrollbar { height: 4px; }
@@ -185,6 +187,25 @@
     font-family: inherit;
   }
 
+  /* Order row */
+  .order-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .order-row .btn { padding: 7px 11px; }
+  .order-pos {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 72px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-row .order-dup { margin-left: auto; }
+
   /* Canvas Preview */
   .canvas-wrap {
     width: 100%;
@@ -218,6 +239,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
   .section-label:first-child { margin-top: 0; }
 
@@ -277,6 +299,109 @@
   input:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
+  }
+
+  /* Font size controls */
+  .size-box {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  .size-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .size-name { font-size: 12.5px; font-weight: 700; }
+  .size-val {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .size-steps {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .step-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+  }
+  .step-btn:disabled { opacity: 0.35; cursor: default; }
+  .size-steps input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    accent-color: var(--accent);
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+
+  /* Color controls */
+  .color-box {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+  .color-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .color-name { font-size: 12.5px; font-weight: 700; flex: 1; }
+  .color-head input[type="color"] {
+    width: 40px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .color-hex {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    min-width: 52px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .swatches {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.22);
+    cursor: pointer;
+    padding: 0;
+    flex: 0 0 auto;
+  }
+  .swatch.sel {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent);
   }
 
   .photo-slot {
@@ -388,6 +513,13 @@
   <section class="preview-col card-panel">
     <div class="slide-strip" id="slideStrip"></div>
 
+    <div class="order-row">
+      <button class="btn btn-sm" id="btnMovePrev" title="앞 장과 순서 바꾸기">◀ 앞으로</button>
+      <span class="order-pos" id="orderPos">이 장 1 / 5</span>
+      <button class="btn btn-sm" id="btnMoveNext" title="뒤 장과 순서 바꾸기">뒤로 ▶</button>
+      <button class="btn btn-sm order-dup" id="btnDupSlide">＋ 뒤에 복제</button>
+    </div>
+
     <div class="canvas-wrap">
       <canvas id="cardCanvas" width="1080" height="1350"></canvas>
     </div>
@@ -422,6 +554,19 @@
       <span>카드 레이아웃 (사진 안 잘림)</span>
     </div>
     <div class="pill-grid" id="layoutGrid"></div>
+
+    <div class="section-label" style="margin-top:16px;">
+      <span>글자 크기 (이 장)</span>
+      <button class="btn btn-sm" id="btnResetSize">100%로</button>
+    </div>
+    <div id="sizeControls"></div>
+
+    <div class="section-label" style="margin-top:4px;">
+      <span>글자 색 (이 장)</span>
+      <button class="btn btn-sm" id="btnResetColor">테마 기본색</button>
+    </div>
+    <div id="colorControls"></div>
+    <button class="btn btn-sm" id="btnApplyStyleAll" style="width:100%;justify-content:center;margin-bottom:4px;">이 크기·색을 모든 장에 적용</button>
 
     <div class="section-label" style="margin-top:16px;">
       <span>브랜딩 &amp; 상호명</span>
@@ -637,6 +782,18 @@ const FONTS = {
   hahmlet: { name: '감성 명조', family: 'Hahmlet, serif', weight: 700 }
 };
 
+/* ---- 글자 크기·색: 장마다 따로 저장 (없으면 테마 기본값) ---- */
+const STYLE_DEFAULTS = {
+  titleScale: 1,
+  bodyScale: 1,
+  titleColor: '',
+  hlColor: '',
+  hlBg: '',
+  bodyColor: ''
+};
+const COLOR_KEYS = ['titleColor', 'hlColor', 'hlBg', 'bodyColor'];
+const SCALE_MIN = 0.7, SCALE_MAX = 1.6;
+
 let state = {
   brand: '유어밤마켓',
   theme: 'xmas',
@@ -646,9 +803,29 @@ let state = {
   slides: JSON.parse(JSON.stringify(DEFAULT_SLIDES))
 };
 
-function titleFont(size) {
-  const f = FONTS[state.font] || FONTS.pretendard;
-  return `${f.weight} ${size}px ${f.family}`;
+function slideStyle(slide) {
+  if (!slide) return Object.assign({}, STYLE_DEFAULTS);
+  if (!slide.style || typeof slide.style !== 'object') slide.style = {};
+  const st = slide.style;
+  ['titleScale', 'bodyScale'].forEach(k => {
+    const n = Number(st[k]);
+    st[k] = (isFinite(n) && n > 0) ? Math.min(SCALE_MAX, Math.max(SCALE_MIN, n)) : 1;
+  });
+  COLOR_KEYS.forEach(k => { if (typeof st[k] !== 'string') st[k] = ''; });
+  return st;
+}
+
+function normalizeSlide(s) {
+  if (!s || typeof s !== 'object') return s;
+  slideStyle(s);
+  if (!Array.isArray(s.photos)) s.photos = [];
+  if (!Array.isArray(s.bullets)) s.bullets = ['', '', '', ''];
+  ['title1', 'titleHighlight', 'title2', 'subtitle', 'topTag', 'bottomNote', 'footerRight',
+    'singleTitle', 'singleBadge', 'ctaButton'].forEach(k => {
+    if (typeof s[k] !== 'string') s[k] = (s[k] == null ? '' : String(s[k]));
+  });
+  if (!s.layout || !LAYOUTS[s.layout]) s.layout = 'single';
+  return s;
 }
 
 try {
@@ -656,10 +833,18 @@ try {
   if (saved) {
     const parsed = JSON.parse(saved);
     if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
-      state = { ...state, ...parsed };
+      state = Object.assign(state, parsed);
     }
   }
 } catch (e) {}
+
+state.slides = (Array.isArray(state.slides) ? state.slides : []).map(normalizeSlide).filter(Boolean);
+if (!state.slides.length) {
+  state.slides = JSON.parse(JSON.stringify(DEFAULT_SLIDES)).map(normalizeSlide);
+}
+if (!THEMES[state.theme]) state.theme = 'xmas';
+if (!FONTS[state.font]) state.font = 'pretendard';
+state.activeIdx = Math.min(Math.max(0, parseInt(state.activeIdx, 10) || 0), state.slides.length - 1);
 
 function saveState() {
   try {
@@ -764,28 +949,55 @@ function drawPhotoBox(img, x, y, w, h, radius = 22, uncropped = true, cardBg = '
   ctx.restore();
 }
 
-function drawTitleLine2(x, y, slide, t, fontSize = 48, centered = false) {
+/* ---------- 글꼴 / 글자 크기 계산 ---------- */
+function titleFaceFn() {
+  const f = FONTS[state.font] || FONTS.pretendard;
+  return (size) => `${f.weight} ${size}px ${f.family}`;
+}
+function titleFont(size) {
+  return titleFaceFn()(size);
+}
+const bodyFace = (size) => `500 ${size}px Pretendard, sans-serif`;
+const bodyStrongFace = (size) => `600 ${size}px Pretendard, sans-serif`;
+
+function measureWidth(text, size, faceFn) {
+  ctx.font = faceFn(size);
+  return ctx.measureText(text || '').width;
+}
+
+// 글자가 카드 밖으로 넘치지 않게: 폭에 맞춰 살짝 줄여 준다 (최소 55%)
+function fitSize(text, size, faceFn, maxW) {
+  if (!text || !maxW || maxW <= 0) return size;
+  const w = measureWidth(text, size, faceFn);
+  if (w <= maxW) return size;
+  return Math.max(Math.round(size * 0.55), Math.floor(size * maxW / w));
+}
+
+function drawTitleLine2(x, y, slide, t, size, centered, col, opts) {
   const hl = slide.titleHighlight || '';
   const t2 = slide.title2 || '';
-  const full = hl + t2;
-  ctx.font = titleFont(fontSize);
+  const o = opts || {};
+  ctx.font = titleFont(size);
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
 
-  const fullW = ctx.measureText(full).width;
+  const fullW = ctx.measureText(hl + t2).width;
   const hlW = ctx.measureText(hl).width;
   const startX = centered ? (W - fullW) / 2 : x;
 
   if (hl) {
-    ctx.fillStyle = t.highlight;
-    ctx.fillRect(startX - 6, y + fontSize * 0.62, hlW + 12, fontSize * 0.36);
-    ctx.fillStyle = t.secondary;
+    if (!o.noBg) {
+      ctx.fillStyle = col.hlBg || t.highlight;
+      ctx.fillRect(startX - 6, y + size * 0.62, hlW + 12, size * 0.36);
+    }
+    ctx.fillStyle = col.hl || (o.noBg ? t.highlight : t.secondary);
     ctx.fillText(hl, startX, y);
   }
   if (t2) {
-    ctx.fillStyle = t.primary;
+    ctx.fillStyle = col.title || (o.noBg ? t.ctaText : t.primary);
     ctx.fillText(t2, startX + hlW, y);
   }
+  return { w: fullW, h: size };
 }
 
 function drawFooter(slideIdx, total, rightText, t, isDarkCard = false) {
@@ -807,20 +1019,35 @@ function drawFooter(slideIdx, total, rightText, t, isDarkCard = false) {
   ctx.fillText(brandStr, 74, yf);
 
   if (rightText) {
+    const leftW = 74 + ctx.measureText(brandStr).width + 24;
+    const maxW = W - 74 - leftW;
+    const size = fitSize(rightText, 21, bodyStrongFace, maxW);
+    ctx.font = bodyStrongFace(size);
     ctx.textAlign = 'right';
     ctx.fillStyle = isDarkCard ? '#fffdfa' : t.primary;
     ctx.fillText(rightText, W - 74, yf);
   }
 }
 
+/* ---------- 캔버스 그리기 ---------- */
 async function renderSlide(slideIdx = state.activeIdx) {
   const slide = state.slides[slideIdx];
+  if (!slide) return;
   const t = THEMES[state.theme] || THEMES.xmas;
+  const sty = slideStyle(slide);
+  const ts = sty.titleScale, bs = sty.bodyScale;
+  const col = {
+    title: sty.titleColor || '',
+    hl: sty.hlColor || '',
+    hlBg: sty.hlBg || '',
+    body: sty.bodyColor || ''
+  };
   const total = state.slides.length;
-
   const imgs = await Promise.all((slide.photos || []).map(p => loadImage(p.src)));
 
   ctx.clearRect(0, 0, W, H);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
 
   if (slide.layout === 'cta') {
     ctx.fillStyle = t.ctaBg;
@@ -839,66 +1066,93 @@ async function renderSlide(slideIdx = state.activeIdx) {
 
     drawCenteredPill(114, slide.topTag, t.secondary, '#fffdfa', 20, 26, 10);
 
-    ctx.font = titleFont(54);
-    ctx.fillStyle = t.ctaText;
+    const face = titleFaceFn();
+    const baseTitle = 54 * ts;
+    const s1 = fitSize(slide.title1 || '', baseTitle, face, W - 170);
+    const s2 = fitSize((slide.titleHighlight || '') + (slide.title2 || ''), baseTitle, face, W - 170);
+
+    ctx.font = titleFont(s1);
+    ctx.fillStyle = col.title || t.ctaText;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(slide.title1 || '', W / 2, 206);
 
-    // Custom highlight line on dark bg
-    const hl = slide.titleHighlight || '';
-    const t2 = slide.title2 || '';
-    ctx.font = titleFont(54);
-    const fullW = ctx.measureText(hl + t2).width;
-    const hlW = ctx.measureText(hl).width;
-    const sx = (W - fullW) / 2;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = t.highlight;
-    ctx.fillText(hl, sx, 282);
-    ctx.fillStyle = t.ctaText;
-    ctx.fillText(t2, sx + hlW, 282);
+    const title2Y = 206 + s1 * 1.407;
+    drawTitleLine2(0, title2Y, slide, t, s2, true, col, { noBg: true });
 
-    ctx.font = `500 25px Pretendard, sans-serif`;
-    ctx.fillStyle = 'rgba(255,253,250,0.84)';
-    ctx.textAlign = 'center';
+    const subSize = 25 * bs;
+    const subY = title2Y + s2 * 1.889;
     const subLines = (slide.subtitle || '').split('\n');
-    subLines.forEach((line, i) => ctx.fillText(line, W / 2, 384 + i * 38));
+    const subLH = subSize * 1.52;
+    subLines.forEach((line, i) => {
+      const s = fitSize(line, subSize, bodyFace, W - 220);
+      ctx.font = bodyFace(s);
+      ctx.fillStyle = col.body || 'rgba(255,253,250,0.84)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(line, W / 2, subY + i * subLH);
+    });
 
-    // Summary box
+    // Summary box — 아래 버튼·안내 문구까지 카드 안에 들어오도록 높이를 맞춘다
+    const bullets = (slide.bullets || []).slice(0, 4);
+    const bSize = 25 * bs;
+    const usedBullets = bullets.filter(b => b && b.trim()).length;
+    const boxTop = Math.round(Math.max(510, subY + Math.max(0, subLines.length - 1) * subLH + subSize * 1.25 + 56));
+    const noteSize = 22 * bs;
+    const noteH = slide.bottomNote ? noteSize * 1.35 : 0;
+    const boxRoom = 1236 - boxTop - 82 - 102 - 34 - noteH;
+    let bSpacing = Math.max(86, bSize * 2.35);
+    let boxH = Math.max(420, 50 + (usedBullets ? (usedBullets - 1) * bSpacing + bSize * 1.4 : 0) + 77);
+    if (boxH > boxRoom) {
+      if (usedBullets > 1) {
+        bSpacing = Math.max(bSize * 1.2, (boxRoom - 50 - bSize * 1.4 - 60) / (usedBullets - 1));
+      }
+      boxH = Math.max(300, Math.min(boxRoom, 50 + (usedBullets ? (usedBullets - 1) * bSpacing + bSize * 1.4 : 0) + 60));
+    }
+
     ctx.fillStyle = 'rgba(255,255,255,0.06)';
     ctx.strokeStyle = t.gold;
     ctx.lineWidth = 2;
-    roundRectPath(ctx, 96, 510, W - 192, 420, 28);
+    roundRectPath(ctx, 96, boxTop, W - 192, boxH, 28);
     ctx.fill();
     ctx.stroke();
 
-    let iy = 560;
-    (slide.bullets || []).slice(0, 4).forEach((b, i) => {
+    let iy = boxTop + 50;
+    bullets.forEach((b, i) => {
       if (!b) return;
       drawPill(144, iy, `0${i + 1}`, t.gold, t.ctaBg, 20, 14, 6);
-      ctx.font = `500 25px Pretendard, sans-serif`;
-      ctx.fillStyle = t.ctaText;
+      const s = fitSize(b, bSize, bodyFace, W - 224 - 96);
+      ctx.font = bodyFace(s);
+      ctx.fillStyle = col.body || t.ctaText;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(b, 224, iy + 5);
-      iy += 86;
+      iy += bSpacing;
     });
 
     // CTA Button
+    let btnTop = boxTop + boxH + 82;
+    if (btnTop + 102 + 34 + noteH > 1236) {
+      btnTop = Math.max(boxTop + boxH + 26, 1236 - 102 - 34 - noteH);
+    }
     ctx.fillStyle = '#fcf8f2';
-    roundRectPath(ctx, 140, 1012, W - 280, 102, 51);
+    roundRectPath(ctx, 140, btnTop, W - 280, 102, 51);
     ctx.fill();
-    ctx.font = titleFont(32);
+    const ctaText = slide.ctaButton || `네이버에서 '${state.brand}' 검색하기 →`;
+    const ctaSize = fitSize(ctaText, 32 * ts, titleFaceFn(), W - 280 - 70);
+    ctx.font = titleFont(ctaSize);
     ctx.fillStyle = t.ctaBg;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(slide.ctaButton || `네이버에서 '${state.brand}' 검색하기 →`, W / 2, 1063);
+    ctx.fillText(ctaText, W / 2, btnTop + 51);
 
     if (slide.bottomNote) {
-      ctx.font = `500 22px Pretendard, sans-serif`;
-      ctx.fillStyle = 'rgba(255,253,250,0.75)';
+      const ns = fitSize(slide.bottomNote, noteSize, bodyFace, W - 200);
+      ctx.font = bodyFace(ns);
+      ctx.fillStyle = col.body || 'rgba(255,253,250,0.75)';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(slide.bottomNote, W / 2, 1148);
+      ctx.fillText(slide.bottomNote, W / 2, btnTop + 136);
     }
 
     drawFooter(slideIdx, total, slide.footerRight, t, true);
@@ -912,33 +1166,50 @@ async function renderSlide(slideIdx = state.activeIdx) {
   ctx.lineWidth = 2;
   ctx.strokeRect(32, 32, W - 64, H - 64);
 
+  const face = titleFaceFn();
+
   if (slide.layout === 'grid4') {
     const topLabel = state.brand ? `${state.brand}  ·  ${slide.topTag || ''}` : (slide.topTag || '');
     drawCenteredPill(58, topLabel, t.secondary, '#fffdfa', 19, 22, 8);
 
-    ctx.font = titleFont(46);
-    ctx.fillStyle = t.text;
+    const baseTitle = 46 * ts;
+    const s1 = fitSize(slide.title1 || '', baseTitle, face, W - 170);
+    const s2 = fitSize((slide.titleHighlight || '') + (slide.title2 || ''), baseTitle, face, W - 170);
+
+    ctx.font = titleFont(s1);
+    ctx.fillStyle = col.title || t.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(slide.title1 || '', W / 2, 116);
 
-    drawTitleLine2(0, 182, slide, t, 46, true);
+    const title2Y = 116 + s1 * 1.435;
+    drawTitleLine2(0, title2Y, slide, t, s2, true, col);
 
-    ctx.font = `500 22px Pretendard, sans-serif`;
-    ctx.fillStyle = t.muted;
+    const subSize = 22 * bs;
+    const subY = Math.round(title2Y + s2 * 1.696);
+    const subFit = fitSize(slide.subtitle || '', subSize, bodyFace, W - 250);
+    ctx.font = bodyFace(subFit);
+    ctx.fillStyle = col.body || t.muted;
     ctx.textAlign = 'center';
-    ctx.fillText(slide.subtitle || '', W / 2, 260);
+    ctx.fillText(slide.subtitle || '', W / 2, subY);
 
+    const gridTop = Math.round(subY + subSize * 1.4 + 35);
+    const gridBottom = 1136;
+    const rowGap = 30;
+    const side = Math.max(150, Math.min(390, Math.floor((gridBottom - gridTop - rowGap) / 2)));
+    const totalW = side * 2 + 40;
+    const startX = Math.round((W - totalW) / 2);
+    const startY = Math.round(gridTop);
     const coords = [
-      [130, 326], [560, 326],
-      [130, 746], [560, 746]
+      [startX, startY], [startX + side + 40, startY],
+      [startX, startY + side + rowGap], [startX + side + 40, startY + side + rowGap]
     ];
     coords.forEach(([px, py], i) => {
       const p = (slide.photos || [])[i];
-      drawPhotoBox(imgs[i], px, py, 390, 390, 22, state.uncropped, t.card);
+      drawPhotoBox(imgs[i], px, py, side, side, 22, state.uncropped, t.card);
       if (p && p.label) {
         const bg = (i === 0 || i === 3) ? t.primary : t.secondary;
-        drawPill(px + 16, py + 338, p.label, bg, '#fffdfa', 18, 16, 7);
+        drawPill(px + 16, py + side - 52, p.label, bg, '#fffdfa', 18, 16, 7);
       }
     });
 
@@ -946,8 +1217,10 @@ async function renderSlide(slideIdx = state.activeIdx) {
       ctx.fillStyle = t.strip;
       roundRectPath(ctx, 130, 1164, W - 260, 60, 16);
       ctx.fill();
-      ctx.font = `600 21px Pretendard, sans-serif`;
-      ctx.fillStyle = t.primary;
+      const nSize = 21 * bs;
+      const nFit = fitSize(slide.bottomNote, nSize, bodyStrongFace, W - 300);
+      ctx.font = bodyStrongFace(nFit);
+      ctx.fillStyle = col.body || t.primary;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(slide.bottomNote, W / 2, 1194);
@@ -956,7 +1229,7 @@ async function renderSlide(slideIdx = state.activeIdx) {
 
   } else if (slide.layout === 'single') {
     ctx.font = `600 21px Pretendard, sans-serif`;
-    ctx.fillStyle = t.secondary;
+    ctx.fillStyle = col.hl || t.secondary;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(slide.topTag || '', 74, 70);
@@ -968,57 +1241,84 @@ async function renderSlide(slideIdx = state.activeIdx) {
       ctx.fillText(state.brand, W - 74, 70);
     }
 
-    ctx.font = titleFont(46);
-    ctx.fillStyle = t.text;
+    const baseTitle = 46 * ts;
+    const s1 = fitSize(slide.title1 || '', baseTitle, face, W - 148);
+    const s2 = fitSize((slide.titleHighlight || '') + (slide.title2 || ''), baseTitle, face, W - 148);
+
+    ctx.font = titleFont(s1);
+    ctx.fillStyle = col.title || t.text;
     ctx.textAlign = 'left';
     ctx.fillText(slide.title1 || '', 74, 112);
 
-    drawTitleLine2(74, 174, slide, t, 46, false);
+    const title2Y = 112 + s1 * 1.348;
+    drawTitleLine2(74, title2Y, slide, t, s2, false, col);
+    const titleBottom = title2Y + s2 * 1.348;
 
-    drawPhotoBox(imgs[0], 250, 266, 580, 580, 26, state.uncropped, t.card);
+    // 상세 박스에 들어갈 체크 포인트로 박스 높이를 먼저 계산
+    const bullets = (slide.bullets || []).filter(b => b && b.trim());
+    const bSize = 23 * bs;
+    const n = bullets.length;
+    const bulletsTopRel = 122;
+    const bSpacingNat = Math.max(50, Math.round(bSize * 1.75));
+    const cardMinH = bulletsTopRel + (n ? (n - 1) * bSpacingNat + bSize * 1.35 : 0) + 24;
+
+    const photoGap = 30;
+    const cardGap = 34;
+    const bottomLimit = 1230;
+    const photoTop = Math.round(titleBottom) + photoGap;
+    const photoRoom = bottomLimit - cardGap - cardMinH - photoTop;
+    const photoSide = Math.max(200, Math.min(580, Math.floor(photoRoom)));
+    const cardTop = photoTop + photoSide + cardGap;
+    const cardH = Math.max(cardMinH, Math.min(330, bottomLimit - cardTop));
+
+    drawPhotoBox(imgs[0], Math.round((W - photoSide) / 2), Math.round(photoTop), photoSide, photoSide, 26, state.uncropped, t.card);
 
     ctx.fillStyle = t.card;
     ctx.strokeStyle = t.border;
     ctx.lineWidth = 2;
-    roundRectPath(ctx, 74, 880, W - 148, 330, 24);
+    roundRectPath(ctx, 74, cardTop, W - 148, cardH, 24);
     ctx.fill();
     ctx.stroke();
-
-    ctx.font = titleFont(32);
-    ctx.fillStyle = t.text;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(slide.singleTitle || '', 112, 914);
 
     if (slide.singleBadge) {
       ctx.font = `600 21px Pretendard, sans-serif`;
       const bw = ctx.measureText(slide.singleBadge).width + 40;
-      drawPill(W - 112 - bw, 912, slide.singleBadge, t.secondary, '#fffdfa', 21, 20, 9);
+      drawPill(W - 112 - bw, cardTop + 32, slide.singleBadge, t.secondary, '#fffdfa', 21, 20, 9);
     }
+
+    const pTitleMax = W - 224 - (slide.singleBadge ? 230 : 0);
+    const pTitleSize = fitSize(slide.singleTitle || '', 32 * ts, face, pTitleMax);
+    ctx.font = titleFont(pTitleSize);
+    ctx.fillStyle = col.title || t.text;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.singleTitle || '', 112, cardTop + 34);
 
     ctx.strokeStyle = t.border;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(112, 976);
-    ctx.lineTo(W - 112, 976);
+    ctx.moveTo(112, cardTop + 96);
+    ctx.lineTo(W - 112, cardTop + 96);
     ctx.stroke();
 
-    let by = 1002;
-    (slide.bullets || []).slice(0, 4).forEach((b, i) => {
-      if (!b) return;
-      ctx.font = `500 23px Pretendard, sans-serif`;
-      ctx.fillStyle = i === 3 ? t.secondary : t.text;
+    const availH = cardH - bulletsTopRel - bSize * 1.35 - 16;
+    const spacing = n > 1 ? Math.min(bSpacingNat, availH / (n - 1)) : 0;
+    let by = cardTop + bulletsTopRel;
+    bullets.forEach((b, i) => {
+      const s = fitSize(b, bSize, bodyFace, W - 224);
+      ctx.font = bodyFace(s);
+      ctx.fillStyle = (i === n - 1) ? (col.hl || t.secondary) : (col.body || t.text);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(b, 112, by);
-      by += 50;
+      by += spacing;
     });
 
     drawFooter(slideIdx, total, slide.footerRight, t, false);
 
   } else if (slide.layout === 'split2') {
     ctx.font = `600 21px Pretendard, sans-serif`;
-    ctx.fillStyle = t.primary;
+    ctx.fillStyle = col.hl || t.primary;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(slide.topTag || '', 74, 70);
@@ -1030,38 +1330,73 @@ async function renderSlide(slideIdx = state.activeIdx) {
       ctx.fillText(state.brand, W - 74, 70);
     }
 
-    ctx.font = titleFont(46);
-    ctx.fillStyle = t.text;
+    const baseTitle = 46 * ts;
+    const s1 = fitSize(slide.title1 || '', baseTitle, face, W - 148);
+    const s2 = fitSize((slide.titleHighlight || '') + (slide.title2 || ''), baseTitle, face, W - 148);
+
+    ctx.font = titleFont(s1);
+    ctx.fillStyle = col.title || t.text;
     ctx.textAlign = 'left';
     ctx.fillText(slide.title1 || '', 74, 112);
 
-    drawTitleLine2(74, 174, slide, t, 46, false);
+    const title2Y = 112 + s1 * 1.348;
+    drawTitleLine2(74, title2Y, slide, t, s2, false, col);
+    const titleBottom = title2Y + s2 * 1.348;
 
-    [74, 560].forEach((px, i) => {
+    const dSize = 22 * bs;
+    const dLH = dSize * 1.64;
+    const leftLines = ((slide.photos || [])[0] && slide.photos[0].desc || '').split('\n');
+    const rightLines = ((slide.photos || [])[1] && slide.photos[1].desc || '').split('\n');
+    const maxLines = Math.max(leftLines.length, rightLines.length, 1);
+    // 카드 안: 배지 → 상품명 → 설명. 글자 크기에 맞춰 아래로 밀어 준다.
+    const sTitleSize = 29 * ts;
+    const descTop = Math.round(92 + sTitleSize * 1.35 + 15);
+    const cardNeedH = descTop + (maxLines - 1) * dLH + dSize * 1.35 + 18;
+
+    const photoGap = 38;
+    const cardGap = 32;
+    const cardLimit = (slide.bottomNote ? 1136 : 1230) - 28;
+    const photoTop = Math.round(titleBottom) + photoGap;
+
+    let side = 446;
+    let cardTop = photoTop + side + cardGap;
+    if (cardTop + Math.max(356, cardNeedH) > cardLimit) {
+      side = Math.max(180, Math.floor(cardLimit - cardNeedH - cardGap - photoTop));
+      cardTop = photoTop + side + cardGap;
+    }
+    const cardH = Math.max(cardNeedH, Math.min(356, cardLimit - cardTop));
+    const startX = Math.round((W - (side * 2 + 40)) / 2);
+
+    [startX, startX + side + 40].forEach((px, i) => {
       const p = (slide.photos || [])[i] || {};
-      drawPhotoBox(imgs[i], px, 274, 446, 446, 24, state.uncropped, t.card);
+      drawPhotoBox(imgs[i], px, Math.round(photoTop), side, side, 24, state.uncropped, t.card);
 
       ctx.fillStyle = t.card;
       ctx.strokeStyle = t.border;
       ctx.lineWidth = 2;
-      roundRectPath(ctx, px, 752, 446, 356, 22);
+      roundRectPath(ctx, px, cardTop, side, cardH, 22);
       ctx.fill();
       ctx.stroke();
 
       if (p.label) {
-        drawPill(px + 28, 780, p.label, i === 0 ? t.secondary : t.primary, '#fffdfa', 19, 18, 8);
+        drawPill(px + 28, cardTop + 28, p.label, i === 0 ? t.secondary : t.primary, '#fffdfa', 19, 18, 8);
       }
 
-      ctx.font = titleFont(29);
-      ctx.fillStyle = t.text;
+      const pTitleSize = fitSize(p.title || '', 29 * ts, face, side - 56);
+      ctx.font = titleFont(pTitleSize);
+      ctx.fillStyle = col.title || t.text;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText(p.title || '', px + 28, 844);
+      ctx.fillText(p.title || '', px + 28, cardTop + 92);
 
-      ctx.font = `500 22px Pretendard, sans-serif`;
-      ctx.fillStyle = t.muted;
-      (p.desc || '').split('\n').forEach((line, li) => {
-        ctx.fillText(line, px + 28, 898 + li * 36);
+      const descLines = (p.desc || '').split('\n');
+      descLines.forEach((line, li) => {
+        const s = fitSize(line, dSize, bodyFace, side - 56);
+        ctx.font = bodyFace(s);
+        ctx.fillStyle = col.body || t.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(line, px + 28, cardTop + descTop + li * dLH);
       });
     });
 
@@ -1069,8 +1404,10 @@ async function renderSlide(slideIdx = state.activeIdx) {
       ctx.fillStyle = t.strip;
       roundRectPath(ctx, 74, 1136, W - 148, 74, 16);
       ctx.fill();
-      ctx.font = `600 22px Pretendard, sans-serif`;
-      ctx.fillStyle = t.primary;
+      const nSize = 22 * bs;
+      const nFit = fitSize(slide.bottomNote, nSize, bodyStrongFace, W - 200);
+      ctx.font = bodyStrongFace(nFit);
+      ctx.fillStyle = col.body || t.primary;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(slide.bottomNote, W / 2, 1173);
@@ -1080,6 +1417,237 @@ async function renderSlide(slideIdx = state.activeIdx) {
   }
 }
 
+/* ---------- 장 순서 ---------- */
+function moveSlide(dir) {
+  const i = state.activeIdx;
+  const j = i + dir;
+  if (j < 0 || j >= state.slides.length) return;
+  const moved = state.slides.splice(i, 1)[0];
+  state.slides.splice(j, 0, moved);
+  state.activeIdx = j;
+  saveState();
+  buildUI();
+  renderSlide();
+  showToast(`${i + 1}장 → ${j + 1}장 자리로 옮겼어요`);
+  scrollActiveTabIntoView();
+}
+
+function scrollActiveTabIntoView() {
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.slide-tab.active');
+    if (el && el.scrollIntoView) {
+      try { el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
+    }
+  });
+}
+
+function duplicateSlide() {
+  const cur = state.slides[state.activeIdx];
+  if (!cur) return;
+  const copy = JSON.parse(JSON.stringify(cur));
+  slideStyle(copy);
+  state.slides.splice(state.activeIdx + 1, 0, copy);
+  state.activeIdx += 1;
+  saveState();
+  buildUI();
+  renderSlide();
+  showToast('이 장 뒤에 복제했어요');
+  scrollActiveTabIntoView();
+}
+
+/* ---------- 글자 크기 / 색 컨트롤 ---------- */
+function themeColorValue(t, which, isDark) {
+  switch (which) {
+    case 'title': return isDark ? t.ctaText : t.text;
+    case 'hl': return isDark ? t.highlight : t.secondary;
+    case 'hlBg': return t.highlight;
+    case 'body': return isDark ? '#fffdfa' : t.muted;
+    default: return t.text;
+  }
+}
+
+function presetPalette(t, key) {
+  if (key === 'hlBg') {
+    return [t.highlight, '#fff3b0', '#ffd9e2', '#d9f0e2', '#e2ddff', '#ffe3bd', '#ffffff', t.primary];
+  }
+  return [t.text, t.primary, t.secondary, t.gold, '#ffffff', '#000000', '#e2513f', '#2f5fd0'];
+}
+
+function makeSizeRow(label, key, basePx) {
+  const box = document.createElement('div');
+  box.className = 'size-box';
+
+  const head = document.createElement('div');
+  head.className = 'size-head';
+  const nm = document.createElement('span');
+  nm.className = 'size-name';
+  nm.textContent = label;
+  const val = document.createElement('span');
+  val.className = 'size-val';
+  head.appendChild(nm);
+  head.appendChild(val);
+
+  const row = document.createElement('div');
+  row.className = 'size-steps';
+
+  const minus = document.createElement('button');
+  minus.type = 'button';
+  minus.className = 'step-btn';
+  minus.textContent = '−';
+  minus.setAttribute('aria-label', '작게');
+
+  const range = document.createElement('input');
+  range.type = 'range';
+  range.min = String(Math.round(SCALE_MIN * 100));
+  range.max = String(Math.round(SCALE_MAX * 100));
+  range.step = '5';
+
+  const plus = document.createElement('button');
+  plus.type = 'button';
+  plus.className = 'step-btn';
+  plus.textContent = '＋';
+  plus.setAttribute('aria-label', '크게');
+
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'step-btn';
+  reset.textContent = '↺';
+  reset.setAttribute('aria-label', '기본 크기');
+
+  row.appendChild(minus);
+  row.appendChild(range);
+  row.appendChild(plus);
+  row.appendChild(reset);
+  box.appendChild(head);
+  box.appendChild(row);
+
+  const update = () => {
+    const st = slideStyle(state.slides[state.activeIdx]);
+    const pct = Math.round(st[key] * 100);
+    range.value = String(pct);
+    val.textContent = `${pct}% · ${Math.round(basePx * st[key])}px`;
+    minus.disabled = st[key] <= SCALE_MIN + 0.001;
+    plus.disabled = st[key] >= SCALE_MAX - 0.001;
+  };
+
+  const set = (v) => {
+    const st = slideStyle(state.slides[state.activeIdx]);
+    const clamped = Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round(v * 100) / 100));
+    st[key] = clamped;
+    update();
+    saveState();
+    renderSlide();
+  };
+
+  minus.onclick = () => set(slideStyle(state.slides[state.activeIdx])[key] - 0.05);
+  plus.onclick = () => set(slideStyle(state.slides[state.activeIdx])[key] + 0.05);
+  reset.onclick = () => { set(1); showToast('기본 크기로 되돌렸어요'); };
+  range.oninput = () => set(parseInt(range.value, 10) / 100);
+
+  update();
+  return box;
+}
+
+function makeColorRow(field, t, isDark) {
+  const st = slideStyle(state.slides[state.activeIdx]);
+  const box = document.createElement('div');
+  box.className = 'color-box';
+
+  const head = document.createElement('div');
+  head.className = 'color-head';
+  const nm = document.createElement('span');
+  nm.className = 'color-name';
+  nm.textContent = field.label;
+
+  const picker = document.createElement('input');
+  picker.type = 'color';
+  picker.value = st[field.key] || themeColorValue(t, field.themeKey, isDark);
+
+  const hex = document.createElement('span');
+  hex.className = 'color-hex';
+
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.className = 'step-btn';
+  reset.textContent = '↺';
+  reset.setAttribute('aria-label', '테마 기본색');
+
+  head.appendChild(nm);
+  head.appendChild(picker);
+  head.appendChild(hex);
+  head.appendChild(reset);
+
+  const sw = document.createElement('div');
+  sw.className = 'swatches';
+
+  const paint = () => {
+    const cur = slideStyle(state.slides[state.activeIdx]);
+    const v = cur[field.key] || themeColorValue(t, field.themeKey, isDark);
+    picker.value = v;
+    hex.textContent = cur[field.key] ? cur[field.key].toUpperCase() : '테마색';
+    hex.style.color = cur[field.key] ? 'var(--text)' : 'var(--muted)';
+    Array.from(sw.children).forEach((b) => {
+      b.classList.toggle('sel', cur[field.key] && b.dataset.color.toLowerCase() === cur[field.key].toLowerCase());
+    });
+  };
+
+  const set = (v) => {
+    const cur = slideStyle(state.slides[state.activeIdx]);
+    cur[field.key] = v;
+    paint();
+    saveState();
+    renderSlide();
+  };
+
+  presetPalette(t, field.key).forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'swatch';
+    b.dataset.color = c;
+    b.style.background = c;
+    b.title = c;
+    b.onclick = () => set(c);
+    sw.appendChild(b);
+  });
+
+  picker.oninput = () => set(picker.value);
+  reset.onclick = () => {
+    const cur = slideStyle(state.slides[state.activeIdx]);
+    cur[field.key] = '';
+    paint();
+    saveState();
+    renderSlide();
+    showToast('테마 기본색으로 되돌렸어요');
+  };
+
+  box.appendChild(head);
+  box.appendChild(sw);
+  paint();
+  return box;
+}
+
+function buildStyleControls() {
+  const slide = state.slides[state.activeIdx];
+  if (!slide) return;
+  const t = THEMES[state.theme] || THEMES.xmas;
+  const isDark = slide.layout === 'cta';
+
+  const sizeWrap = document.getElementById('sizeControls');
+  sizeWrap.innerHTML = '';
+  sizeWrap.appendChild(makeSizeRow('제목 글자 (1줄·강조줄)', 'titleScale', isDark ? 54 : 46));
+  sizeWrap.appendChild(makeSizeRow('본문·설명 글자', 'bodyScale', isDark ? 25 : 23));
+
+  const colorWrap = document.getElementById('colorControls');
+  colorWrap.innerHTML = '';
+  [
+    { key: 'titleColor', label: '제목 색', themeKey: 'title' },
+    { key: 'hlColor', label: '강조 글자 색', themeKey: 'hl' },
+    { key: 'hlBg', label: '형광펜 배경 색', themeKey: 'hlBg' },
+    { key: 'bodyColor', label: '본문·설명 색', themeKey: 'body' }
+  ].forEach((f) => colorWrap.appendChild(makeColorRow(f, t, isDark)));
+}
+
+/* ---------- 화면 만들기 ---------- */
 function buildUI() {
   // Slide strip
   const strip = document.getElementById('slideStrip');
@@ -1100,7 +1668,7 @@ function buildUI() {
   addBtn.className = 'slide-add';
   addBtn.textContent = '+ 장 추가';
   addBtn.onclick = () => {
-    state.slides.push({
+    state.slides.push(normalizeSlide({
       layout: 'single',
       topTag: 'NEW POINT',
       title1: '새 카드 제목을 입력하세요',
@@ -1114,13 +1682,20 @@ function buildUI() {
       singleBadge: '할인 중',
       bullets: ['✓  첫 번째 특징', '✓  두 번째 특징', '✓  세 번째 특징', '✓  네 번째 특징'],
       ctaButton: ''
-    });
+    }));
     state.activeIdx = state.slides.length - 1;
     saveState();
     buildUI();
     renderSlide();
+    showToast('맨 뒤에 새 장을 추가했어요');
+    scrollActiveTabIntoView();
   };
   strip.appendChild(addBtn);
+
+  // Order row
+  document.getElementById('orderPos').textContent = `이 장 ${state.activeIdx + 1} / ${state.slides.length}`;
+  document.getElementById('btnMovePrev').disabled = state.activeIdx <= 0;
+  document.getElementById('btnMoveNext').disabled = state.activeIdx >= state.slides.length - 1;
 
   // Themes
   const themeGrid = document.getElementById('themeGrid');
@@ -1167,10 +1742,10 @@ function buildUI() {
       slide.layout = k;
       if (k === 'grid4' && (!slide.photos || slide.photos.length < 4)) {
         const defaults = ['assets/01_couple_santa.jpg', 'assets/02_mini_picks.jpg', 'assets/03_rudolph_name.jpg', 'assets/04_baby_jesus.jpg'];
-        slide.photos = [0,1,2,3].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '상품 태그', title: '', desc: '' });
+        slide.photos = [0, 1, 2, 3].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '상품 태그', title: '', desc: '' });
       } else if (k === 'split2' && (!slide.photos || slide.photos.length < 2)) {
         const defaults = ['assets/02_mini_picks.jpg', 'assets/03_rudolph_name.jpg'];
-        slide.photos = [0,1].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '할인가', title: '상품명', desc: '설명을 입력하세요' });
+        slide.photos = [0, 1].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '할인가', title: '상품명', desc: '설명을 입력하세요' });
       } else if (k === 'single' && (!slide.photos || slide.photos.length < 1)) {
         slide.photos = [{ src: 'assets/01_couple_santa.jpg', label: '', title: '', desc: '' }];
       }
@@ -1180,6 +1755,9 @@ function buildUI() {
     };
     layoutGrid.appendChild(b);
   });
+
+  // Font size / color
+  buildStyleControls();
 
   // Base inputs
   const bind = (id, getVal, setVal) => {
@@ -1375,6 +1953,42 @@ function makePhotoSlot(idx, title, photoObj, opts) {
   return box;
 }
 
+/* ---------- 이벤트 ---------- */
+document.getElementById('btnMovePrev').onclick = () => moveSlide(-1);
+document.getElementById('btnMoveNext').onclick = () => moveSlide(1);
+document.getElementById('btnDupSlide').onclick = () => duplicateSlide();
+
+document.getElementById('btnResetSize').onclick = () => {
+  const st = slideStyle(state.slides[state.activeIdx]);
+  st.titleScale = 1;
+  st.bodyScale = 1;
+  saveState();
+  buildStyleControls();
+  renderSlide();
+  showToast('글자 크기를 100%로 되돌렸어요');
+};
+
+document.getElementById('btnResetColor').onclick = () => {
+  const st = slideStyle(state.slides[state.activeIdx]);
+  COLOR_KEYS.forEach(k => st[k] = '');
+  saveState();
+  buildStyleControls();
+  renderSlide();
+  showToast('테마 기본색으로 되돌렸어요');
+};
+
+document.getElementById('btnApplyStyleAll').onclick = () => {
+  const src = slideStyle(state.slides[state.activeIdx]);
+  state.slides.forEach((s) => {
+    const d = slideStyle(s);
+    Object.keys(STYLE_DEFAULTS).forEach(k => d[k] = src[k]);
+  });
+  saveState();
+  buildStyleControls();
+  renderSlide();
+  showToast('이 크기·색을 모든 장에 적용했어요');
+};
+
 document.getElementById('btnDeleteSlide').onclick = () => {
   if (state.slides.length <= 1) return;
   state.slides.splice(state.activeIdx, 1);
@@ -1392,7 +2006,7 @@ document.getElementById('btnResetCancel').onclick = () => {
 };
 document.getElementById('btnResetOk').onclick = () => {
   document.getElementById('resetConfirmBar').classList.remove('show');
-  state.slides = JSON.parse(JSON.stringify(DEFAULT_SLIDES));
+  state.slides = JSON.parse(JSON.stringify(DEFAULT_SLIDES)).map(normalizeSlide);
   state.theme = 'xmas';
   state.activeIdx = 0;
   saveState();
