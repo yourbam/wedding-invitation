@@ -464,10 +464,10 @@ function drawMockup(ctx, W, H, idx, st){
   ctx.translate(cx, cy);
   ctx.rotate(rad);
   if(shadow > .02){
-    ctx.shadowColor = "rgba(38,24,12," + (0.46 * shadow).toFixed(3) + ")";
-    ctx.shadowBlur = 26 * u * Math.max(.3, shadow);
-    ctx.shadowOffsetY = 11 * u * shadow;
-    ctx.shadowOffsetX = 2 * u * shadow;
+    ctx.shadowColor = "rgba(38,24,12," + (0.30 * shadow).toFixed(3) + ")";
+    ctx.shadowBlur = 13 * u * Math.max(.35, shadow);
+    ctx.shadowOffsetY = 5 * u * shadow;
+    ctx.shadowOffsetX = 1 * u * shadow;
   }
   ctx.drawImage(tc, -tw / 2, -th / 2, tw, th);
   ctx.restore();
