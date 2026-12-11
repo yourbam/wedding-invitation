@@ -2,18 +2,18 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>유어밤마켓 토퍼 목업 스튜디오</title>
-<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
 <style>
 :root{
-  --paper:#faf6f0; --paper2:#f2eae0; --card:#fffdfa; --ink:#2b2320; --ink2:#7a6b61;
-  --line:#e8ddd0; --accent:#cf5f7d; --accent-ink:#fff; --gold:#b98a4b;
+  --paper:#faf7f2; --paper2:#f2ece3; --card:#fffdfa; --ink:#2b2320; --ink2:#7d6f65;
+  --line:#e9dfd2; --accent:#cf5f7d; --accent-ink:#fff; --gold:#b98a4b;
   --shadow:0 10px 30px rgba(71,49,32,.10), 0 2px 6px rgba(71,49,32,.06);
   --radius:18px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --paper:#17130f; --paper2:#1f1a15; --card:#221c17; --ink:#f4ece2; --ink2:#b6a597;
+  :root{ --paper:#17130f; --paper2:#1f1a15; --card:#221c17; --ink:#f4ece2; --ink2:#b9a898;
     --line:#3a3028; --accent:#e0748f; --accent-ink:#221016; --gold:#d4a768;
     --shadow:0 10px 30px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35); }
 }
@@ -21,8 +21,8 @@
 html,body{margin:0;padding:0}
 body{
   background:
-    radial-gradient(900px 500px at 15% -10%, rgba(255,226,206,.55), transparent 70%),
-    radial-gradient(700px 500px at 100% 0%, rgba(246,214,224,.5), transparent 65%),
+    radial-gradient(900px 500px at 15% -10%, rgba(255,231,214,.55), transparent 70%),
+    radial-gradient(700px 500px at 100% 0%, rgba(246,218,226,.45), transparent 65%),
     var(--paper);
   color:var(--ink);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Noto Sans KR",sans-serif;
@@ -35,7 +35,7 @@ body{
     radial-gradient(700px 500px at 100% 0%, rgba(80,44,58,.45), transparent 65%),
     var(--paper);}
 }
-.wrap{max-width:1320px;margin:0 auto;padding:18px 16px 0}
+.wrap{max-width:1340px;margin:0 auto;padding:18px 16px 0}
 header.top{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:4px 0 16px}
 .brand{font-size:11px;letter-spacing:.22em;color:var(--gold);font-weight:700;text-transform:uppercase}
 h1{font-family:Jua,Pretendard,"Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(22px,4.6vw,30px);margin:4px 0 2px;letter-spacing:-.01em}
@@ -65,8 +65,8 @@ h1{font-family:Jua,Pretendard,"Noto Sans KR",sans-serif;font-weight:400;font-siz
   width:104px;height:104px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);
   background-color:#fff; background-image:
     repeating-conic-gradient(#eee 0 25%, #fff 0 50%);
-  background-size:16px 16px; background-position:0 0;
-  background-blend-mode:normal; display:flex;align-items:center;justify-content:center;overflow:hidden
+  background-size:16px 16px;background-position:0 0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden
 }
 .tp-box img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .ctl{display:flex;flex-direction:column;gap:9px;min-width:0;flex:1}
@@ -90,8 +90,19 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #rmBox{display:flex;flex-direction:column;gap:9px;border-top:1px dashed var(--line);padding-top:11px;margin-top:2px}
 #rmBox.off{opacity:.55}
 
-.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
-.toolbar h2{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;margin:0}
+/* 카테고리 탭 */
+.cats{position:sticky;top:0;z-index:30;background:linear-gradient(var(--paper) 72%, rgba(0,0,0,0));padding:8px 0 10px;margin-bottom:6px}
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13px;font-weight:700;min-height:40px;white-space:nowrap;cursor:pointer;transition:.15s}
+.cat small{font-weight:600;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cat.on{background:var(--accent);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 16px rgba(207,95,125,.25)}
+.cat.on small{color:rgba(255,255,255,.8)}
+@media (prefers-color-scheme: dark){ .cat.on small{color:rgba(34,16,22,.7)} }
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.toolbar .ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.toolbar h2{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:18px;margin:0}
 .toolbar .meta{font-size:12px;color:var(--ink2)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 button{font-family:inherit;font-size:13.5px;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;cursor:pointer;transition:.15s transform,.15s box-shadow,.15s background;min-height:42px}
@@ -117,6 +128,10 @@ button[disabled]{opacity:.55;pointer-events:none}
 .tile .mini-save{position:absolute;top:6px;left:6px;background:rgba(255,255,255,.92);color:#2b2320;border:0;border-radius:9px;padding:5px 8px;font-size:10.5px;font-weight:800;min-height:0;line-height:1;opacity:0;transition:.15s}
 .tile:hover .mini-save{opacity:1}
 
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 0 4px}
+.pager button{min-width:104px}
+.pager .pos{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+
 .editor{
   background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:var(--shadow);
   padding:16px 16px calc(20px + env(safe-area-inset-bottom));position:fixed;left:0;right:0;bottom:0;
@@ -128,7 +143,6 @@ button[disabled]{opacity:.55;pointer-events:none}
   .editor{position:sticky;top:16px;transform:none;border-radius:var(--radius);padding:16px;max-height:none;overflow:visible;left:auto;right:auto;bottom:auto}
   .editor .close{display:none}
   .editor .empty{display:block}
-  .editor.desk-empty{padding:26px 18px}
 }
 .scrim{position:fixed;inset:0;background:rgba(24,16,10,.42);opacity:0;pointer-events:none;transition:.25s;z-index:55;backdrop-filter:blur(2px)}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -155,11 +169,11 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
     <div>
       <div class="brand">yourbam market</div>
       <h1>토퍼 목업 스튜디오</h1>
-      <p class="sub">토퍼 1장 올리면 → 연출사진 8장이 한 번에 나와요.</p>
+      <p class="sub">토퍼 1장 올리면 → 6개 카테고리 26장 연출컷이 한 번에 나와요.</p>
       <div class="steps">
         <span class="step"><b>1</b>토퍼 올리기</span>
         <span class="step"><b>2</b>배경 날리기</span>
-        <span class="step"><b>3</b>골라서 미세조정</span>
+        <span class="step"><b>3</b>카테고리 넘겨보기</span>
         <span class="step"><b>4</b>PNG·ZIP 저장</span>
       </div>
     </div>
@@ -195,22 +209,38 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
           <span style="font-weight:700;font-size:13.5px">투명 아크릴 막대</span>
           <label class="switch"><input type="checkbox" id="stickOn"><span class="sw"></span></label>
         </div>
-        <p class="hint" style="margin:0">도안(납작한 그림)만 올렸을 때 켜면 토퍼가 살짝 떠서 케이크에 꽂힌 막대까지 그려져요. 실물 사진을 올렸으면 끄는 게 자연스러워요.</p>
+        <p class="hint" style="margin:0">도안(납작한 그림)만 올렸을 때 켜면 토퍼가 살짝 떠서 케이크·거치대에 꽂힌 막대까지 그려져요. 실물 사진을 올렸으면 끄는 게 자연스러워요.</p>
       </div>
       <div class="btns">
-        <button class="primary" id="zipBtn" style="flex:1">8장 ZIP으로 저장</button>
+        <button class="primary" id="zipAllBtn" style="flex:1">전체 26장 ZIP 저장</button>
         <button class="ghost small" id="resetAll">처음 상태로</button>
       </div>
     </div>
   </section>
 
+  <div class="cats">
+    <div class="cat-scroll" id="catBar"></div>
+  </div>
+
   <div class="toolbar">
-    <h2>연출사진 8장</h2>
-    <span class="meta" id="tileMeta">1000×1000 · PNG 저장</span>
+    <div class="ttl">
+      <h2 id="catTitle">대표 항공샷</h2>
+      <span class="meta" id="tileMeta">1000×1000 · PNG 저장</span>
+    </div>
+    <div class="btns">
+      <button class="small" id="zipCatBtn">이 카테고리 ZIP 저장</button>
+    </div>
   </div>
 
   <div class="main">
-    <div class="grid" id="grid"></div>
+    <div>
+      <div class="grid" id="grid"></div>
+      <div class="pager">
+        <button class="ghost" id="prevBtn">&lt; 이전</button>
+        <span class="pos" id="posTxt">1 / 6</span>
+        <button class="ghost" id="nextBtn">다음 &gt;</button>
+      </div>
+    </div>
 
     <aside class="editor" id="editor">
       <div id="edBody" style="display:none">
@@ -228,11 +258,10 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
         </div>
         <div class="ed-actions">
           <button class="primary" id="saveOne">이 사진 PNG 저장</button>
-          <button class="ghost" id="applyScale">8장에 크기 적용</button>
+          <button class="ghost" id="applyScale">전체 크기 통일</button>
         </div>
         <div class="ed-actions">
           <button class="ghost small" id="resetOne">이 사진만 초기화</button>
-          <button class="small" id="saveOneSide">저장</button>
         </div>
       </div>
       <div class="empty" id="edEmpty">사진을 누르면<br>크게 보면서 조정할 수 있어요.</div>
@@ -248,28 +277,73 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
 (function(){
 "use strict";
 
-/* ---------- 배경 8종 ---------- */
-var BGS = [
-  /* y = 토퍼 "바닥" 위치(0~1). 어떤 비율의 도안을 올려도 바닥은 바닥에 붙습니다. */
-  {file:"assets/bg_01_cake.jpg",    name:"케이크 위",     x:.505, y:.665, scale:.55, rot:-2,   shadow:.82, surface:.665, tint:"rgba(255,236,214,.10)"},
-  {file:"assets/bg_02_wood.jpg",    name:"우드 거치대",   x:.72,  y:.772, scale:.44, rot:0,    shadow:.82, surface:.772, tint:"rgba(255,230,200,.14)"},
-  {file:"assets/bg_03_xmas.jpg",    name:"크리스마스",   x:.355, y:.715, scale:.50, rot:-1.5, shadow:.86, surface:.715, tint:"rgba(255,214,160,.16)"},
-  {file:"assets/bg_04_wedding.jpg", name:"웨딩·프로포즈", x:.42,  y:.440, scale:.54, rot:0,    shadow:.72, surface:.720, tint:"rgba(255,246,235,.10)"},
-  {file:"assets/bg_05_parents.jpg", name:"부모님 생신",  x:.50,  y:.765, scale:.46, rot:0,    shadow:.80, surface:.765, tint:"rgba(255,234,200,.14)"},
-  {file:"assets/bg_06_party.jpg",   name:"파스텔 파티",   x:.68,  y:.708, scale:.52, rot:0,    shadow:.82, surface:.708, tint:"rgba(255,226,236,.12)"},
-  {file:"assets/bg_07_marble.jpg",  name:"대리석",       x:.50,  y:.815, scale:.50, rot:-1,   shadow:.78, surface:.815, tint:"rgba(255,252,246,.08)"},
-  {file:"assets/bg_08_flatlay.jpg", name:"플랫레이",     x:.50,  y:.540, scale:.56, rot:0,    shadow:.80, surface:.800, tint:"rgba(255,244,228,.12)"}
+/* ---------- 카테고리 6개 · 배경 26종 ---------- */
+/* x = 가로 기준(0~1), y = 토퍼 "바닥" 위치(0~1), scale = 토퍼 가로 폭(화면 대비) */
+/* ground:true = 바닥 접지 그림자, stickOk:false = 아크릴 막대 토글 무시(손에 든 컷) */
+var CATS = [
+  { key:"flat", label:"대표 항공샷", items:[
+    {file:"assets/fl_01_stucco.jpg", name:"아이보리 미장",  x:.50, y:.70, scale:.58, rot:-1,  shadow:.78, surface:.70, ground:true},
+    {file:"assets/fl_02_pastel.jpg", name:"파스텔 색지",    x:.51, y:.67, scale:.56, rot:0,   shadow:.78, surface:.67, ground:true},
+    {file:"assets/fl_03_marble.jpg", name:"화이트 대리석",  x:.50, y:.66, scale:.58, rot:0,   shadow:.78, surface:.66, ground:true},
+    {file:"assets/fl_04_ivory.jpg",  name:"여리여리 아이보리", x:.50, y:.64, scale:.56, rot:-1, shadow:.76, surface:.64, ground:true},
+    {file:"assets/fl_05_vivid.jpg",  name:"비비드 코랄",    x:.50, y:.67, scale:.58, rot:0,   shadow:.80, surface:.67, ground:true}
+  ]},
+  { key:"cake", label:"케이크", items:[
+    {file:"assets/ck_01_textured.jpg", name:"생크림 케이크", x:.50, y:.605, scale:.52, rot:-1.5, shadow:.82, surface:.61, ground:true},
+    {file:"assets/ck_02_square.jpg",   name:"사각 케이크",   x:.51, y:.585, scale:.52, rot:0,    shadow:.82, surface:.59, ground:true},
+    {file:"assets/ck_03_ribbon.jpg",   name:"리본 케이크",   x:.50, y:.635, scale:.52, rot:0,    shadow:.82, surface:.64, ground:true},
+    {file:"assets/ck_04_rice.jpg",     name:"떡케이크",      x:.51, y:.645, scale:.50, rot:0,    shadow:.80, surface:.65, ground:true},
+    {file:"assets/ck_05_cupcake.jpg",  name:"컵케이크",      x:.51, y:.450, scale:.26, rot:-2,   shadow:.74, surface:.45, ground:true}
+  ]},
+  { key:"wood", label:"우드 거치대", items:[
+    {file:"assets/wd_01_stucco.jpg", name:"미장 위 거치대", x:.50, y:.735, scale:.48, rot:0, shadow:.80, surface:.74, ground:true},
+    {file:"assets/wd_02_pastel.jpg", name:"파스텔 위 거치대", x:.50, y:.740, scale:.48, rot:0, shadow:.80, surface:.74, ground:true},
+    {file:"assets/wd_03_marble.jpg", name:"대리석 위 거치대", x:.50, y:.725, scale:.46, rot:0, shadow:.80, surface:.73, ground:true},
+    {file:"assets/wd_04_ivory.jpg",  name:"아이보리 거치대", x:.50, y:.730, scale:.48, rot:0, shadow:.78, surface:.73, ground:true},
+    {file:"assets/wd_05_vivid.jpg",  name:"비비드 거치대",  x:.50, y:.740, scale:.48, rot:0, shadow:.80, surface:.74, ground:true}
+  ]},
+  { key:"bouquet", label:"꽃다발 포장", items:[
+    {file:"assets/bq_01_store.jpg", name:"꽃다발 포장",     x:.50, y:.500, scale:.46, rot:-1, shadow:.70, surface:.52, ground:true},
+    {file:"assets/bq_02_ivory.jpg", name:"아이보리 꽃다발", x:.50, y:.470, scale:.44, rot:0,  shadow:.66, surface:.49, ground:true},
+    {file:"assets/bq_03_sky.jpg",   name:"하늘 꽃다발",     x:.50, y:.590, scale:.42, rot:0,  shadow:.60, surface:.61, ground:true}
+  ]},
+  { key:"hand", label:"손으로 건네는 컷", items:[
+    {file:"assets/hd_01_ivory.jpg",  name:"아이보리 손컷", x:.46, y:.640, scale:.38, rot:-1, shadow:.60, surface:.65, ground:false, stickOk:false},
+    {file:"assets/hd_02_sky.jpg",    name:"하늘 손컷",     x:.46, y:.400, scale:.34, rot:0,  shadow:.58, surface:.41, ground:false, stickOk:false},
+    {file:"assets/hd_03_cafe.jpg",   name:"카페 손컷",     x:.60, y:.610, scale:.32, rot:0,  shadow:.60, surface:.62, ground:false, stickOk:false},
+    {file:"assets/hd_04_pastel.jpg", name:"파스텔 손컷",   x:.50, y:.400, scale:.32, rot:-1, shadow:.58, surface:.41, ground:false, stickOk:false}
+  ]},
+  { key:"season", label:"시즌·테마", items:[
+    {file:"assets/se_01_xmas.jpg",    name:"크리스마스",   x:.55, y:.660, scale:.44, rot:0,  shadow:.78, surface:.67, ground:true},
+    {file:"assets/se_02_wedding.jpg", name:"웨딩",         x:.45, y:.620, scale:.46, rot:0,  shadow:.72, surface:.63, ground:true},
+    {file:"assets/se_03_parents.jpg", name:"부모님 생신",  x:.40, y:.630, scale:.46, rot:-1, shadow:.74, surface:.64, ground:true},
+    {file:"assets/se_04_party.jpg",   name:"파티",         x:.50, y:.690, scale:.52, rot:0,  shadow:.78, surface:.70, ground:true}
+  ]}
 ];
+
+/* 평탄화 */
+var ITEMS = [];
+CATS.forEach(function(c, ci){
+  c.start = ITEMS.length;
+  c.items.forEach(function(it, ii){
+    it.cat = c.key; it.catLabel = c.label; it.catIndex = ci; it.inCat = ii;
+    it.no = ii + 1;
+    ITEMS.push(it);
+  });
+  c.count = c.items.length;
+});
 
 var TILE = 460, BIG = 720, OUT = 1000;
 
 /* ---------- 상태 ---------- */
-var state = BGS.map(function(b){ return {x:b.x, y:b.y, scale:b.scale, rot:b.rot, shadow:b.shadow}; });
+var state = ITEMS.map(function(b){ return {x:b.x, y:b.y, scale:b.scale, rot:b.rot, shadow:b.shadow}; });
 var sel = -1, stick = false;
-var tiles = [];
+var curCat = 0;
+var tiles = {};              // global index -> {el, ctx}
+var tileObserver = null;
 
-var origImg = null;          // 원본
-var procCanvas = null;       // 배경제거·크롭된 도안
+var origImg = null;
+var procCanvas = null;
 var topperVersion = 0;
 var tintCache = {};
 var removeBG = true, rmStrength = 55, rmFeather = 26;
@@ -279,13 +353,20 @@ var $ = function(id){ return document.getElementById(id); };
 var gridEl = $("grid"), scrim = $("scrim"), editor = $("editor");
 var bigCanvas = $("bigCanvas"), bigCtx = bigCanvas.getContext("2d");
 var tpPrev = $("tpPrev"), toastEl = $("toast");
+var catBar = $("catBar");
 
-/* ---------- 샘플 토퍼 (인라인 SVG) ---------- */
+/* 틴트: 햇살 톤에 맞춰 아주 옅게 */
+var TINT_BY_CAT = {
+  flat:"rgba(255,246,232,.08)", cake:"rgba(255,238,220,.08)", wood:"rgba(255,238,216,.08)",
+  bouquet:"rgba(255,244,232,.08)", hand:"rgba(255,246,236,.07)", season:"rgba(255,240,226,.08)"
+};
+
+/* ---------- 샘플 토퍼 ---------- */
 function sampleSvg(){
   var s =
   '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250">' +
     '<g fill="#e8648a">' +
-      '<text x="480" y="176" text-anchor="middle" font-family="Jua, Gowun Dodum, Pretendard, \'Noto Sans CJK KR\', sans-serif" font-size="150" font-weight="700">생일 축하해</text>' +
+      '<text x="480" y="176" text-anchor="middle" font-family="Jua, Gowun Dodum, Pretendard, sans-serif" font-size="150" font-weight="700">생일 축하해</text>' +
       '<path d="M97 82c-13-20-42-15-42 7 0 22 27 37 42 50 15-13 42-28 42-50 0-22-29-27-42-7z"/>' +
       '<path d="M863 82c-13-20-42-15-42 7 0 22 27 37 42 50 15-13 42-28 42-50 0-22-29-27-42-7z"/>' +
     '</g>' +
@@ -293,7 +374,6 @@ function sampleSvg(){
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
 }
 
-/* ---------- 이미지 로드 ---------- */
 function loadImg(src){
   return new Promise(function(res, rej){
     var im = new Image();
@@ -321,20 +401,19 @@ function processTopper(){
   var d = id.data;
 
   if(removeBG){
-    var cutoff = 180 + rmStrength * 0.70;          // 180 ~ 250
-    var fw = Math.max(1, rmFeather * 1.6);          // 경계 폭
+    var cutoff = 180 + rmStrength * 0.70;
+    var fw = Math.max(1, rmFeather * 1.6);
     var lo = cutoff - fw / 2, hi = cutoff + fw / 2;
     for(var i = 0; i < d.length; i += 4){
       var L = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
       var a = (hi - L) / (hi - lo);
       a = a < 0 ? 0 : a > 1 ? 1 : a;
-      if(a < 0.14) a = 0;                            // 배경 잔여 안개 제거
+      if(a < 0.14) a = 0;
       d[i + 3] = Math.round(d[i + 3] * a);
     }
     x.putImageData(id, 0, 0);
   }
 
-  // 알파 기준 내용 영역 크롭
   var minX = w, minY = h, maxX = -1, maxY = -1;
   for(var yy = 0; yy < h; yy++){
     var row = yy * w * 4;
@@ -376,7 +455,6 @@ function updateTopperPreview(){
   tpPrev.src = c.toDataURL("image/png");
 }
 
-/* ---------- 톤 맞춤 ---------- */
 function tinted(idx){
   var hit = tintCache[idx];
   if(hit && hit.v === topperVersion) return hit.c;
@@ -387,7 +465,7 @@ function tinted(idx){
   var x = c.getContext("2d");
   x.drawImage(src, 0, 0);
   x.globalCompositeOperation = "source-atop";
-  x.fillStyle = BGS[idx].tint;
+  x.fillStyle = TINT_BY_CAT[ITEMS[idx].cat] || "rgba(255,246,232,.07)";
   x.fillRect(0, 0, c.width, c.height);
   tintCache[idx] = {v: topperVersion, c:c};
   return c;
@@ -411,7 +489,6 @@ function drawStick(ctx, cx, top, bottom, w){
   }
 }
 
-/* ---------- 한 장 그리기 ---------- */
 function drawCover(ctx, img, W, H){
   var s = Math.max(W / img.width, H / img.height);
   var w = img.width * s, h = img.height * s;
@@ -419,7 +496,7 @@ function drawCover(ctx, img, W, H){
 }
 
 function drawMockup(ctx, W, H, idx, st){
-  var bg = BGS[idx];
+  var bg = ITEMS[idx];
   ctx.clearRect(0, 0, W, H);
 
   if(bg.img) drawCover(ctx, bg.img, W, H);
@@ -428,23 +505,27 @@ function drawMockup(ctx, W, H, idx, st){
   var tc = tinted(idx);
   if(!tc) return;
 
+  var useStick = stick && bg.stickOk !== false;
   var ratio = tc.height / tc.width;
   var tw = st.scale * W;
   var th = tw * ratio;
-  var cx = st.x * W, cy = st.y * H - th / 2;   // y는 토퍼 바닥 기준
-  if(stick) cy -= H * 0.075;                   // 막대가 보이게 살짝 띄움
+  var cx = st.x * W;
+  var baseY = st.y * H;
+  var cy = baseY - th / 2;
+  if(useStick) cy -= H * 0.07;
+
   var rad = st.rot * Math.PI / 180;
   var h2 = (Math.abs(Math.sin(rad)) * tw + Math.abs(Math.cos(rad)) * th) / 2;
   var shadow = st.shadow;
-  var u = W / 1000;   // 해상도에 맞춘 그림자 단위
+  var u = W / 1000;
 
-  // 접지 그림자
-  if(shadow > .02){
-    var gy = (stick ? bg.surface * H : cy + h2 * .93);
-    var rx = Math.max(tw * .52, 10), ry = Math.max(rx * .16, 4);
+  // 접지 그림자 (항공샷은 바닥에 밀착, 케이크·거치대·꽃다발은 윗면에)
+  if(shadow > .02 && bg.ground !== false){
+    var gy = (useStick ? bg.surface * H : baseY);
+    var rx = Math.max(tw * .50, 10), ry = Math.max(rx * .15, 4);
     var g = ctx.createRadialGradient(cx, gy, 0, cx, gy, rx);
-    g.addColorStop(0, "rgba(52,34,20," + (0.30 * shadow).toFixed(3) + ")");
-    g.addColorStop(.55, "rgba(52,34,20," + (0.13 * shadow).toFixed(3) + ")");
+    g.addColorStop(0, "rgba(52,34,20," + (0.26 * shadow).toFixed(3) + ")");
+    g.addColorStop(.55, "rgba(52,34,20," + (0.11 * shadow).toFixed(3) + ")");
     g.addColorStop(1, "rgba(52,34,20,0)");
     ctx.save();
     ctx.translate(cx, gy); ctx.scale(1, ry / rx); ctx.translate(-cx, -gy);
@@ -453,50 +534,72 @@ function drawMockup(ctx, W, H, idx, st){
     ctx.restore();
   }
 
-  // 투명 아크릴 막대
-  if(stick){
+  if(useStick){
     var top = cy + h2 * .86;
     var bottom = Math.min(H * .975, Math.max(top + H * .05, bg.surface * H));
     if(bottom > top + 2) drawStick(ctx, cx, top, bottom, Math.max(4, tw * .019));
   }
 
-  // 토퍼
   ctx.save();
   ctx.translate(cx, cy);
   ctx.rotate(rad);
   if(shadow > .02){
-    ctx.shadowColor = "rgba(38,24,12," + (0.30 * shadow).toFixed(3) + ")";
-    ctx.shadowBlur = 13 * u * Math.max(.35, shadow);
+    ctx.shadowColor = "rgba(38,24,12," + (0.28 * shadow).toFixed(3) + ")";
+    ctx.shadowBlur = 12 * u * Math.max(.35, shadow);
     ctx.shadowOffsetY = 5 * u * shadow;
-    ctx.shadowOffsetX = 1 * u * shadow;
+    ctx.shadowOffsetX = 2 * u * shadow;
   }
   ctx.drawImage(tc, -tw / 2, -th / 2, tw, th);
   ctx.restore();
 }
 
-/* ---------- 타일 ---------- */
-function buildGrid(){
-  BGS.forEach(function(bg, i){
-    var t = document.createElement("div");
-    t.className = "tile";
-    t.dataset.i = i;
-    var c = document.createElement("canvas");
-    c.width = TILE; c.height = TILE;
-    t.appendChild(c);
-    var save = document.createElement("button");
-    save.className = "mini-save";
-    save.type = "button";
-    save.textContent = "저장";
-    save.addEventListener("click", function(ev){ ev.stopPropagation(); saveSingle(i); });
-    t.appendChild(save);
-    var cap = document.createElement("div");
-    cap.className = "cap";
-    cap.innerHTML = "<span>" + bg.name + "</span><span class='no'>0" + (i + 1) + "</span>";
-    t.appendChild(cap);
-    t.addEventListener("click", function(){ selectTile(i); });
-    gridEl.appendChild(t);
-    tiles.push({el:t, ctx:c.getContext("2d")});
+/* ---------- 탭 ---------- */
+function buildCats(){
+  CATS.forEach(function(c, i){
+    var b = document.createElement("button");
+    b.className = "cat" + (i === 0 ? " on" : "");
+    b.type = "button";
+    b.innerHTML = "<span>" + (i + 1) + ". " + c.label + "</span><small>" + c.count + "</small>";
+    b.addEventListener("click", function(){ goCat(i); });
+    catBar.appendChild(b);
+    c.btn = b;
   });
+}
+
+/* ---------- 그리드 (현재 카테고리만) ---------- */
+function buildGrid(){
+  gridEl.innerHTML = "";
+  tiles = {};
+  var c = CATS[curCat];
+  for(var i = c.start; i < c.start + c.count; i++){
+    (function(idx){
+      var t = document.createElement("div");
+      t.className = "tile";
+      t.dataset.i = idx;
+      var cv = document.createElement("canvas");
+      cv.width = TILE; cv.height = TILE;
+      t.appendChild(cv);
+
+      var save = document.createElement("button");
+      save.className = "mini-save";
+      save.type = "button";
+      save.textContent = "저장";
+      save.addEventListener("click", function(ev){ ev.stopPropagation(); saveSingle(idx); });
+      t.appendChild(save);
+
+      var cap = document.createElement("div");
+      cap.className = "cap";
+      var no = ITEMS[idx].no < 10 ? "0" + ITEMS[idx].no : "" + ITEMS[idx].no;
+      cap.innerHTML = "<span>" + ITEMS[idx].name + "</span><span class='no'>" + no + "</span>";
+      t.appendChild(cap);
+      t.addEventListener("click", function(){ selectTile(idx); });
+
+      gridEl.appendChild(t);
+      tiles[idx] = {el:t, ctx:cv.getContext("2d")};
+      drawTile(idx);
+    })(i);
+  }
+  if(sel >= 0 && ITEMS[sel] && ITEMS[sel].catIndex === curCat) tiles[sel] && tiles[sel].el.classList.add("sel");
 }
 
 function drawTile(i){
@@ -505,27 +608,40 @@ function drawTile(i){
   drawMockup(t.ctx, TILE, TILE, i, state[i]);
 }
 
-function renderAll(){
-  for(var i = 0; i < tiles.length; i++) drawTile(i);
-  if(sel >= 0) drawMockup(bigCtx, BIG, BIG, sel, state[sel]);
+function renderCat(){
+  Object.keys(tiles).forEach(function(k){ drawTile(Number(k)); });
+  if(sel >= 0 && ITEMS[sel].catIndex === curCat && tiles[sel]) drawMockup(bigCtx, BIG, BIG, sel, state[sel]);
 }
 
 var rafPending = false;
 function scheduleRender(){
   if(rafPending) return;
   rafPending = true;
-  requestAnimationFrame(function(){ rafPending = false; renderAll(); });
+  requestAnimationFrame(function(){ rafPending = false; renderCat(); });
+}
+
+/* ---------- 카테고리 이동 ---------- */
+function goCat(i){
+  curCat = (i + CATS.length) % CATS.length;
+  CATS.forEach(function(c, k){ c.btn.classList.toggle("on", k === curCat); });
+  CATS[curCat].btn.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"});
+  $("catTitle").textContent = CATS[curCat].label;
+  $("posTxt").textContent = (curCat + 1) + " / " + CATS.length;
+  $("tileMeta").textContent = "1000×1000 · " + CATS[curCat].count + "장 · PNG 저장";
+  buildGrid();
+  window.scrollTo({top: Math.max(0, gridEl.getBoundingClientRect().top + window.scrollY - 120), behavior:"smooth"});
 }
 
 /* ---------- 선택 / 편집 ---------- */
 function selectTile(i){
   sel = i;
-  tiles.forEach(function(t, k){ t.el.classList.toggle("sel", k === i); });
+  Object.keys(tiles).forEach(function(k){ tiles[k].el.classList.remove("sel"); });
+  if(tiles[i]) tiles[i].el.classList.add("sel");
 
   var st = state[i];
   $("edBody").style.display = "block";
   $("edEmpty").style.display = "none";
-  $("edName").textContent = BGS[i].name;
+  $("edName").textContent = ITEMS[i].catLabel + " · " + ITEMS[i].name;
   $("sX").value = Math.round(st.x * 100); $("sXv").textContent = Math.round(st.x * 100);
   $("sY").value = Math.round(st.y * 100); $("sYv").textContent = Math.round(st.y * 100);
   $("sS").value = Math.round(st.scale * 100); $("sSv").textContent = Math.round(st.scale * 100) + "%";
@@ -553,6 +669,7 @@ function bindSlider(id, outId, key, fmt){
     else if(key === "rot") state[sel][key] = v;
     else if(key === "shadow") state[sel][key] = v / 100;
     scheduleRender();
+    drawMockup(bigCtx, BIG, BIG, sel, state[sel]);
   });
 }
 
@@ -564,14 +681,12 @@ function renderOut(i){
   return c;
 }
 
-function canvasToBytes(c){
-  return new Promise(function(res, rej){
-    c.toBlob(function(b){
-      if(!b){ rej(new Error("blob fail")); return; }
-      if(b.arrayBuffer) b.arrayBuffer().then(function(ab){ res(new Uint8Array(ab)); }).catch(rej);
-      else { var fr = new FileReader(); fr.onload = function(){ res(new Uint8Array(fr.result)); }; fr.onerror = rej; fr.readAsArrayBuffer(b); }
-    }, "image/png");
-  });
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+
+function outName(i){
+  var it = ITEMS[i];
+  var base = it.file.split("/").pop().replace(".jpg", "");
+  return "yourbam_" + pad2(i + 1) + "_" + base + ".png";
 }
 
 function saveBlob(blob, name){
@@ -589,8 +704,8 @@ function saveSingle(i){
   if(busy || !procCanvas) return;
   busy = true;
   renderOut(i).toBlob(function(b){
-    saveBlob(b, "yourbam_mockup_0" + (i + 1) + ".png");
-    toast("0" + (i + 1) + " 사진 저장했어요");
+    saveBlob(b, outName(i));
+    toast(ITEMS[i].name + " 저장했어요");
     busy = false;
   }, "image/png");
 }
@@ -676,37 +791,37 @@ function makeZip(files){
   return new Blob(local.concat(central, [eocd]), {type:"application/zip"});
 }
 
-function saveAll(){
+function saveRange(from, count, btn, zipName, label){
   if(busy || !procCanvas) return;
   busy = true;
-  var btn = $("zipBtn");
   var old = btn.textContent;
   btn.disabled = true;
-  btn.textContent = "만드는 중… 0/8";
+  btn.textContent = "만드는 중… 0/" + count;
 
   var files = [];
-  (function step(i){
-    if(i >= BGS.length) return finish();
-    btn.textContent = "만드는 중… " + (i + 1) + "/8";
+  (function step(k){
+    if(k >= count) return finish();
+    var i = from + k;
+    btn.textContent = "만드는 중… " + (k + 1) + "/" + count;
     setTimeout(function(){
       renderOut(i).toBlob(function(b){
         if(!b){ busy = false; btn.disabled = false; btn.textContent = old; toast("저장에 실패했어요. 다시 해주세요"); return; }
         var fr = new FileReader();
         fr.onload = function(){
-          files.push({name:"yourbam_mockup_0" + (i + 1) + ".png", data:new Uint8Array(fr.result)});
-          step(i + 1);
+          files.push({name: outName(i), data: new Uint8Array(fr.result)});
+          step(k + 1);
         };
         fr.onerror = function(){ busy = false; btn.disabled = false; btn.textContent = old; toast("저장에 실패했어요"); };
         fr.readAsArrayBuffer(b);
       }, "image/png");
-    }, 30);
+    }, 20);
   })(0);
 
   function finish(){
     try{
       var zip = makeZip(files);
-      saveBlob(zip, "yourbam_mockup_8장.zip");
-      toast("8장 한 번에 저장했어요");
+      saveBlob(zip, zipName);
+      toast(count + "장 한 번에 저장했어요");
     }catch(e){
       toast("ZIP 만드는 중 문제가 생겼어요");
     }
@@ -714,6 +829,15 @@ function saveAll(){
     btn.textContent = old;
     busy = false;
   }
+}
+
+function saveCategory(){
+  var c = CATS[curCat];
+  saveRange(c.start, c.count, $("zipCatBtn"), "yourbam_" + (curCat + 1) + "_" + c.key + "_" + c.count + "장.zip");
+}
+
+function saveAll(){
+  saveRange(0, ITEMS.length, $("zipAllBtn"), "yourbam_mockup_26장_전체.zip");
 }
 
 /* ---------- 토스트 ---------- */
@@ -729,7 +853,7 @@ function toast(msg){
 var procTimer = null;
 function scheduleProcess(){
   clearTimeout(procTimer);
-  procTimer = setTimeout(function(){ processTopper(); renderAll(); }, 140);
+  procTimer = setTimeout(function(){ processTopper(); renderCat(); }, 140);
 }
 
 /* ---------- 업로드 ---------- */
@@ -739,14 +863,13 @@ function handleFile(file){
   fr.onload = function(){
     loadImg(fr.result).then(function(im){
       origImg = im;
-      // 투명 PNG 자동 감지
       var transparent = detectTransparent(im);
       removeBG = !transparent;
       $("rmOn").checked = removeBG;
       $("rmBox").classList.toggle("off", !removeBG);
       $("autoTag").textContent = transparent ? "(투명 PNG · 그대로 사용)" : "(흰 배경 사진용)";
       processTopper();
-      renderAll();
+      renderCat();
       toast(transparent ? "투명 PNG라 배경 제거를 껐어요" : "토퍼 올렸어요");
     }).catch(function(){ toast("이미지를 읽지 못했어요"); });
   };
@@ -768,33 +891,35 @@ function detectTransparent(im){
 
 /* ---------- 초기화 ---------- */
 function resetAll(){
-  state = BGS.map(function(b){ return {x:b.x, y:b.y, scale:b.scale, rot:b.rot, shadow:b.shadow}; });
+  state = ITEMS.map(function(b){ return {x:b.x, y:b.y, scale:b.scale, rot:b.rot, shadow:b.shadow}; });
   stick = false; $("stickOn").checked = false;
   if(sel >= 0) selectTile(sel);
-  renderAll();
+  renderCat();
   toast("처음 상태로 돌아갔어요");
 }
 
 function boot(){
+  buildCats();
   buildGrid();
+  $("catTitle").textContent = CATS[0].label;
+  $("posTxt").textContent = "1 / " + CATS.length;
+  $("tileMeta").textContent = "1000×1000 · " + CATS[0].count + "장 · PNG 저장";
 
-  var pending = BGS.map(function(b){
+  var pending = ITEMS.map(function(b){
     return loadImg(b.file).then(function(im){ b.img = im; })
       .catch(function(){ b.img = null; });
   });
 
-  Promise.all(pending).then(function(){ renderAll(); });
+  Promise.all(pending).then(function(){ renderCat(); });
 
-  // 샘플 토퍼
   loadImg(sampleSvg()).then(function(im){
     origImg = im; removeBG = false; $("rmOn").checked = false;
     $("rmBox").classList.add("off");
     $("autoTag").textContent = "(샘플 · 투명 도안)";
     processTopper();
-    renderAll();
-  }).catch(function(){ /* 샘플 실패 시 빈 상태 */ });
+    renderCat();
+  }).catch(function(){});
 
-  // 이벤트
   $("file").addEventListener("change", function(e){ handleFile(e.target.files[0]); e.target.value = ""; });
   $("drop").addEventListener("dragover", function(e){ e.preventDefault(); });
   $("drop").addEventListener("drop", function(e){
@@ -810,10 +935,7 @@ function boot(){
   $("rmT").addEventListener("input", function(){ rmStrength = Number(this.value); $("rmTv").textContent = this.value; scheduleProcess(); });
   $("rmF").addEventListener("input", function(){ rmFeather = Number(this.value); $("rmFv").textContent = this.value; scheduleProcess(); });
 
-  $("stickOn").addEventListener("change", function(){
-    stick = this.checked;
-    renderAll();
-  });
+  $("stickOn").addEventListener("change", function(){ stick = this.checked; renderCat(); });
 
   bindSlider("sX", "sXv", "x", function(v){ return v; });
   bindSlider("sY", "sYv", "y", function(v){ return v; });
@@ -824,21 +946,24 @@ function boot(){
   $("edClose").addEventListener("click", closeEditor);
   scrim.addEventListener("click", closeEditor);
   $("saveOne").addEventListener("click", function(){ if(sel >= 0) saveSingle(sel); });
-  $("saveOneSide").addEventListener("click", function(){ if(sel >= 0) saveSingle(sel); });
-  $("zipBtn").addEventListener("click", saveAll);
+  $("zipCatBtn").addEventListener("click", saveCategory);
+  $("zipAllBtn").addEventListener("click", saveAll);
   $("resetAll").addEventListener("click", resetAll);
+  $("prevBtn").addEventListener("click", function(){ goCat(curCat - 1); });
+  $("nextBtn").addEventListener("click", function(){ goCat(curCat + 1); });
+
   $("resetOne").addEventListener("click", function(){
     if(sel < 0) return;
-    var b = BGS[sel];
+    var b = ITEMS[sel];
     state[sel] = {x:b.x, y:b.y, scale:b.scale, rot:b.rot, shadow:b.shadow};
-    selectTile(sel); renderAll();
+    selectTile(sel); renderCat();
   });
   $("applyScale").addEventListener("click", function(){
     if(sel < 0) return;
     var sc = state[sel].scale;
     state.forEach(function(s){ s.scale = sc; });
     scheduleRender();
-    toast("8장 모두 같은 크기로 맞췄어요");
+    toast("전체 사진을 같은 크기로 맞췄어요");
   });
 }
 
