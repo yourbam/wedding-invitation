@@ -45,7 +45,7 @@ h1{font-family:Jua,Pretendard,"Noto Sans KR",sans-serif;font-weight:400;font-siz
 .step b{color:var(--accent);font-weight:700;margin-right:3px}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-.setup{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+.setup{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px;align-items:start}
 @media(min-width:760px){ .setup{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)} }
 
 .drop{
@@ -250,14 +250,15 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
 
 /* ---------- 배경 8종 ---------- */
 var BGS = [
-  {file:"assets/bg_01_cake.jpg",    name:"케이크 위",     x:.50,  y:.558, scale:.42, rot:-2,   shadow:.82, surface:.605, tint:"rgba(255,236,214,.10)"},
-  {file:"assets/bg_02_wood.jpg",    name:"우드 거치대",   x:.545, y:.613, scale:.44, rot:0,    shadow:.82, surface:.660, tint:"rgba(255,230,200,.14)"},
-  {file:"assets/bg_03_xmas.jpg",    name:"크리스마스",   x:.52,  y:.600, scale:.44, rot:-1.5, shadow:.86, surface:.650, tint:"rgba(255,214,160,.16)"},
-  {file:"assets/bg_04_wedding.jpg", name:"웨딩·프로포즈", x:.50,  y:.455, scale:.44, rot:0,    shadow:.72, surface:.720, tint:"rgba(255,246,235,.10)"},
-  {file:"assets/bg_05_parents.jpg", name:"부모님 생신",  x:.48,  y:.750, scale:.44, rot:0,    shadow:.80, surface:.800, tint:"rgba(255,234,200,.14)"},
-  {file:"assets/bg_06_party.jpg",   name:"파스텔 파티",   x:.49,  y:.617, scale:.42, rot:0,    shadow:.82, surface:.670, tint:"rgba(255,226,236,.12)"},
-  {file:"assets/bg_07_marble.jpg",  name:"대리석",       x:.50,  y:.732, scale:.42, rot:-1,   shadow:.78, surface:.780, tint:"rgba(255,252,246,.08)"},
-  {file:"assets/bg_08_flatlay.jpg", name:"플랫레이",     x:.50,  y:.500, scale:.48, rot:0,    shadow:.80, surface:.800, tint:"rgba(255,244,228,.12)"}
+  /* y = 토퍼 "바닥" 위치(0~1). 어떤 비율의 도안을 올려도 바닥은 바닥에 붙습니다. */
+  {file:"assets/bg_01_cake.jpg",    name:"케이크 위",     x:.505, y:.630, scale:.50, rot:-2,   shadow:.82, surface:.630, tint:"rgba(255,236,214,.10)"},
+  {file:"assets/bg_02_wood.jpg",    name:"우드 거치대",   x:.725, y:.685, scale:.44, rot:0,    shadow:.82, surface:.685, tint:"rgba(255,230,200,.14)"},
+  {file:"assets/bg_03_xmas.jpg",    name:"크리스마스",   x:.325, y:.685, scale:.50, rot:-1.5, shadow:.86, surface:.685, tint:"rgba(255,214,160,.16)"},
+  {file:"assets/bg_04_wedding.jpg", name:"웨딩·프로포즈", x:.42,  y:.440, scale:.50, rot:0,    shadow:.72, surface:.720, tint:"rgba(255,246,235,.10)"},
+  {file:"assets/bg_05_parents.jpg", name:"부모님 생신",  x:.52,  y:.800, scale:.52, rot:0,    shadow:.80, surface:.800, tint:"rgba(255,234,200,.14)"},
+  {file:"assets/bg_06_party.jpg",   name:"파스텔 파티",   x:.58,  y:.645, scale:.50, rot:0,    shadow:.82, surface:.645, tint:"rgba(255,226,236,.12)"},
+  {file:"assets/bg_07_marble.jpg",  name:"대리석",       x:.50,  y:.750, scale:.50, rot:-1,   shadow:.78, surface:.750, tint:"rgba(255,252,246,.08)"},
+  {file:"assets/bg_08_flatlay.jpg", name:"플랫레이",     x:.50,  y:.540, scale:.54, rot:0,    shadow:.80, surface:.800, tint:"rgba(255,244,228,.12)"}
 ];
 
 var TILE = 460, BIG = 720, OUT = 1000;
@@ -282,14 +283,11 @@ var tpPrev = $("tpPrev"), toastEl = $("toast");
 /* ---------- 샘플 토퍼 (인라인 SVG) ---------- */
 function sampleSvg(){
   var s =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380">' +
-    '<g fill="#e86a8b">' +
-      '<text x="500" y="248" text-anchor="middle" font-family="Jua, Gowun Dodum, Pretendard, \'Noto Sans CJK KR\', sans-serif" font-size="168" font-weight="700" letter-spacing="4">생일 축하해</text>' +
-      '<path d="M120 96c-14-22-46-16-46 8 0 24 30 40 46 54 16-14 46-30 46-54 0-24-32-30-46-8z"/>' +
-      '<path d="M884 96c-14-22-46-16-46 8 0 24 30 40 46 54 16-14 46-30 46-54 0-24-32-30-46-8z"/>' +
-      '<path d="M500 44l9 26 27 1-22 17 8 27-22-16-22 16 8-27-22-17 27-1z"/>' +
-      '<path d="M212 300l6 17 18 1-15 11 6 18-15-11-15 11 6-18-15-11 18-1z"/>' +
-      '<path d="M788 300l6 17 18 1-15 11 6 18-15-11-15 11 6-18-15-11 18-1z"/>' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="960" height="250" viewBox="0 0 960 250">' +
+    '<g fill="#e8648a">' +
+      '<text x="480" y="176" text-anchor="middle" font-family="Jua, Gowun Dodum, Pretendard, \'Noto Sans CJK KR\', sans-serif" font-size="150" font-weight="700">생일 축하해</text>' +
+      '<path d="M97 82c-13-20-42-15-42 7 0 22 27 37 42 50 15-13 42-28 42-50 0-22-29-27-42-7z"/>' +
+      '<path d="M863 82c-13-20-42-15-42 7 0 22 27 37 42 50 15-13 42-28 42-50 0-22-29-27-42-7z"/>' +
     '</g>' +
   '</svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
@@ -432,7 +430,7 @@ function drawMockup(ctx, W, H, idx, st){
   var ratio = tc.height / tc.width;
   var tw = st.scale * W;
   var th = tw * ratio;
-  var cx = st.x * W, cy = st.y * H;
+  var cx = st.x * W, cy = st.y * H - th / 2;   // y는 토퍼 바닥 기준
   var rad = st.rot * Math.PI / 180;
   var h2 = (Math.abs(Math.sin(rad)) * tw + Math.abs(Math.cos(rad)) * th) / 2;
   var shadow = st.shadow;
