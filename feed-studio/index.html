@@ -1149,7 +1149,7 @@ function buildUI() {
       state.font = k;
       saveState();
       buildUI();
-      renderSlide();
+      loadOneFont(val).then(() => renderSlide());
     };
     fontGrid.appendChild(b);
   });
@@ -1454,19 +1454,22 @@ function showToast(msg) {
 }
 
 buildUI();
+function loadOneFont(val) {
+  if (!document.fonts || !val) return Promise.resolve();
+  const family = val.family.replace(/,.*$/, '').trim();
+  return document.fonts.load((val.weight || 400) + ' 40px ' + family)
+    .catch(() => {})
+    .then(() => document.fonts.ready)
+    .catch(() => {});
+}
 async function ensureWebFonts() {
   if (!document.fonts) return;
-  try {
-    await Promise.all([
-      document.fonts.load('800 20px Pretendard'),
-      document.fonts.load('400 20px "Do Hyeon"'),
-      document.fonts.load('400 20px Jua'),
-      document.fonts.load('700 20px Hahmlet')
-    ]);
-    await document.fonts.ready;
-  } catch (e) { /* 폰트 로드 실패해도 기본 폰트로 계속 진행 */ }
+  await Promise.all(Object.values(FONTS).map(loadOneFont));
 }
+renderSlide();
 ensureWebFonts().then(() => renderSlide());
+if (document.fonts) document.fonts.addEventListener('loadingdone', () => renderSlide());
+window.addEventListener('load', () => ensureWebFonts().then(() => renderSlide()));
 </script>
 </body>
 </html>
