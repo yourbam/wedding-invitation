@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>유어밤마켓 피드 스튜디오</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Hahmlet:wght@400;700&family=Jua&display=swap">
+<style>
+  :root {
+    --bg: #f6f2eb;
+    --surface: #fffdf9;
+    --surface-2: #efe8dc;
+    --border: #dfd4c3;
+    --text: #26211e;
+    --muted: #75695e;
+    --accent: #1a382c;
+    --accent-2: #9c2626;
+    --gold: #b88f58;
+    --shadow: 0 8px 24px rgba(38, 33, 30, 0.08);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171513;
+      --surface: #221f1c;
+      --surface-2: #2c2824;
+      --border: #3d3731;
+      --text: #f3ede4;
+      --muted: #a69a8e;
+      --accent: #3d7a5e;
+      --accent-2: #d9534f;
+      --gold: #d4ad72;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  body {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand-title {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-title strong {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .brand-title span {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fffdf9;
+    border-color: var(--accent);
+  }
+  .btn-accent2 {
+    background: var(--accent-2);
+    color: #fffdf9;
+    border-color: var(--accent-2);
+  }
+  .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+  .workspace {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 860px) {
+    .workspace {
+      grid-template-columns: 420px 1fr;
+      align-items: start;
+      padding: 20px 24px;
+      gap: 24px;
+    }
+    .preview-col {
+      position: sticky;
+      top: 76px;
+    }
+  }
+
+  .card-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Slide Strip */
+  .slide-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    min-width: 0;
+  }
+  .slide-strip::-webkit-scrollbar { height: 4px; }
+  .slide-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  .slide-tab {
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .slide-tab.active {
+    background: var(--accent);
+    color: #fffdf9;
+    border-color: var(--accent);
+  }
+  .slide-add {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px dashed var(--gold);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Canvas Preview */
+  .canvas-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #fbf7f0;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .preview-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .preview-actions .btn { flex: 1; justify-content: center; padding: 11px 12px; }
+
+  /* Controls */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  .pill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .choice-pill {
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .choice-pill.active {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .theme-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 1px solid rgba(0,0,0,0.15);
+  }
+
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 64px; }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .photo-slot {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .photo-slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .photo-thumb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .photo-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .upload-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .upload-label input { display: none; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: var(--surface);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 50;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .confirm-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent-2) 12%, var(--surface));
+    border: 1px solid var(--accent-2);
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .confirm-bar.show { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand-title">
+      <strong>유어밤마켓 피드 스튜디오</strong>
+      <span>YOURBAM MARKET · 4:5 인스타 카드뉴스</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnReset">기본값 복원</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+  <!-- LEFT / TOP: Preview -->
+  <section class="preview-col card-panel">
+    <div class="slide-strip" id="slideStrip"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="cardCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="preview-actions">
+      <button class="btn btn-primary" id="btnDownloadOne">이 장 저장 (PNG)</button>
+      <button class="btn btn-accent2" id="btnDownloadAll">전체 순서대로 저장</button>
+    </div>
+  </section>
+
+  <!-- RIGHT / BOTTOM: Editor -->
+  <section class="editor-col card-panel">
+    <div class="confirm-bar" id="resetConfirmBar">
+      <span>기본 크리스마스 세트로 되돌릴까요?</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-sm" id="btnResetCancel">취소</button>
+        <button class="btn btn-sm btn-accent2" id="btnResetOk">되돌리기</button>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <span>테마 컬러</span>
+    </div>
+    <div class="pill-grid" id="themeGrid"></div>
+
+    <div class="section-label">
+      <span>제목 글꼴</span>
+    </div>
+    <div class="pill-grid" id="fontGrid"></div>
+
+    <div class="section-label">
+      <span>카드 레이아웃 (사진 안 잘림)</span>
+    </div>
+    <div class="pill-grid" id="layoutGrid"></div>
+
+    <div class="section-label" style="margin-top:16px;">
+      <span>브랜딩 &amp; 상호명</span>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>상호명 표기</label>
+        <input type="text" id="inpBrand" placeholder="유어밤마켓">
+      </div>
+      <div class="field">
+        <label>상단 영문/태그</label>
+        <input type="text" id="inpTopTag" placeholder="CHRISTMAS CAKE TIP">
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span>사진 1:1 원본 비율 유지 (절대 안 잘림)</span>
+      <input type="checkbox" id="chkUncropped" style="width:18px;height:18px;accent-color:var(--accent);">
+    </div>
+
+    <div class="section-label">
+      <span>문구 편집</span>
+      <button class="btn btn-sm" id="btnDeleteSlide" style="color:var(--accent-2);">이 장 삭제</button>
+    </div>
+
+    <div class="field">
+      <label>메인 제목 1줄</label>
+      <input type="text" id="inpTitle1">
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>강조 단어 (형광펜)</label>
+        <input type="text" id="inpTitleHighlight" placeholder="예: 일반 케이크 + 토퍼">
+      </div>
+      <div class="field">
+        <label>메인 제목 2줄 뒷부분</label>
+        <input type="text" id="inpTitle2" placeholder="로 끝내세요">
+      </div>
+    </div>
+    <div class="field">
+      <label>서브 설명</label>
+      <input type="text" id="inpSubtitle">
+    </div>
+
+    <div id="dynamicFields"></div>
+
+    <div class="section-label">
+      <span>하단 문구</span>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>하단 배너 띠 문구</label>
+        <input type="text" id="inpBottomNote">
+      </div>
+      <div class="field">
+        <label>우측 넘김 안내</label>
+        <input type="text" id="inpFooterRight">
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast">저장되었어요</div>
+
+<script>
+const THEMES = {
+  xmas: {
+    name: '크리스마스 (크림·그린)',
+    bg: '#fcf8f2', card: '#fffdfa', strip: '#f5eee4', border: '#ded1bf',
+    primary: '#1a382c', secondary: '#9c2626', gold: '#b88f58', highlight: '#f7e0ba',
+    text: '#26211e', muted: '#70645a', ctaBg: '#1a382c', ctaText: '#fffdfa'
+  },
+  spring: {
+    name: '봄·졸업 (아이보리·코랄)',
+    bg: '#fdf9f5', card: '#ffffff', strip: '#f7ede6', border: '#e8d7cc',
+    primary: '#3c5a4c', secondary: '#d46a5e', gold: '#c49a6c', highlight: '#fde2d8',
+    text: '#2d2623', muted: '#7a6c64', ctaBg: '#3c5a4c', ctaText: '#ffffff'
+  },
+  modern: {
+    name: '모던 블랙·골드',
+    bg: '#1c1b19', card: '#262421', strip: '#2e2b27', border: '#453f37',
+    primary: '#e6c999', secondary: '#c85a5a', gold: '#d4af72', highlight: '#4a3d28',
+    text: '#f5efe6', muted: '#b0a596', ctaBg: '#121110', ctaText: '#f5efe6'
+  },
+  wedding: {
+    name: '핑크·웨딩 파티',
+    bg: '#fcf6f7', card: '#ffffff', strip: '#f6eaec', border: '#e8d2d6',
+    primary: '#6b3e4c', secondary: '#c4687a', gold: '#c29b78', highlight: '#fadde3',
+    text: '#2d2226', muted: '#7d6970', ctaBg: '#6b3e4c', ctaText: '#ffffff'
+  }
+};
+
+const LAYOUTS = {
+  grid4: '4분할 표지 (1:1 × 4)',
+  single: '1장 크게 + 상세박스',
+  split2: '2분할 비교 (좌/우)',
+  cta: '마감·검색 CTA 카드'
+};
+
+const DEFAULT_SLIDES = [
+  {
+    layout: 'grid4',
+    topTag: 'CHRISTMAS CAKE & DESSERT PICK',
+    title1: '예쁜 케이크를 더 특별하게,',
+    titleHighlight: '연말 무드 완성하는',
+    title2: ' 한 끗',
+    subtitle: '홈파티 커스텀부터 베이커리·디저트 매장용 미니픽까지 한눈에',
+    bottomNote: '일반 주문 · 문구 커스텀 · 카페/베이커리 대량 납품 모두 가능해요',
+    footerRight: '크리스마스 추천 라인업 →',
+    photos: [
+      { src: 'assets/01_couple_santa.jpg', label: '커플·가족 커스텀', title: '', desc: '' },
+      { src: 'assets/02_mini_picks.jpg', label: '미니픽 6종 (대량 가능)', title: '', desc: '' },
+      { src: 'assets/03_rudolph_name.jpg', label: '어린이집 이름표 · 3,000원', title: '', desc: '' },
+      { src: 'assets/04_baby_jesus.jpg', label: '성탄·교회 행사', title: '', desc: '' }
+    ],
+    singleTitle: '', singleBadge: '', bullets: ['', '', '', ''], ctaButton: ''
+  },
+  {
+    layout: 'single',
+    topTag: 'POINT 01  ·  세상에 하나뿐인 연말 기억',
+    title1: '우리 이름·날짜를 담아',
+    titleHighlight: '단 하나뿐인',
+    title2: ' 크리스마스 케이크로',
+    subtitle: '',
+    bottomNote: '',
+    footerRight: '매장·홈파티 미니픽 보기 →',
+    photos: [
+      { src: 'assets/01_couple_santa.jpg', label: '22% OFF  11,500원', title: '커플 산타 커스텀 토퍼', desc: '' }
+    ],
+    singleTitle: '커플 산타 커스텀 토퍼',
+    singleBadge: '22% OFF  11,500원',
+    bullets: [
+      '✓  커플 애칭·가족 이름·기념일 문구까지 자유롭게 맞춤 제작',
+      '✓  어떤 케이크와도 어우러지는 따뜻한 웜톤 디자인',
+      '✓  투명 사각 막대로 케이크 위에 깔끔하게 세워집니다',
+      '✓  파티가 끝난 뒤에도 닦아서 연말 추억 소품으로 소장!'
+    ],
+    ctaButton: ''
+  },
+  {
+    layout: 'split2',
+    topTag: 'POINT 02  ·  홈파티 & 베이커리 매장 추천템',
+    title1: '조각 케이크·디저트 위',
+    titleHighlight: '톡 꽂기만 하면',
+    title2: ' 시즌 감성 UP',
+    subtitle: '',
+    bottomNote: '베이커리·카페 사장님 대량 주문 / 단체 납품 문의도 언제든 환영해요!',
+    footerRight: '교회·단체 행사 토퍼 →',
+    photos: [
+      {
+        src: 'assets/02_mini_picks.jpg',
+        label: '74% OFF · 1,500원~',
+        title: '미니 데코픽 6종',
+        desc: '조각 케이크·구움과자·음료에\n가볍게 꽂아 연말 분위기를 살려주는\n매장·홈파티 인기 미니픽 (대량 가능)'
+      },
+      {
+        src: 'assets/03_rudolph_name.jpg',
+        label: '53% OFF · 3,000원',
+        title: '루돌프 이름토퍼',
+        desc: '어린이집·유치원 선물 상자나\n케이크 포장 위에 쏙 올리면\n아이 이름표로 센스 만점!'
+      }
+    ],
+    singleTitle: '', singleBadge: '', bullets: ['', '', '', ''], ctaButton: ''
+  },
+  {
+    layout: 'single',
+    topTag: 'POINT 03  ·  성탄절 교회·모임 단체 준비',
+    title1: '성탄 예배·단체 행사에',
+    titleHighlight: '교회명·성구',
+    title2: ' 맞춤 제작',
+    subtitle: '',
+    bottomNote: '',
+    footerRight: '주문·대량 납품 안내 →',
+    photos: [
+      { src: 'assets/04_baby_jesus.jpg', label: '24% OFF  10,500원', title: '아기예수 성탄 축하 토퍼', desc: '' }
+    ],
+    singleTitle: '아기예수 성탄 축하 토퍼',
+    singleBadge: '24% OFF  10,500원',
+    bullets: [
+      '✓  교회 이름·성구·행사 문구 원하시는 대로 변경 가능해요',
+      '✓  성탄절 전야제·주일학교·셀모임 케이크에 딱 맞는 크기',
+      '✓  단체·대량 주문도 일정에 맞춰 꼼꼼하게 제작해 드려요',
+      '✓  2027 새해 해돋이 토퍼도 스토어에서 함께 만나보세요'
+    ],
+    ctaButton: ''
+  },
+  {
+    layout: 'cta',
+    topTag: 'CHRISTMAS ORDER & WHOLESALE',
+    title1: '연말 케이크·매장 시즌 준비,',
+    titleHighlight: '미리 챙기면',
+    title2: ' 더 여유로워요',
+    subtitle: '일반 맞춤 주문부터 카페·베이커리 미니픽 대량 납품까지\n일정에 맞춰 꼼꼼하게 제작해 보내드려요',
+    bottomNote: '프로필 링크에서도 바로 구경하실 수 있어요',
+    footerRight: '',
+    photos: [],
+    singleTitle: '', singleBadge: '',
+    bullets: [
+      '이름 · 애칭 · 교회명 100% 맞춤 커스텀 토퍼',
+      '베이커리·카페 미니픽 소량/대량 납품 상담 환영',
+      '조명 아래에서도 색감이 선명한 자체 제작 마감',
+      '대량 견적 · 문구 변경 네이버 톡톡 빠른 상담'
+    ],
+    ctaButton: "네이버에서 '유어밤마켓' 검색하기 →"
+  }
+];
+
+const LS_KEY_STATE = 'yourbam_feed_studio_v2';
+
+const FONTS = {
+  pretendard: { name: '깔끔 고딕 (기본)', family: 'Pretendard, sans-serif', weight: 800 },
+  dohyeon: { name: '또렷 제목 (도현)', family: '"Do Hyeon", sans-serif', weight: 400 },
+  jua: { name: '동글 친근 (주아)', family: 'Jua, sans-serif', weight: 400 },
+  hahmlet: { name: '감성 명조', family: 'Hahmlet, serif', weight: 700 }
+};
+
+let state = {
+  brand: '유어밤마켓',
+  theme: 'xmas',
+  font: 'pretendard',
+  uncropped: true,
+  activeIdx: 0,
+  slides: JSON.parse(JSON.stringify(DEFAULT_SLIDES))
+};
+
+function titleFont(size) {
+  const f = FONTS[state.font] || FONTS.pretendard;
+  return `${f.weight} ${size}px ${f.family}`;
+}
+
+try {
+  const saved = localStorage.getItem(LS_KEY_STATE);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.slides) && parsed.slides.length > 0) {
+      state = { ...state, ...parsed };
+    }
+  }
+} catch (e) {}
+
+function saveState() {
+  try {
+    // Keep data URLs out of localStorage if too large, or store small state safely
+    const clone = JSON.parse(JSON.stringify(state));
+    clone.slides.forEach(s => {
+      (s.photos || []).forEach(p => {
+        if (p.src && p.src.startsWith('data:') && p.src.length > 150000) {
+          // Skip huge uploaded images from localStorage persistence to avoid quota errors
+          p.src = p._fallbackSrc || 'assets/01_couple_santa.jpg';
+        }
+      });
+    });
+    localStorage.setItem(LS_KEY_STATE, JSON.stringify(clone));
+  } catch (e) {}
+}
+
+const imageCache = new Map();
+function loadImage(src) {
+  if (!src) return Promise.resolve(null);
+  if (imageCache.has(src)) return Promise.resolve(imageCache.get(src));
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => { imageCache.set(src, img); resolve(img); };
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+const canvas = document.getElementById('cardCanvas');
+const ctx = canvas.getContext('2d');
+const W = 1080, H = 1350;
+
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawPill(x, y, text, bg, fg, fontSize = 20, padX = 20, padY = 9) {
+  if (!text) return { w: 0, h: 0 };
+  ctx.font = `600 ${fontSize}px Pretendard, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const rw = tw + padX * 2;
+  const rh = fontSize + padY * 2;
+  ctx.fillStyle = bg;
+  roundRectPath(ctx, x, y, rw, rh, rh / 2);
+  ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(text, x + padX, y + rh / 2 + 1);
+  return { w: rw, h: rh };
+}
+
+function drawCenteredPill(y, text, bg, fg, fontSize = 20, padX = 24, padY = 9) {
+  if (!text) return;
+  ctx.font = `600 ${fontSize}px Pretendard, sans-serif`;
+  const tw = ctx.measureText(text).width;
+  const rw = tw + padX * 2;
+  drawPill((W - rw) / 2, y, text, bg, fg, fontSize, padX, padY);
+}
+
+function drawPhotoBox(img, x, y, w, h, radius = 22, uncropped = true, cardBg = '#fffdfa') {
+  ctx.save();
+  ctx.shadowColor = 'rgba(38, 33, 30, 0.14)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetX = 3;
+  ctx.shadowOffsetY = 7;
+  ctx.fillStyle = cardBg;
+  roundRectPath(ctx, x, y, w, h, radius);
+  ctx.fill();
+  ctx.restore();
+
+  if (!img) return;
+
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, radius);
+  ctx.clip();
+
+  const iw = img.width, ih = img.height;
+  if (uncropped) {
+    // Fit whole image inside box without cropping any part
+    ctx.fillStyle = cardBg;
+    ctx.fillRect(x, y, w, h);
+    const scale = Math.min(w / iw, h / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  } else {
+    const scale = Math.max(w / iw, h / ih);
+    const sw = w / scale;
+    const sh = h / scale;
+    const sx = (iw - sw) / 2;
+    const sy = (ih - sh) / 2;
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  }
+  ctx.restore();
+}
+
+function drawTitleLine2(x, y, slide, t, fontSize = 48, centered = false) {
+  const hl = slide.titleHighlight || '';
+  const t2 = slide.title2 || '';
+  const full = hl + t2;
+  ctx.font = titleFont(fontSize);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+
+  const fullW = ctx.measureText(full).width;
+  const hlW = ctx.measureText(hl).width;
+  const startX = centered ? (W - fullW) / 2 : x;
+
+  if (hl) {
+    ctx.fillStyle = t.highlight;
+    ctx.fillRect(startX - 6, y + fontSize * 0.62, hlW + 12, fontSize * 0.36);
+    ctx.fillStyle = t.secondary;
+    ctx.fillText(hl, startX, y);
+  }
+  if (t2) {
+    ctx.fillStyle = t.primary;
+    ctx.fillText(t2, startX + hlW, y);
+  }
+}
+
+function drawFooter(slideIdx, total, rightText, t, isDarkCard = false) {
+  const yf = H - 84;
+  ctx.strokeStyle = isDarkCard ? t.gold : t.border;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(74, yf - 18);
+  ctx.lineTo(W - 74, yf - 18);
+  ctx.stroke();
+
+  const numStr = `${String(slideIdx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+  const brandStr = state.brand ? `${state.brand}  ·  ${numStr}` : numStr;
+
+  ctx.font = `600 21px Pretendard, sans-serif`;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = isDarkCard ? t.gold : t.muted;
+  ctx.fillText(brandStr, 74, yf);
+
+  if (rightText) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = isDarkCard ? '#fffdfa' : t.primary;
+    ctx.fillText(rightText, W - 74, yf);
+  }
+}
+
+async function renderSlide(slideIdx = state.activeIdx) {
+  const slide = state.slides[slideIdx];
+  const t = THEMES[state.theme] || THEMES.xmas;
+  const total = state.slides.length;
+
+  const imgs = await Promise.all((slide.photos || []).map(p => loadImage(p.src)));
+
+  ctx.clearRect(0, 0, W, H);
+
+  if (slide.layout === 'cta') {
+    ctx.fillStyle = t.ctaBg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = t.gold;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    if (state.brand) {
+      ctx.font = `600 20px Pretendard, sans-serif`;
+      ctx.fillStyle = t.gold;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(state.brand.toUpperCase(), W / 2, 64);
+    }
+
+    drawCenteredPill(114, slide.topTag, t.secondary, '#fffdfa', 20, 26, 10);
+
+    ctx.font = titleFont(54);
+    ctx.fillStyle = t.ctaText;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.title1 || '', W / 2, 206);
+
+    // Custom highlight line on dark bg
+    const hl = slide.titleHighlight || '';
+    const t2 = slide.title2 || '';
+    ctx.font = titleFont(54);
+    const fullW = ctx.measureText(hl + t2).width;
+    const hlW = ctx.measureText(hl).width;
+    const sx = (W - fullW) / 2;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = t.highlight;
+    ctx.fillText(hl, sx, 282);
+    ctx.fillStyle = t.ctaText;
+    ctx.fillText(t2, sx + hlW, 282);
+
+    ctx.font = `500 25px Pretendard, sans-serif`;
+    ctx.fillStyle = 'rgba(255,253,250,0.84)';
+    ctx.textAlign = 'center';
+    const subLines = (slide.subtitle || '').split('\n');
+    subLines.forEach((line, i) => ctx.fillText(line, W / 2, 384 + i * 38));
+
+    // Summary box
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = t.gold;
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 96, 510, W - 192, 420, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    let iy = 560;
+    (slide.bullets || []).slice(0, 4).forEach((b, i) => {
+      if (!b) return;
+      drawPill(144, iy, `0${i + 1}`, t.gold, t.ctaBg, 20, 14, 6);
+      ctx.font = `500 25px Pretendard, sans-serif`;
+      ctx.fillStyle = t.ctaText;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(b, 224, iy + 5);
+      iy += 86;
+    });
+
+    // CTA Button
+    ctx.fillStyle = '#fcf8f2';
+    roundRectPath(ctx, 140, 1012, W - 280, 102, 51);
+    ctx.fill();
+    ctx.font = titleFont(32);
+    ctx.fillStyle = t.ctaBg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(slide.ctaButton || `네이버에서 '${state.brand}' 검색하기 →`, W / 2, 1063);
+
+    if (slide.bottomNote) {
+      ctx.font = `500 22px Pretendard, sans-serif`;
+      ctx.fillStyle = 'rgba(255,253,250,0.75)';
+      ctx.textBaseline = 'top';
+      ctx.fillText(slide.bottomNote, W / 2, 1148);
+    }
+
+    drawFooter(slideIdx, total, slide.footerRight, t, true);
+    return;
+  }
+
+  // Light / Editorial background
+  ctx.fillStyle = t.bg;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = t.border;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(32, 32, W - 64, H - 64);
+
+  if (slide.layout === 'grid4') {
+    const topLabel = state.brand ? `${state.brand}  ·  ${slide.topTag || ''}` : (slide.topTag || '');
+    drawCenteredPill(58, topLabel, t.secondary, '#fffdfa', 19, 22, 8);
+
+    ctx.font = titleFont(46);
+    ctx.fillStyle = t.text;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.title1 || '', W / 2, 116);
+
+    drawTitleLine2(0, 182, slide, t, 46, true);
+
+    ctx.font = `500 22px Pretendard, sans-serif`;
+    ctx.fillStyle = t.muted;
+    ctx.textAlign = 'center';
+    ctx.fillText(slide.subtitle || '', W / 2, 260);
+
+    const coords = [
+      [130, 326], [560, 326],
+      [130, 746], [560, 746]
+    ];
+    coords.forEach(([px, py], i) => {
+      const p = (slide.photos || [])[i];
+      drawPhotoBox(imgs[i], px, py, 390, 390, 22, state.uncropped, t.card);
+      if (p && p.label) {
+        const bg = (i === 0 || i === 3) ? t.primary : t.secondary;
+        drawPill(px + 16, py + 338, p.label, bg, '#fffdfa', 18, 16, 7);
+      }
+    });
+
+    if (slide.bottomNote) {
+      ctx.fillStyle = t.strip;
+      roundRectPath(ctx, 130, 1164, W - 260, 60, 16);
+      ctx.fill();
+      ctx.font = `600 21px Pretendard, sans-serif`;
+      ctx.fillStyle = t.primary;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(slide.bottomNote, W / 2, 1194);
+    }
+    drawFooter(slideIdx, total, slide.footerRight, t, false);
+
+  } else if (slide.layout === 'single') {
+    ctx.font = `600 21px Pretendard, sans-serif`;
+    ctx.fillStyle = t.secondary;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.topTag || '', 74, 70);
+
+    if (state.brand) {
+      ctx.font = `600 20px Pretendard, sans-serif`;
+      ctx.fillStyle = t.gold;
+      ctx.textAlign = 'right';
+      ctx.fillText(state.brand, W - 74, 70);
+    }
+
+    ctx.font = titleFont(46);
+    ctx.fillStyle = t.text;
+    ctx.textAlign = 'left';
+    ctx.fillText(slide.title1 || '', 74, 112);
+
+    drawTitleLine2(74, 174, slide, t, 46, false);
+
+    drawPhotoBox(imgs[0], 250, 266, 580, 580, 26, state.uncropped, t.card);
+
+    ctx.fillStyle = t.card;
+    ctx.strokeStyle = t.border;
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 74, 880, W - 148, 330, 24);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = titleFont(32);
+    ctx.fillStyle = t.text;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.singleTitle || '', 112, 914);
+
+    if (slide.singleBadge) {
+      ctx.font = `600 21px Pretendard, sans-serif`;
+      const bw = ctx.measureText(slide.singleBadge).width + 40;
+      drawPill(W - 112 - bw, 912, slide.singleBadge, t.secondary, '#fffdfa', 21, 20, 9);
+    }
+
+    ctx.strokeStyle = t.border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(112, 976);
+    ctx.lineTo(W - 112, 976);
+    ctx.stroke();
+
+    let by = 1002;
+    (slide.bullets || []).slice(0, 4).forEach((b, i) => {
+      if (!b) return;
+      ctx.font = `500 23px Pretendard, sans-serif`;
+      ctx.fillStyle = i === 3 ? t.secondary : t.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(b, 112, by);
+      by += 50;
+    });
+
+    drawFooter(slideIdx, total, slide.footerRight, t, false);
+
+  } else if (slide.layout === 'split2') {
+    ctx.font = `600 21px Pretendard, sans-serif`;
+    ctx.fillStyle = t.primary;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(slide.topTag || '', 74, 70);
+
+    if (state.brand) {
+      ctx.font = `600 20px Pretendard, sans-serif`;
+      ctx.fillStyle = t.gold;
+      ctx.textAlign = 'right';
+      ctx.fillText(state.brand, W - 74, 70);
+    }
+
+    ctx.font = titleFont(46);
+    ctx.fillStyle = t.text;
+    ctx.textAlign = 'left';
+    ctx.fillText(slide.title1 || '', 74, 112);
+
+    drawTitleLine2(74, 174, slide, t, 46, false);
+
+    [74, 560].forEach((px, i) => {
+      const p = (slide.photos || [])[i] || {};
+      drawPhotoBox(imgs[i], px, 274, 446, 446, 24, state.uncropped, t.card);
+
+      ctx.fillStyle = t.card;
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 2;
+      roundRectPath(ctx, px, 752, 446, 356, 22);
+      ctx.fill();
+      ctx.stroke();
+
+      if (p.label) {
+        drawPill(px + 28, 780, p.label, i === 0 ? t.secondary : t.primary, '#fffdfa', 19, 18, 8);
+      }
+
+      ctx.font = titleFont(29);
+      ctx.fillStyle = t.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(p.title || '', px + 28, 844);
+
+      ctx.font = `500 22px Pretendard, sans-serif`;
+      ctx.fillStyle = t.muted;
+      (p.desc || '').split('\n').forEach((line, li) => {
+        ctx.fillText(line, px + 28, 898 + li * 36);
+      });
+    });
+
+    if (slide.bottomNote) {
+      ctx.fillStyle = t.strip;
+      roundRectPath(ctx, 74, 1136, W - 148, 74, 16);
+      ctx.fill();
+      ctx.font = `600 22px Pretendard, sans-serif`;
+      ctx.fillStyle = t.primary;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(slide.bottomNote, W / 2, 1173);
+    }
+
+    drawFooter(slideIdx, total, slide.footerRight, t, false);
+  }
+}
+
+function buildUI() {
+  // Slide strip
+  const strip = document.getElementById('slideStrip');
+  strip.innerHTML = '';
+  state.slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'slide-tab' + (i === state.activeIdx ? ' active' : '');
+    btn.textContent = `${i + 1}장`;
+    btn.onclick = () => {
+      state.activeIdx = i;
+      saveState();
+      buildUI();
+      renderSlide();
+    };
+    strip.appendChild(btn);
+  });
+  const addBtn = document.createElement('button');
+  addBtn.className = 'slide-add';
+  addBtn.textContent = '+ 장 추가';
+  addBtn.onclick = () => {
+    state.slides.push({
+      layout: 'single',
+      topTag: 'NEW POINT',
+      title1: '새 카드 제목을 입력하세요',
+      titleHighlight: '핵심 포인트',
+      title2: ' 강조하기',
+      subtitle: '',
+      bottomNote: '',
+      footerRight: '다음 장 보기 →',
+      photos: [{ src: 'assets/01_couple_santa.jpg', label: '할인가', title: '상품명 입력', desc: '' }],
+      singleTitle: '상품명 입력',
+      singleBadge: '할인 중',
+      bullets: ['✓  첫 번째 특징', '✓  두 번째 특징', '✓  세 번째 특징', '✓  네 번째 특징'],
+      ctaButton: ''
+    });
+    state.activeIdx = state.slides.length - 1;
+    saveState();
+    buildUI();
+    renderSlide();
+  };
+  strip.appendChild(addBtn);
+
+  // Themes
+  const themeGrid = document.getElementById('themeGrid');
+  themeGrid.innerHTML = '';
+  Object.entries(THEMES).forEach(([k, val]) => {
+    const b = document.createElement('button');
+    b.className = 'choice-pill' + (state.theme === k ? ' active' : '');
+    b.innerHTML = `<span class="theme-dot" style="background:${val.primary};"></span><span>${val.name}</span>`;
+    b.onclick = () => {
+      state.theme = k;
+      saveState();
+      buildUI();
+      renderSlide();
+    };
+    themeGrid.appendChild(b);
+  });
+
+  // Fonts
+  const fontGrid = document.getElementById('fontGrid');
+  fontGrid.innerHTML = '';
+  Object.entries(FONTS).forEach(([k, val]) => {
+    const b = document.createElement('button');
+    b.className = 'choice-pill' + ((state.font || 'pretendard') === k ? ' active' : '');
+    b.textContent = val.name;
+    b.onclick = () => {
+      state.font = k;
+      saveState();
+      buildUI();
+      renderSlide();
+    };
+    fontGrid.appendChild(b);
+  });
+
+  const slide = state.slides[state.activeIdx];
+
+  // Layouts
+  const layoutGrid = document.getElementById('layoutGrid');
+  layoutGrid.innerHTML = '';
+  Object.entries(LAYOUTS).forEach(([k, label]) => {
+    const b = document.createElement('button');
+    b.className = 'choice-pill' + (slide.layout === k ? ' active' : '');
+    b.textContent = label;
+    b.onclick = () => {
+      slide.layout = k;
+      if (k === 'grid4' && (!slide.photos || slide.photos.length < 4)) {
+        const defaults = ['assets/01_couple_santa.jpg', 'assets/02_mini_picks.jpg', 'assets/03_rudolph_name.jpg', 'assets/04_baby_jesus.jpg'];
+        slide.photos = [0,1,2,3].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '상품 태그', title: '', desc: '' });
+      } else if (k === 'split2' && (!slide.photos || slide.photos.length < 2)) {
+        const defaults = ['assets/02_mini_picks.jpg', 'assets/03_rudolph_name.jpg'];
+        slide.photos = [0,1].map(idx => (slide.photos && slide.photos[idx]) || { src: defaults[idx], label: '할인가', title: '상품명', desc: '설명을 입력하세요' });
+      } else if (k === 'single' && (!slide.photos || slide.photos.length < 1)) {
+        slide.photos = [{ src: 'assets/01_couple_santa.jpg', label: '', title: '', desc: '' }];
+      }
+      saveState();
+      buildUI();
+      renderSlide();
+    };
+    layoutGrid.appendChild(b);
+  });
+
+  // Base inputs
+  const bind = (id, getVal, setVal) => {
+    const el = document.getElementById(id);
+    el.value = getVal() || '';
+    el.oninput = (e) => {
+      setVal(e.target.value);
+      saveState();
+      renderSlide();
+    };
+  };
+
+  bind('inpBrand', () => state.brand, v => state.brand = v);
+  bind('inpTopTag', () => slide.topTag, v => slide.topTag = v);
+  bind('inpTitle1', () => slide.title1, v => slide.title1 = v);
+  bind('inpTitleHighlight', () => slide.titleHighlight, v => slide.titleHighlight = v);
+  bind('inpTitle2', () => slide.title2, v => slide.title2 = v);
+  bind('inpSubtitle', () => slide.subtitle, v => slide.subtitle = v);
+  bind('inpBottomNote', () => slide.bottomNote, v => slide.bottomNote = v);
+  bind('inpFooterRight', () => slide.footerRight, v => slide.footerRight = v);
+
+  const chk = document.getElementById('chkUncropped');
+  chk.checked = !!state.uncropped;
+  chk.onchange = () => {
+    state.uncropped = chk.checked;
+    saveState();
+    renderSlide();
+  };
+
+  // Dynamic layout fields
+  const dyn = document.getElementById('dynamicFields');
+  dyn.innerHTML = '';
+
+  if (slide.layout === 'grid4') {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.innerHTML = '<span>사진 4장 &amp; 태그</span>';
+    dyn.appendChild(lbl);
+
+    for (let i = 0; i < 4; i++) {
+      const p = slide.photos[i] || { src: '', label: '' };
+      dyn.appendChild(makePhotoSlot(i, `사진 ${i + 1}`, p, { showLabel: true }));
+    }
+  } else if (slide.layout === 'single') {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.innerHTML = '<span>메인 사진 &amp; 상품 박스</span>';
+    dyn.appendChild(lbl);
+
+    dyn.appendChild(makePhotoSlot(0, '메인 상품 사진', slide.photos[0] || { src: '' }, {}));
+
+    const row = document.createElement('div');
+    row.className = 'row-2';
+    row.appendChild(makeInput('상품명', slide.singleTitle, v => slide.singleTitle = v));
+    row.appendChild(makeInput('가격·할인 배지', slide.singleBadge, v => slide.singleBadge = v));
+    dyn.appendChild(row);
+
+    for (let i = 0; i < 4; i++) {
+      dyn.appendChild(makeInput(`체크 포인트 ${i + 1}`, (slide.bullets && slide.bullets[i]) || '', v => {
+        if (!slide.bullets) slide.bullets = ['', '', '', ''];
+        slide.bullets[i] = v;
+      }));
+    }
+  } else if (slide.layout === 'split2') {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.innerHTML = '<span>좌 / 우 비교 상품</span>';
+    dyn.appendChild(lbl);
+
+    for (let i = 0; i < 2; i++) {
+      const p = slide.photos[i] || { src: '', label: '', title: '', desc: '' };
+      dyn.appendChild(makePhotoSlot(i, i === 0 ? '왼쪽 상품' : '오른쪽 상품', p, {
+        showLabel: true, showTitle: true, showDesc: true
+      }));
+    }
+  } else if (slide.layout === 'cta') {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.innerHTML = '<span>마감 안내 리스트 &amp; 버튼</span>';
+    dyn.appendChild(lbl);
+
+    for (let i = 0; i < 4; i++) {
+      dyn.appendChild(makeInput(`포인트 0${i + 1}`, (slide.bullets && slide.bullets[i]) || '', v => {
+        if (!slide.bullets) slide.bullets = ['', '', '', ''];
+        slide.bullets[i] = v;
+      }));
+    }
+    dyn.appendChild(makeInput('버튼 문구', slide.ctaButton, v => slide.ctaButton = v));
+  }
+
+  document.getElementById('btnDeleteSlide').style.display = state.slides.length > 1 ? 'inline-flex' : 'none';
+}
+
+function makeInput(labelText, value, onChange) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  const l = document.createElement('label');
+  l.textContent = labelText;
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.value = value || '';
+  inp.oninput = (e) => {
+    onChange(e.target.value);
+    saveState();
+    renderSlide();
+  };
+  wrap.appendChild(l);
+  wrap.appendChild(inp);
+  return wrap;
+}
+
+function makePhotoSlot(idx, title, photoObj, opts) {
+  const slide = state.slides[state.activeIdx];
+  const box = document.createElement('div');
+  box.className = 'photo-slot';
+
+  const head = document.createElement('div');
+  head.className = 'photo-slot-head';
+  head.innerHTML = `<strong style="font-size:13px;">${title}</strong>`;
+
+  const uploadLbl = document.createElement('label');
+  uploadLbl.className = 'upload-label';
+  uploadLbl.textContent = '사진 바꾸기';
+  const fileInp = document.createElement('input');
+  fileInp.type = 'file';
+  fileInp.accept = 'image/*';
+  fileInp.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (!slide.photos[idx]) slide.photos[idx] = {};
+      slide.photos[idx]._fallbackSrc = slide.photos[idx].src;
+      slide.photos[idx].src = ev.target.result;
+      saveState();
+      buildUI();
+      renderSlide();
+      showToast('사진이 반영되었어요');
+    };
+    reader.readAsDataURL(file);
+  };
+  uploadLbl.appendChild(fileInp);
+  head.appendChild(uploadLbl);
+  box.appendChild(head);
+
+  const row = document.createElement('div');
+  row.className = 'photo-thumb-row';
+  const img = document.createElement('img');
+  img.className = 'photo-thumb';
+  img.src = photoObj.src || 'assets/01_couple_santa.jpg';
+  row.appendChild(img);
+
+  const right = document.createElement('div');
+  right.style.flex = '1';
+
+  if (opts.showLabel) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.placeholder = '태그 (예: 1,500원~)';
+    inp.value = photoObj.label || '';
+    inp.oninput = (e) => {
+      slide.photos[idx].label = e.target.value;
+      saveState();
+      renderSlide();
+    };
+    right.appendChild(inp);
+  }
+  row.appendChild(right);
+  box.appendChild(row);
+
+  if (opts.showTitle) {
+    const f = makeInput('상품명', photoObj.title, v => slide.photos[idx].title = v);
+    f.style.marginTop = '8px';
+    box.appendChild(f);
+  }
+  if (opts.showDesc) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.style.marginBottom = '0';
+    const l = document.createElement('label');
+    l.textContent = '설명 (줄바꿈 가능)';
+    const ta = document.createElement('textarea');
+    ta.value = photoObj.desc || '';
+    ta.oninput = (e) => {
+      slide.photos[idx].desc = e.target.value;
+      saveState();
+      renderSlide();
+    };
+    wrap.appendChild(l);
+    wrap.appendChild(ta);
+    box.appendChild(wrap);
+  }
+  return box;
+}
+
+document.getElementById('btnDeleteSlide').onclick = () => {
+  if (state.slides.length <= 1) return;
+  state.slides.splice(state.activeIdx, 1);
+  if (state.activeIdx >= state.slides.length) state.activeIdx = state.slides.length - 1;
+  saveState();
+  buildUI();
+  renderSlide();
+};
+
+document.getElementById('btnReset').onclick = () => {
+  document.getElementById('resetConfirmBar').classList.add('show');
+};
+document.getElementById('btnResetCancel').onclick = () => {
+  document.getElementById('resetConfirmBar').classList.remove('show');
+};
+document.getElementById('btnResetOk').onclick = () => {
+  document.getElementById('resetConfirmBar').classList.remove('show');
+  state.slides = JSON.parse(JSON.stringify(DEFAULT_SLIDES));
+  state.theme = 'xmas';
+  state.activeIdx = 0;
+  saveState();
+  buildUI();
+  renderSlide();
+  showToast('기본 세트로 복원했어요');
+};
+
+function downloadCanvas(filename) {
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }, 'image/png');
+}
+
+document.getElementById('btnDownloadOne').onclick = () => {
+  const idx = state.activeIdx + 1;
+  downloadCanvas(`yourbam_feed_0${idx}.png`);
+  showToast(`${idx}번 카드 저장 중!`);
+};
+
+document.getElementById('btnDownloadAll').onclick = async () => {
+  const prev = state.activeIdx;
+  for (let i = 0; i < state.slides.length; i++) {
+    await renderSlide(i);
+    await new Promise(res => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `yourbam_feed_0${i + 1}.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+        setTimeout(res, 350);
+      }, 'image/png');
+    });
+  }
+  await renderSlide(prev);
+  showToast(`총 ${state.slides.length}장 저장 완료!`);
+};
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+buildUI();
+async function ensureWebFonts() {
+  if (!document.fonts) return;
+  try {
+    await Promise.all([
+      document.fonts.load('800 20px Pretendard'),
+      document.fonts.load('400 20px "Do Hyeon"'),
+      document.fonts.load('400 20px Jua'),
+      document.fonts.load('700 20px Hahmlet')
+    ]);
+    await document.fonts.ready;
+  } catch (e) { /* 폰트 로드 실패해도 기본 폰트로 계속 진행 */ }
+}
+ensureWebFonts().then(() => renderSlide());
+</script>
+</body>
+</html>
