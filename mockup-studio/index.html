@@ -85,7 +85,12 @@ h1{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-hei
 .wrap{max-width:1320px;margin:0 auto;padding:2px 16px 0}
 .main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 @media(min-width:1000px){ .main{grid-template-columns:352px minmax(0,1fr);gap:20px} }
-.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side{display:contents}
+@media(min-width:1000px){ .side{display:flex;flex-direction:column;gap:14px;min-width:0} }
+/* 모바일: 업로드 → 연출컷 → 저장 순서 */
+#panelUpload{order:1}
+.studio{order:2}
+.side > section:nth-of-type(2){order:3}
 
 /* ── 패널 공통 ── */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:15px}
