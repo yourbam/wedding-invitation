@@ -195,7 +195,7 @@ footer.foot{margin-top:22px;color:var(--ink2);font-size:11.5px;text-align:center
           <span style="font-weight:700;font-size:13.5px">투명 아크릴 막대</span>
           <label class="switch"><input type="checkbox" id="stickOn"><span class="sw"></span></label>
         </div>
-        <p class="hint" style="margin:0">도안(납작한 그림)만 올렸을 때 켜면 케이크에 꽂힌 막대까지 그려져요. 실물 사진을 올리면 끄는 게 자연스러워요.</p>
+        <p class="hint" style="margin:0">도안(납작한 그림)만 올렸을 때 켜면 토퍼가 살짝 떠서 케이크에 꽂힌 막대까지 그려져요. 실물 사진을 올렸으면 끄는 게 자연스러워요.</p>
       </div>
       <div class="btns">
         <button class="primary" id="zipBtn" style="flex:1">8장 ZIP으로 저장</button>
@@ -432,6 +432,7 @@ function drawMockup(ctx, W, H, idx, st){
   var tw = st.scale * W;
   var th = tw * ratio;
   var cx = st.x * W, cy = st.y * H - th / 2;   // y는 토퍼 바닥 기준
+  if(stick) cy -= H * 0.075;                   // 막대가 보이게 살짝 띄움
   var rad = st.rot * Math.PI / 180;
   var h2 = (Math.abs(Math.sin(rad)) * tw + Math.abs(Math.cos(rad)) * th) / 2;
   var shadow = st.shadow;
@@ -439,7 +440,7 @@ function drawMockup(ctx, W, H, idx, st){
 
   // 접지 그림자
   if(shadow > .02){
-    var gy = cy + h2 * .93;
+    var gy = (stick ? bg.surface * H : cy + h2 * .93);
     var rx = Math.max(tw * .52, 10), ry = Math.max(rx * .16, 4);
     var g = ctx.createRadialGradient(cx, gy, 0, cx, gy, rx);
     g.addColorStop(0, "rgba(52,34,20," + (0.30 * shadow).toFixed(3) + ")");
