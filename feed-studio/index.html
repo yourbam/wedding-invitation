@@ -444,6 +444,44 @@
     cursor: pointer;
   }
   .upload-label input { display: none; }
+  .asset-pick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .asset-pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 62px;
+    padding: 4px 2px 5px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 9.5px;
+    line-height: 1.2;
+    cursor: pointer;
+    text-align: center;
+  }
+  .asset-pick img {
+    width: 46px;
+    height: 46px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .asset-pick.sel {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .asset-pick:active { transform: scale(0.96); }
 
   .toast {
     position: fixed;
@@ -665,6 +703,16 @@ const LAYOUTS = {
   cta: '마감·검색 CTA 카드'
 };
 
+const DEFAULT_ASSETS = [
+  { src: 'assets/01_couple_santa.jpg', name: '커플 산타' },
+  { src: 'assets/02_mini_picks.jpg', name: '미니픽 6종' },
+  { src: 'assets/03_rudolph_name.jpg', name: '루돌프 이름표' },
+  { src: 'assets/04_baby_jesus.jpg', name: '아기예수' },
+  { src: 'assets/05_newyear_sheep.jpg', name: '새해 양' },
+  { src: 'assets/06_kinder_santa.jpg', name: '킨더조이 산타·루돌프' },
+  { src: 'assets/07_kinder_church.jpg', name: '킨더조이 예수님' }
+];
+
 const DEFAULT_SLIDES = [
   {
     layout: 'grid4',
@@ -738,7 +786,7 @@ const DEFAULT_SLIDES = [
     title2: ' 맞춤 제작',
     subtitle: '',
     bottomNote: '',
-    footerRight: '주문·대량 납품 안내 →',
+    footerRight: '어린이집·교회 단체 선물 →',
     photos: [
       { src: 'assets/04_baby_jesus.jpg', label: '24% OFF  10,500원', title: '아기예수 성탄 축하 토퍼', desc: '' }
     ],
@@ -751,6 +799,31 @@ const DEFAULT_SLIDES = [
       '✓  2027 새해 해돋이 토퍼도 스토어에서 함께 만나보세요'
     ],
     ctaButton: ''
+  },
+  {
+    layout: 'split2',
+    topTag: 'POINT 04  ·  어린이집·유치원·교회 단체 선물',
+    title1: '이름 하나씩 넣어서',
+    titleHighlight: '한 명도 똑같지 않은',
+    title2: ' 크리스마스 선물',
+    subtitle: '',
+    bottomNote: '킨더조이 초콜릿 미포함 · 준비하신 킨더조이에 끼워 쓰는 토퍼예요',
+    footerRight: '주문·대량 납품 안내 →',
+    photos: [
+      {
+        src: 'assets/06_kinder_santa.jpg',
+        label: '49% OFF · 3,500원',
+        title: '산타·루돌프 이름 토퍼',
+        desc: '킨더조이에 쏙 끼우고 이름만 붙이면\n어린이집·유치원·조카 선물 완성\n산타·루돌프 두 모양, 리본끈까지 동봉'
+      },
+      {
+        src: 'assets/07_kinder_church.jpg',
+        label: '36% OFF · 5,900원',
+        title: '예수님 교회 단체 토퍼',
+        desc: '유치부·아동부·성가대 문구로 맞춤 제작\n성탄 예배 후 나눠 주기 좋은 실속 선물\n교회 단체 주문도 편하게 상담해요'
+      }
+    ],
+    singleTitle: '', singleBadge: '', bullets: ['', '', '', ''], ctaButton: ''
   },
   {
     layout: 'cta',
@@ -773,7 +846,7 @@ const DEFAULT_SLIDES = [
   }
 ];
 
-const LS_KEY_STATE = 'yourbam_feed_studio_v2';
+const LS_KEY_STATE = 'yourbam_feed_studio_v3';
 
 const FONTS = {
   pretendard: { name: '깔끔 고딕 (기본)', family: 'Pretendard, sans-serif', weight: 800 },
@@ -1927,6 +2000,33 @@ function makePhotoSlot(idx, title, photoObj, opts) {
   }
   row.appendChild(right);
   box.appendChild(row);
+
+  // 기본 사진에서 골라 바로 바꾸기 (킨더조이 신상품 포함)
+  const pickRow = document.createElement('div');
+  pickRow.className = 'asset-pick-row';
+  DEFAULT_ASSETS.forEach((a) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'asset-pick' + ((photoObj.src || '') === a.src ? ' sel' : '');
+    const th = document.createElement('img');
+    th.src = a.src;
+    th.alt = a.name;
+    const nm = document.createElement('span');
+    nm.textContent = a.name;
+    b.appendChild(th);
+    b.appendChild(nm);
+    b.onclick = () => {
+      if (!slide.photos[idx]) slide.photos[idx] = {};
+      slide.photos[idx]._fallbackSrc = a.src;
+      slide.photos[idx].src = a.src;
+      saveState();
+      buildUI();
+      renderSlide();
+      showToast(a.name + ' 사진으로 바꿨어요');
+    };
+    pickRow.appendChild(b);
+  });
+  box.appendChild(pickRow);
 
   if (opts.showTitle) {
     const f = makeInput('상품명', photoObj.title, v => slide.photos[idx].title = v);
