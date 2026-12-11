@@ -394,7 +394,7 @@
 
     <div class="preview-actions">
       <button class="btn btn-primary" id="btnDownloadOne">이 장 저장 (PNG)</button>
-      <button class="btn btn-accent2" id="btnDownloadAll">전체 순서대로 저장</button>
+      <button class="btn btn-accent2" id="btnDownloadAll">전체 저장 (ZIP 1개)</button>
     </div>
   </section>
 
@@ -1416,33 +1416,110 @@ function downloadCanvas(filename) {
 }
 
 document.getElementById('btnDownloadOne').onclick = () => {
-  const idx = state.activeIdx + 1;
-  downloadCanvas(`yourbam_feed_0${idx}.png`);
-  showToast(`${idx}번 카드 저장 중!`);
+  const idx = String(state.activeIdx + 1).padStart(2, '0');
+  downloadCanvas(`yourbam_feed_${idx}.png`);
+  showToast(`${state.activeIdx + 1}번 카드 저장 중!`);
 };
+
+// ---- 전체 저장: 브라우저가 여러 파일 자동 다운로드를 막으므로 ZIP 하나로 묶어서 저장 ----
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  files.forEach((f) => {
+    const name = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const size = data.length;
+
+    const lh = new Uint8Array(30 + name.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, name.length, true);
+    lv.setUint16(28, 0, true);
+    lh.set(name, 30);
+    parts.push(lh, data);
+
+    const cd = new Uint8Array(46 + name.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(name, 46);
+    central.push(cd);
+
+    offset += lh.length + size;
+  });
+
+  const centralSize = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 document.getElementById('btnDownloadAll').onclick = async () => {
   const prev = state.activeIdx;
+  const files = [];
+  showToast('카드 준비 중...');
   for (let i = 0; i < state.slides.length; i++) {
     await renderSlide(i);
-    await new Promise(res => {
-      canvas.toBlob((blob) => {
-        if (blob) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `yourbam_feed_0${i + 1}.png`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }
-        setTimeout(res, 350);
-      }, 'image/png');
-    });
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
+    if (!blob) continue;
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    files.push({ name: `yourbam_feed_${String(i + 1).padStart(2, '0')}.png`, data: buf });
   }
   await renderSlide(prev);
-  showToast(`총 ${state.slides.length}장 저장 완료!`);
+  if (!files.length) { showToast('저장할 카드가 없어요'); return; }
+  saveBlob(makeZip(files), `yourbam_feed_${state.slides.length}장.zip`);
+  showToast(`${files.length}장을 ZIP 하나로 저장했어요!`);
 };
 
 function showToast(msg) {
