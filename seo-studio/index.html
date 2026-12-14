@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDFBF7">
+<title>유어밤마켓 SEO & 상세페이지 올인원 스튜디오</title>
+<style>
+:root{
+  --ivory-50:#FDFBF7; --ivory-100:#F8F4EC; --ivory-200:#EFE8D8; --ivory-300:#E2D6BE;
+  --ivory-400:#CBB898; --ivory-500:#B09873; --ivory-600:#8C7A64; --ivory-700:#6B5C4E;
+  --ivory-800:#4A4036; --ivory-900:#2E2721;
+  --gold-500:#C89D42; --gold-600:#A37B28;
+  --pink:#F7E6E8; --peach:#F9EBE0; --sage:#E6EDE8; --blue:#E5EDF5;
+  --card:#FFFFFF; --line:#EFE8D8;
+  --r-lg:18px; --r-md:13px; --r-sm:9px;
+  --sh-sm:0 1px 3px rgba(74,64,54,.06), 0 2px 8px rgba(74,64,54,.04);
+  --sh:0 10px 26px rgba(74,64,54,.08), 0 2px 6px rgba(74,64,54,.04);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 520px at 10% -10%, #FBF3E5 0%, rgba(253,251,247,0) 70%),
+    radial-gradient(720px 480px at 100% 0%, #F9EFE9 0%, rgba(253,251,247,0) 66%),
+    var(--ivory-50);
+  color:var(--ivory-900);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Noto Sans KR",sans-serif;
+  font-size:14.5px;line-height:1.52;min-height:100vh;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+
+/* ── 상단 헤더 ── */
+.top{padding:14px 0 12px;border-bottom:1px solid var(--line);background:rgba(253,251,247,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:50}
+.top-in{max-width:1380px;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.mark{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,var(--gold-500) 0%,var(--ivory-800) 100%);box-shadow:0 4px 12px rgba(74,64,54,.22)}
+.mark svg{width:20px;height:20px}
+.h-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-height:1.2}
+.badge{font-size:10px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px;background:var(--peach);color:var(--ivory-800);border:1px solid var(--ivory-200);white-space:nowrap}
+.sub{margin:2px 0 0;font-size:11.5px;color:var(--ivory-500)}
+
+/* ── 버튼 ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:8px 14px;
+  border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ivory-900);
+  font-size:13px;font-weight:700;transition:.15s background,.15s border-color,.15s transform;white-space:nowrap}
+.btn:hover{background:var(--ivory-100)}
+.btn:active{transform:translateY(1px)}
+.btn.dark{background:var(--ivory-900);border-color:transparent;color:var(--ivory-50);box-shadow:0 6px 16px rgba(46,39,33,.18)}
+.btn.dark:hover{background:var(--ivory-800)}
+.btn.gold{background:linear-gradient(135deg,#D4AF37 0%,#AA7C11 100%);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(170,124,17,.28)}
+.btn.gold:hover{filter:brightness(1.06)}
+.btn.sm{min-height:32px;padding:5px 10px;font-size:12px;border-radius:9px}
+.btn svg{width:14px;height:14px;flex:0 0 auto}
+
+/* ── 레이아웃 ── */
+.main{max-width:1380px;margin:20px auto 0;padding:0 16px;display:grid;grid-template-columns:460px 1fr;gap:22px;align-items:start}
+@media (max-width:1020px){
+  .main{grid-template-columns:1fr;gap:18px}
+}
+
+/* ── 좌측 컨트롤 패널 ── */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:20px;display:flex;flex-direction:column;gap:18px}
+.section-title{font-size:15px;font-weight:800;color:var(--ivory-900);display:flex;align-items:center;gap:7px}
+.section-title span{font-size:16px}
+
+/* 업로드 박스 */
+.dropzone{border:2px dashed var(--ivory-300);border-radius:var(--r-md);background:var(--ivory-100);padding:18px 12px;text-align:center;cursor:pointer;transition:.15s border-color,.15s background;position:relative}
+.dropzone:hover,.dropzone.dragover{border-color:var(--ivory-600);background:var(--peach)}
+.dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dropzone-icon{font-size:28px;margin-bottom:4px}
+.dropzone-txt{font-size:13px;font-weight:700;color:var(--ivory-800)}
+.dropzone-sub{font-size:11px;color:var(--ivory-500);margin-top:2px}
+.preview-wrap{position:relative;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:#000;display:none;margin-top:8px}
+.preview-wrap img{width:100%;max-height:220px;object-fit:contain;background:#222}
+.preview-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700}
+
+/* 입력 필드 그룹 */
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:12.5px;font-weight:800;color:var(--ivory-800);display:flex;align-items:center;justify-content:space-between}
+.field-tip{font-size:11px;font-weight:500;color:var(--gold-600)}
+.field-hint{font-size:11px;color:var(--ivory-500);line-height:1.4}
+.input, .textarea, .select{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  background:var(--ivory-50);color:var(--ivory-900);font-size:13.5px;transition:.15s border-color,.15s box-shadow;outline:none;
+}
+.input:focus, .textarea:focus, .select:focus{border-color:var(--ivory-700);box-shadow:0 0 0 3px rgba(176,152,115,.18);background:#fff}
+.textarea{resize:vertical;min-height:64px;line-height:1.45}
+.textarea.sm{min-height:50px}
+
+/* 프리셋 칩 */
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--ivory-50);color:var(--ivory-800);font-size:11.5px;font-weight:700;transition:.12s all}
+.chip:hover{background:var(--peach);border-color:var(--ivory-300)}
+.chip.active{background:var(--ivory-900);color:#fff;border-color:transparent}
+
+/* 가격 2단 */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* ── 우측 결과 영역 ── */
+.results{display:flex;flex-direction:column;gap:18px}
+.res-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);padding:20px;position:relative}
+.res-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--ivory-100);flex-wrap:wrap;gap:8px}
+.res-title{font-size:15px;font-weight:800;color:var(--ivory-900);display:flex;align-items:center;gap:6px}
+.res-meta{font-size:11.5px;font-weight:600;color:var(--ivory-500)}
+.res-acts{display:flex;align-items:center;gap:6px}
+
+/* 결과 블록 디자인 */
+.text-box{background:var(--ivory-50);border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-all;color:var(--ivory-900)}
+.title-opt{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.title-opt:last-child{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.opt-label{font-size:11px;font-weight:800;color:var(--gold-600);margin-bottom:3px;display:flex;align-items:center;justify-content:space-between}
+.opt-val{font-size:14px;font-weight:700;color:var(--ivory-900)}
+
+/* 태그 칩 그리드 */
+.tags-wrap{display:flex;flex-wrap:wrap;gap:7px}
+.tag-badge{padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--gold-500);color:var(--gold-600);font-size:12.5px;font-weight:800}
+
+/* 토스트 메시지 */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;
+  background:rgba(46,39,33,.94);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);transition:.22s transform,.22s opacity;z-index:9999}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="h-title">
+          <h1>유어밤마켓 SEO & 상세페이지 올인원 스튜디오</h1>
+          <span class="badge">NAVER SEO 100% 매칭</span>
+        </div>
+        <p class="sub">사진 + 옵션만 넣으면 상품명·Page Title·Meta Desc·태그·상세페이지·인스타 7종 자동 추출</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn sm" onclick="copyAllSet()">📋 전체 풀세트 복사</button>
+      <button type="button" class="btn sm dark" onclick="downloadAllTxt()">💾 파일로 다운로드</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <!-- 좌측 입력 패널 -->
+  <aside class="panel">
+    <div class="section-title">
+      <span>📸</span>
+      <span>1. 토퍼 사진 등록 & 테마</span>
+    </div>
+
+    <!-- 드롭존 -->
+    <div class="dropzone" id="dropzone">
+      <input type="file" id="fileInput" accept="image/*">
+      <div class="dropzone-icon">🖼️</div>
+      <div class="dropzone-txt">토퍼 완성 사진 클릭 / 드래그 (Ctrl+V 붙여넣기)</div>
+      <div class="dropzone-sub">스토어 등록용 토퍼 사진을 올려주세요</div>
+    </div>
+    <div class="preview-wrap" id="previewWrap">
+      <img id="previewImg" src="" alt="토퍼 미리보기">
+      <button type="button" class="preview-btn" onclick="clearImage()">삭제</button>
+    </div>
+
+    <!-- 테마 빠른 선택 -->
+    <div class="field">
+      <div class="field-label">
+        <span>빠른 테마 선택</span>
+        <span class="field-tip">클릭 시 자동 설정</span>
+      </div>
+      <div class="presets" id="presetList">
+        <button type="button" class="chip active" data-preset="police">경찰관/여경/순경/경감</button>
+        <button type="button" class="chip" data-preset="grad">졸업/학사모/꽃다발</button>
+        <button type="button" class="chip" data-preset="civil">공무원/월계관/태극</button>
+        <button type="button" class="chip" data-preset="parents">환갑/칠순/팔순 부모님</button>
+        <button type="button" class="chip" data-preset="propose">프로포즈/웨딩/결혼</button>
+        <button type="button" class="chip" data-preset="fire">소방관/시보해제/진급</button>
+        <button type="button" class="chip" data-preset="doctor">의사/레지던트/개원</button>
+        <button type="button" class="chip" data-preset="career">직장인/승진/퇴사</button>
+        <button type="button" class="chip" data-preset="birthday">친구생일/유머/나이</button>
+        <button type="button" class="chip" data-preset="bungeo">붕어빵/매장안내판</button>
+        <button type="button" class="chip" data-preset="custom">✏️ 직접 주제 입력</button>
+      </div>
+    </div>
+
+    <!-- 직접 주제 입력 (custom 선택 시 또는 보조 키워드) -->
+    <div class="field" id="customTopicWrap" style="display:none">
+      <div class="field-label">
+        <span>새 테마 핵심 키워드</span>
+        <span class="field-tip">쉼표로 구분</span>
+      </div>
+      <input type="text" class="input" id="inTopicKeywords" placeholder="예: 간호사, 나이팅게일, 국시합격, 승진, 병원선물">
+    </div>
+
+    <!-- 토퍼 사진 속 글자/이름 -->
+    <div class="field">
+      <div class="field-label">
+        <span>사진 속 문구 / 주인공 이름</span>
+        <span class="field-tip">리본 & 메인 문구</span>
+      </div>
+      <input type="text" class="input" id="inText" value="지한수 순경 / 정숙희 경감님, 공채시험합격축하해 / 명예로운퇴임축하해요" placeholder="예: 지한수 순경, 공채시험합격축하해 / 정숙희 경감님">
+      <div class="field-hint">사진에 보이는 리본 배너 문구, 메인 3줄 문구, 이름을 적어주세요.</div>
+    </div>
+
+    <!-- ⭐️ 사용자가 특별히 요청한: 옵션 변경 가능 칸! -->
+    <div class="field">
+      <div class="field-label" style="color:var(--gold-600)">
+        <span>✨ 옵션 변경 가능 사항 (선택/커스텀)</span>
+        <span class="badge" style="background:#FFF0D4;color:#A37B28;border-color:#F0D090">필수 반영</span>
+      </div>
+      <textarea class="textarea" id="inCustomOptions" placeholder="예: 캐릭터 (남자/여자) 선택 가능
+리본 배너 문구 변경 (이름, 직급, 짧은 인사)
+메인 문구 3줄 변경 (원하는 문장으로 자유 작성)
+포인트 문구 및 컬러 변경 (옐로우/핑크 등)">캐릭터 (남자/여자) 선택 가능
+리본 배너 문구 변경 (이름, 직급, 짧은 인사)
+메인 문구 3줄 변경 (원하는 문장으로 자유 작성)
+포인트 문구 및 컬러 변경 (옐로우/핑크 등)</textarea>
+      <div class="field-hint">고객이 바꿀 수 있는 옵션(캐릭터 선택, 배너 문구, 메인 3줄, 포인트 컬러, 숫자 등)을 적어주세요. 상세페이지와 인스타에 정확히 반영됩니다!</div>
+    </div>
+
+    <!-- 가격 설정 -->
+    <div class="field">
+      <div class="field-label">스마트스토어 판매 가격</div>
+      <div class="grid-2">
+        <div>
+          <span style="font-size:11px;color:var(--ivory-500)">정상가 (원)</span>
+          <input type="text" class="input" id="inPriceRegular" value="13,900">
+        </div>
+        <div>
+          <span style="font-size:11px;color:var(--ivory-500)">할인가 (토스 판매가)</span>
+          <input type="text" class="input" id="inPriceDiscount" value="10,500">
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 사진 자동 분석 (선택) -->
+    <div class="field" style="background:var(--ivory-100);padding:12px;border-radius:12px;border:1px solid var(--ivory-200)">
+      <div class="field-label">
+        <span>🤖 AI 사진 직접 분석 (선택 · Gemini)</span>
+        <span class="field-tip" id="apiKeyStatus">미설정 (기본 SEO 엔진 사용)</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input type="password" class="input" id="inGeminiKey" placeholder="Gemini API 키 입력 (브라우저에만 저장)" style="font-size:12px;padding:7px 10px">
+        <button type="button" class="btn sm" onclick="saveGeminiKey()">저장</button>
+      </div>
+      <div class="field-hint">API 키를 넣으면 사진 속 그림·문구를 AI가 직접 읽고 7가지를 작성해요. 키 없이도 아래 테마·키워드로 바로 생성됩니다.</div>
+    </div>
+
+    <!-- 생성 버튼 -->
+    <button type="button" class="btn gold" id="btnGenerate" style="min-height:46px;font-size:15px;margin-top:4px" onclick="runGenerate()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <span>네이버 SEO & 상세페이지 즉시 생성</span>
+    </button>
+  </aside>
+
+  <!-- 우측 출력 영역 -->
+  <section class="results">
+
+    <!-- 1. 상품명 3안 -->
+    <article class="res-card">
+      <div class="res-head">
+        <div class="res-title">
+          <span>🏷️</span>
+          <span>1. 네이버 SEO 최적화 상품명 (3안)</span>
+        </div>
+        <div class="res-meta">네이버 쇼핑 검색 알고리즘 기준 (50자 이내, 구매 의도 집약)</div>
+      </div>
+      <div class="text-box" id="outTitles"></div>
+    </article>
+
+    <!-- 2. Page Title & Meta Description -->
+    <article class="res-card">
+      <div class="res-head">
+        <div class="res-title">
+          <span>🌐</span>
+          <span>2. Page Title & Meta Description (카페24 / 검색엔진)</span>
+        </div>
+        <div class="res-acts">
+          <button type="button" class="btn sm" onclick="copyText('outSeoMeta')">📋 복사</button>
+        </div>
+      </div>
+      <div class="text-box" id="outSeoMeta"></div>
+    </article>
+
+    <!-- 3. 스마트스토어 검색태그 10개 -->
+    <article class="res-card">
+      <div class="res-head">
+        <div class="res-title">
+          <span>🔍</span>
+          <span>3. 스마트스토어 검색태그 10개 (태그사전 실측 검증)</span>
+        </div>
+        <div class="res-acts">
+          <button type="button" class="btn sm" onclick="copyTagsComma()">쉼표(,) 복사</button>
+          <button type="button" class="btn sm" onclick="copyTagsSpace()">공백 복사</button>
+        </div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div class="tags-wrap" id="outTagsChips"></div>
+      </div>
+      <div class="text-box" id="outTagsText" style="font-size:12.5px;color:var(--ivory-700)"></div>
+      <div style="font-size:11px;color:var(--gold-600);margin-top:8px">※ 태그사전 금칙어(카테고리명 `케이크토퍼`, `토퍼`, `답례품` 등)는 제외되고 실제 구매자가 검색하는 초록불 [등록됨] 키워드로 구성됩니다.</div>
+    </article>
+
+    <!-- 4. 스마트스토어 상세페이지 글 5단계 -->
+    <article class="res-card">
+      <div class="res-head">
+        <div class="res-title">
+          <span>📄</span>
+          <span>4. 스마트스토어 상세페이지 5단계 전문</span>
+        </div>
+        <div class="res-acts">
+          <button type="button" class="btn sm" onclick="copyText('outDetail')">📋 텍스트 복사</button>
+          <button type="button" class="btn sm dark" onclick="copyHtmlDetail()">🌐 HTML 복사</button>
+        </div>
+      </div>
+      <div class="text-box" id="outDetail" style="max-height:480px;overflow-y:auto"></div>
+    </article>
+
+    <!-- 5. 인스타그램 상세글 & 30개 해시태그 -->
+    <article class="res-card">
+      <div class="res-head">
+        <div class="res-title">
+          <span>📸</span>
+          <span>5. 인스타그램 피드 게시글 & 해시태그 (30개)</span>
+        </div>
+        <div class="res-acts">
+          <button type="button" class="btn sm" onclick="copyText('outInsta')">📋 게시글 전체 복사</button>
+          <button type="button" class="btn sm" onclick="copyInstaHashtags()">#️⃣ 해시태그만 복사</button>
+        </div>
+      </div>
+      <div class="text-box" id="outInsta" style="max-height:400px;overflow-y:auto"></div>
+    </article>
+
+  </section>
+</main>
+
+<div class="toast" id="toast">복사되었습니다!</div>
+
+<script>
+// ── 사전 정의된 테마별 데이터베이스 ──
+const PRESETS = {
+  police: {
+    category: '경찰관/순경/경감',
+    cateNo: 62,
+    titles: [
+      '경찰 케이크토퍼 주문제작 순경 경감 합격 승진 퇴임 선물 캐릭터 자유문구',
+      '경찰관 케이크토퍼 공채 임용 축하 승진 퇴직 정년퇴임 기념 맞춤문구',
+      '경찰 토퍼 순경 경장 경위 경감 시험합격 진급 명예퇴임 케이크 장식 선물'
+    ],
+    pageTitle: '경찰 케이크토퍼 맞춤제작 순경 경감 합격 승진 퇴임 선물 | 유어밤마켓',
+    metaDesc: '유어밤마켓 경찰 케이크토퍼! 공채 시험 합격부터 승진, 명예로운 정년퇴임까지. 남녀 경찰 캐릭터와 맞춤 배너·메인 문구로 특별한 축하의 순간을 선물하세요.',
+    tags: ['경찰관선물', '승진선물', '합격선물', '퇴직선물', '퇴임선물', '기념일선물', '생일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#경찰관선물', '#승진선물', '#합격선물', '#퇴직선물', '#퇴임선물', '#기념일선물', '#생일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '👮 대한민국을 지키는 당신을 축하할 차례',
+    introBody: `밤낮없이 누군가의 안전을 지켜온 사람에게
+특별한 축하를 건네야 하는 날이 있어요.
+
+길었던 공채 시험을 마치고 첫 제복을 입는 날,
+어깨 위 새로운 계급장을 달고 동료들과 마주하는 날,
+그리고 오랜 세월 묵묵히 자리를 지킨 뒤
+명예롭게 마지막 인사를 나누는 퇴임의 날까지요.💐
+
+평소엔 쑥스러워 차마 전하지 못했던
+존경과 고마움의 마음을 케이크 위에 예쁘게 얹어보세요.
+
+케이크 상자를 여는 순간
+누가 이 축하를 준비했는지 둘러보게 되는
+자랑스럽고 따뜻한 선물이 되어드릴게요 🎂`,
+    detailShape: `경례하는 든든한 경찰관 캐릭터(남/여)와
+권총, 수갑, 참수리 배지, 무궁화 태극 디테일을
+단색 시트지로 하나하나 섬세하게 레이어링해 제작해요.
+
+리본 배너와 아래 3줄 문구는 원하시는 내용으로
+자유롭게 변경하실 수 있어 세상에 단 하나뿐인
+특별한 맞춤 토퍼가 완성됩니다 🎀`,
+    targets: [
+      { t: '🎉 경찰 공채 시험 합격 & 중경 졸업', d: '피땀 흘려 이뤄낸 합격의 순간! 첫 발령과 임용을 가족, 연인이 함께 축하해 주세요.' },
+      { t: '⭐ 순경·경장·경위·경감 승진 & 진급', d: '동료들이 케이크 위에서 새 직급을 먼저 불러주세요. 함께 일해온 시간이 더욱 빛나요.' },
+      { t: '🌷 명예로운 정년퇴임 & 퇴직 기념', d: '수십 년 동안 나라와 시민을 지킨 숭고한 헌신에 가장 따뜻한 꽃길 인사를 전해보세요.' },
+      { t: '🎁 경찰관 남친·여친·가족 생일 선물', d: '야간근무로 고생하는 경찰 가족에게 힘이 되는 감동과 위트 있는 한마디를 선물하세요.' }
+    ],
+    instaHook: `🚨 비상! 세상에서 제일 멋진 경찰관 출동 완료! 👮‍♂️👮‍♀️\n공채 합격부터 승진, 감동의 명예퇴임까지-`,
+    instaBody: `밤낮없이 대한민국을 든든하게 지켜주는\n소중한 경찰관을 위한 오리지널 커스텀 토퍼입니다 🤍\n\n각 잡힌 제복과 경례 포즈, 귀여운 수갑 디테일까지!\n리본 배너와 메인 3줄 문구는 원하시는 내용으로\n모두 1:1 맞춤 제작해 드려요 ✨\n\n📌 주문 및 맞춤 상담: 프로필 링크 유어밤마켓\n※ 카페·베이커리 사장님 대량 납품 및 제휴 문의도 언제든 환영합니다 :)`,
+    instaTags: ['#경찰관', '#경찰공무원', '#경찰합격', '#경찰승진', '#경찰퇴임', '#중경졸업', '#중앙경찰학교', '#순경', '#경장', '#경위', '#경감', '#경찰의날', '#경찰선물', '#공채합격', '#승진축하', '#퇴임선물', '#정년퇴임', '#기념일케이크', '#레터링토퍼', '#주문제작토퍼', '#맞춤토퍼', '#케이크토퍼', '#토퍼주문제작', '#유어밤마켓', '#케이크장식', '#파티용품', '#케이크픽', '#축하선물', '#남친선물', '#특별한선물']
+  },
+  grad: {
+    category: '졸업/학사모/꽃다발',
+    cateNo: 62,
+    titles: [
+      '졸업 축하 케이크토퍼 남자 여자 캐릭터 학사모 꽃다발 맞춤 주문제작',
+      '졸업식 케이크토퍼 초중고 대학교 졸업 축하 꽃다발 토퍼 레터링 맞춤문구',
+      '학사모 졸업 케이크토퍼 졸업선물 꽃다발 장식 캐릭터 맞춤제작 케이크픽'
+    ],
+    pageTitle: '졸업 축하 케이크토퍼 학사모 꽃다발 캐릭터 맞춤 주문제작 | 유어밤마켓',
+    metaDesc: '새로운 시작을 응원하는 졸업 축하 케이크토퍼! 귀여운 학사모 캐릭터와 꽃다발 장식, 맞춤 문구로 꽃길만 걸을 졸업생에게 특별한 하루를 선물하세요.',
+    tags: ['졸업선물', '졸업식꽃다발', '입학선물', '축하선물', '기념일선물', '생일선물', '케이크픽', '토퍼제작', '꽃다발토퍼', '홈파티용품'],
+    tagChips: ['#졸업선물', '#졸업식꽃다발', '#입학선물', '#축하선물', '#기념일선물', '#생일선물', '#케이크픽', '#토퍼제작', '#꽃다발토퍼', '#홈파티용품'],
+    introHeadline: '🎓 마지막 교실을 나오는 너에게',
+    introBody: `가방이 몸만 하던 첫 등교 날이 엊그제 같은데,
+어느새 졸업장을 두 손으로 받아 드는 날이 왔어요.
+
+졸업식장에 들어가면 해주고 싶은 말이 많다가도,
+아이랑 눈이 마주치면 “수고했어” 한마디가 먼저 나올지도 몰라요.
+그 짧은 축하를 그냥 흘려보내기 아쉽다면,
+케이크나 꽃다발에 아이를 부르는 다정한 말을 담아보세요. 🤍`,
+    detailShape: `단정한 학사모를 쓴 남/여 캐릭터와 화사한 꽃다발,
+하트 장식과 리본 배너를 섬세하게 커팅해 제작합니다.`,
+    targets: [
+      { t: '🎓 초·중·고등학교 & 대학교 졸업식', d: '빛나는 졸업장을 안은 우리 아이, 친구에게 평생 남을 사진을 선물해 보세요.' },
+      { t: '💐 꽃다발에 함께 꽂는 미니 포인트', d: '평범한 꽃다발에 이름이 들어간 토퍼를 꽂으면 훨씬 더 감동적인 선물이 됩니다.' }
+    ],
+    instaHook: `🎓 빛나는 너의 졸업을 축하해! 💐\n새로운 출발선에 선 너에게 전하는 다정한 한마디-`,
+    instaBody: `마지막 교실을 나서는 소중한 가족, 친구에게\n잊지 못할 응원의 메시지를 선물하세요 🤍\n\n📌 프로필 링크에서 바로 주문 가능합니다.`,
+    instaTags: ['#졸업', '#졸업식', '#졸업선물', '#졸업식꽃다발', '#학사모', '#졸업축하', '#대학교졸업', '#고등학교졸업', '#초등학교졸업', '#유치원졸업', '#꽃다발토퍼', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#졸업파티', '#축하선물', '#기념일케이크', '#맞춤문구', '#주문제작선물', '#꽃길만걷자', '#졸업스타그램', '#기념일선물', '#케이크장식', '#케이크픽', '#수고했어', '#새출발', '#첫걸음', '#입학선물', '#딸선물', '#아들선물']
+  },
+  civil: {
+    category: '공무원/월계관/태극',
+    cateNo: 62,
+    titles: [
+      '공무원 축하 케이크토퍼 월계관 태극 문양 기념 행사 승진 합격 생신 맞춤문구',
+      '공무원 공무직 합격 승진 임용 진급 선물 토퍼 태극 월계관 주문제작',
+      '공직자 기념 토퍼 월계관 무궁화 태극 정년퇴직 퇴임식 생신선물 케이크픽'
+    ],
+    pageTitle: '공무원 축하 케이크토퍼 월계관 태극 문양 승진 합격 선물 | 유어밤마켓',
+    metaDesc: '공무원·공직에 계신 분을 위한 품격 있는 케이크토퍼! 태극 문양과 금빛 월계관, 분홍 무궁화로 합격·승진·정년퇴임식 자리를 환하게 빛내드립니다.',
+    tags: ['공무원선물', '승진선물', '합격선물', '퇴임선물', '기념일선물', '부모님생신선물', '생일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#공무원선물', '#승진선물', '#합격선물', '#퇴임선물', '#기념일선물', '#부모님생신선물', '#생일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '💛 오늘은 우리가 당신을 축하할 차례',
+    introBody: `새 직급을 동료들이 처음 불러주는 날도,
+한 자리를 오래 지킨 분에게 마지막 인사를 건네는 날도 있어요.
+평소엔 쑥스러워서 삼켰던 말을 그런 날만큼은 제대로 전하고 싶어지잖아요💐`,
+    detailShape: `빨강과 파랑이 맞물린 태극 문양을 금빛 월계관이 감싸고,
+바깥쪽에는 분홍 무궁화를 더해 공직의 단정함과 선물의 화사함을 동시에 살렸어요.`,
+    targets: [
+      { t: '🎉 공무원 임용 & 합격 축하', d: '오랜 시간 묵묵히 책상을 지킨 소중한 사람에게 전하는 가장 벅찬 축하' },
+      { t: '⭐ 공직 승진 & 영예로운 진급', d: '사무실에서는 아직 낯선 새 직급을 케이크 위에서 동료들이 먼저 불러주세요.' },
+      { t: '🌷 정년퇴임 & 명예퇴직 기념식', d: '국가와 국민을 위해 헌신해 온 분께 전하는 깊은 감사와 존경의 마음' }
+    ],
+    instaHook: `🌺 단정한 태극과 금빛 월계관, 당신의 영광을 축하합니다 💛\n공무원 합격·승진·퇴임식을 위한 프리미엄 토퍼-`,
+    instaBody: `소중한 공직자의 새로운 시작과 빛나는 순간을\n유어밤마켓 맞춤 토퍼로 기념해 보세요 🤍\n\n📌 프로필 링크에서 맞춤 주문 가능`,
+    instaTags: ['#공무원', '#공무원합격', '#공무원승진', '#공무원퇴임', '#임용축하', '#승진축하', '#퇴임식', '#정년퇴임', '#명예퇴직', '#월계관토퍼', '#태극문양', '#무궁화', '#공직자선물', '#기념일케이크', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#축하선물', '#주문제작토퍼', '#맞춤토퍼', '#선물추천', '#가족선물', '#동료선물', '#케이크장식', '#케이크픽', '#특별한선물', '#파티용품', '#합격선물', '#승진선물', '#퇴임선물']
+  },
+  parents: {
+    category: '환갑/칠순/팔순 부모님',
+    cateNo: 60,
+    titles: [
+      '환갑토퍼 칠순 팔순 부모님 생신 엄마 아빠 캐릭터 숫자 자유문구 케이크토퍼 주문제작',
+      '부모님 생신 케이크토퍼 환갑 칠순 팔순 회갑 생일파티 엄마 아빠 맞춤문구',
+      '칠순 환갑 토퍼 엄마 아빠 숫자 캐릭터 생신선물 케이크 장식 주문제작'
+    ],
+    pageTitle: '환갑 칠순 팔순 부모님 생신 엄마 아빠 캐릭터 케이크토퍼 | 유어밤마켓',
+    metaDesc: '인생은 지금부터! 엄마 아빠의 환갑·칠순·팔순 생신을 귀여운 캐릭터와 맞춤 숫자, 감동 문구 토퍼로 특별하고 유쾌하게 축하해 드리세요.',
+    tags: ['부모님생신선물', '엄마생신선물', '아빠생신선물', '환갑선물', '칠순선물', '기념일선물', '생일선물', '용돈박스', '토퍼제작', '케이크픽'],
+    tagChips: ['#부모님생신선물', '#엄마생신선물', '#아빠생신선물', '#환갑선물', '#칠순선물', '#기념일선물', '#생일선물', '#용돈박스', '#토퍼제작', '#케이크픽'],
+    introHeadline: '💗 나이는 숫자일 뿐, 우리 엄마 아빠는 오늘도 청춘!',
+    introBody: `어릴 적에는 내 생일을 누구보다 설레는 마음으로 준비해 주셨던 부모님,
+이제는 우리가 부모님의 특별한 하루를 준비할 차례예요.
+숫자 아래 적힌 다정한 말 한마디로 가족 모임의 분위기가 한층 더 화기애애해집니다 🎂`,
+    detailShape: `큼직한 나이 숫자(60, 70, 80 등) 위 귀여운 엄마/아빠 캐릭터와
+하트 장식, 리본 배너를 조합한 유어밤 베스트 디자인입니다.`,
+    targets: [
+      { t: '🎂 환갑(60)·칠순(70)·팔순(80) 가족 잔치', d: '식당이나 집에서 여는 생신 파티 케이크에 꽂아 부모님을 활짝 웃게 해드리세요.' },
+      { t: '💵 떡케이크 & 용돈박스 연출', d: '앙금 떡케이크나 머니건, 용돈박스 위에 얹어 사진 찍기 가장 좋은 크기예요.' }
+    ],
+    instaHook: `💗 엄마 아빠의 빛나는 청춘을 축하드려요! 🎂\n환갑·칠순·팔순 생신 파티의 확실한 주인공 만들기-`,
+    instaBody: `세상에서 가장 사랑하는 부모님을 위한\n귀여운 맞춤 숫자 토퍼입니다 🤍\n\n📌 프로필 링크에서 맞춤 주문 가능`,
+    instaTags: ['#환갑', '#칠순', '#팔순', '#부모님생신', '#엄마생신', '#아빠생신', '#환갑선물', '#칠순선물', '#팔순선물', '#환갑토퍼', '#칠순토퍼', '#팔순토퍼', '#부모님선물', '#생신케이크', '#떡케이크토퍼', '#용돈토퍼', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#인생은60부터', '#인생은70부터', '#가족모임', '#생일파티', '#케이크장식', '#맞춤토퍼', '#효도선물', '#케이크픽', '#생신축하', '#환갑잔치', '#칠순잔치']
+  },
+  propose: {
+    category: '프로포즈/웨딩/결혼',
+    cateNo: 64,
+    titles: [
+      '프로포즈 케이크토퍼 맞춤 문구 청혼 시계 꽃다발 이벤트',
+      '프로포즈 토퍼 다이아 반지 청혼 이벤트 웨딩 스냅 소품 케이크토퍼 맞춤문구 주문제작',
+      '결혼 프로포즈 토퍼 답프로포즈 청혼선물 서프라이즈 파티 레터링 케이크픽'
+    ],
+    pageTitle: '프로포즈 케이크토퍼 다이아 반지 시계 청혼 이벤트 맞춤제작 | 유어밤마켓',
+    metaDesc: '평생을 함께할 약속의 순간! 다이아 반지와 시계, 맞춤 청혼 문구로 세상에서 가장 로맨틱한 서프라이즈 프로포즈 이벤트를 완성해 보세요.',
+    tags: ['프로포즈선물', '결혼선물', '웨딩스냅', '기념일선물', '여자친구선물', '남자친구선물', '생일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#프로포즈선물', '#결혼선물', '#웨딩스냅', '#기념일선물', '#여자친구선물', '#남자친구선물', '#생일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '💍 함께 맞이할 내일이 하나 더 생기는 날',
+    introBody: `좋은 일이 생겼을 때 제일 먼저 연락하고 싶은 사람,
+별일 없는 하루에도 문득 얼굴이 보고 싶은 사람.
+그 사람과 보낸 시간을 하나씩 떠올리다 보면 앞으로의 일상도 같이 보내고 싶다는 마음이 들어요.
+그 마음을 전하기로 한 날, 작은 케이크 위에 떨리는 고백을 얹어보세요 🤍`,
+    detailShape: `영롱한 다이아몬드 반지(또는 명품 시계 박스)와 꽃다발,
+우아한 필기체 레터링과 리본 배너를 100% 섬세한 시트지로 완성합니다.`,
+    targets: [
+      { t: '💍 호텔 & 홈 서프라이즈 프로포즈', d: '조명과 꽃, 케이크가 준비된 공간에 이름이 적힌 토퍼 하나로 감동을 배로 만들어보세요.' },
+      { t: '⌚ 남자친구 답프로포즈 (시계 이벤트)', d: '고마운 그 마음에 보답하는 멋진 답프로포즈 자리에 시계 토퍼로 센스를 더하세요.' }
+    ],
+    instaHook: `💍 나의 모든 내일을 너와 함께하고 싶어 🤍\n단 한 번뿐인 순간을 영원히 기억되게 만드는 프로포즈 토퍼-`,
+    instaBody: `서프라이즈 청혼과 감동의 답프로포즈를 위한\n로맨틱 커스텀 토퍼입니다 ✨\n\n📌 프로필 링크에서 맞춤 주문 가능`,
+    instaTags: ['#프로포즈', '#청혼', '#답프로포즈', '#프로포즈이벤트', '#호텔프로포즈', '#프로포즈선물', '#결혼준비', '#웨딩스냅', '#결혼기념일', '#웨딩토퍼', '#프로포즈토퍼', '#다이아반지', '#시계선물', '#서프라이즈', '#결혼해줄래', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#예신', '#예랑', '#커플스타그램', '#럽스타그램', '#케이크장식', '#케이크픽', '#맞춤토퍼', '#특별한선물', '#여친선물', '#남친선물', '#감동선물', '#기념일케이크']
+  },
+  fire: {
+    category: '소방관/시보해제/진급',
+    cateNo: 62,
+    titles: [
+      '소방관 케이크토퍼 소방공무원 합격 시보해제 진급 생일 축하 선물 자유문구',
+      '소방관 합격 진급 토퍼 소방공무원 임용 퇴임 생일 기념일 맞춤문구',
+      '소방차 케이크토퍼 소방관 시보해제 승진선물 남녀 캐릭터 맞춤 주문제작'
+    ],
+    pageTitle: '소방관 케이크토퍼 소방공무원 합격 시보해제 진급 선물 | 유어밤마켓',
+    metaDesc: '우리 곁의 히어로 소방관을 위한 맞춤 케이크토퍼! 합격·임용·시보해제·진급·생일 축하까지 남녀 캐릭터와 자유문구로 특별한 하루를 응원하세요.',
+    tags: ['소방관선물', '승진선물', '합격선물', '축하선물', '기념일선물', '생일선물', '남자친구선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#소방관선물', '#승진선물', '#합격선물', '#축하선물', '#기념일선물', '#생일선물', '#남자친구선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '🚒 우리 곁의 히어로를 위해 준비했어요',
+    introBody: `누군가에게는 평범한 하루지만
+누군가에게는 오랜 꿈이 이루어지는 특별한 날.
+뜨거운 열정으로 자신의 길을 걸어가는 소중한 소방관을 위해
+유어밤마켓이 작은 축하 선물을 준비했어요 💕
+
+힘들었던 수험과 시보 기간을 무사히 마친 날에도,
+동료들과 함께 진급을 기뻐하는 날에도
+케이크 위 한 마디가 큰 힘이 되어줄 거예요 🎂`,
+    detailShape: `방화복과 헬멧을 쓴 귀여운 소방관 캐릭터(남/여)와
+리본 배너, 하단 3줄 문구를 단색 시트지로 정교하게 레이어링해 제작합니다.`,
+    targets: [
+      { t: '🎉 소방공무원 임용 & 시보해제 축하', d: '험난한 과정을 이겨낸 자랑스러운 소방관에게 잊지 못할 첫 기념일을 선물하세요.' },
+      { t: '⭐ 소방교·소방장·소방위 승진 & 진급', d: '묵묵히 현장을 지켜온 노고에 동료와 가족의 마음을 담아 축하를 건네보세요.' }
+    ],
+    instaHook: `🚒 우리 곁의 든든한 영웅, 소방관 출동! 🔥\n임용부터 시보해제, 진급, 생일 축하까지 한 번에-`,
+    instaBody: `뜨거운 사명감으로 현장을 지키는 소중한 소방관을 위한\n맞춤 케이크토퍼입니다 🤍\n\n남녀 캐릭터 선택과 리본·메인 문구 모두 자유 변경 가능해요!\n📌 프로필 링크 유어밤마켓에서 주문하세요.`,
+    instaTags: ['#소방관', '#소방공무원', '#소방관합격', '#시보해제', '#소방관진급', '#소방관승진', '#소방관선물', '#소방서', '#119', '#구조대', '#구급대', '#소방학교', '#중앙소방학교', '#합격축하', '#승진선물', '#남친선물', '#여친선물', '#기념일케이크', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#맞춤토퍼', '#주문제작토퍼', '#케이크장식', '#케이크픽', '#파티용품', '#축하선물', '#생일선물', '#특별한선물', '#히어로']
+  },
+  doctor: {
+    category: '의사/레지던트/개원',
+    cateNo: 62,
+    titles: [
+      '의사 케이크토퍼 주문제작 레지던트 의대 합격 병원 개원 생일 축하 선물',
+      '병원 개원 축하 케이크토퍼 의사 전문의 합격 졸업 진급 맞춤문구',
+      '의사 가운 청진기 케이크토퍼 의대생 본과 합격 수료 축하 케이크픽'
+    ],
+    pageTitle: '의사 케이크토퍼 레지던트 의대 합격 병원 개원 축하 선물 | 유어밤마켓',
+    metaDesc: '의대 합격, 국시 통과, 레지던트 수료, 병원 개원 축하까지! 하얀 가운과 청진기 디테일이 살아있는 유어밤마켓 맞춤 의사 케이크토퍼를 만나보세요.',
+    tags: ['개원선물', '합격선물', '의사선물', '병원개원선물', '축하선물', '기념일선물', '생일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#개원선물', '#합격선물', '#의사선물', '#병원개원선물', '#축하선물', '#기념일선물', '#생일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '🩺 당신의 특별한 오늘을 축하해요!',
+    introBody: `누군가의 꿈을 이루기까지 얼마나 많은 노력과 시간이 필요했을까요?
+늦은 밤까지 책상 앞을 지켰던 날들, 쉽지 않은 당직과 수련의 시간들.
+그 모든 과정을 곁에서 지켜본 가족과 지인의 마음을 담아
+유어밤마켓이 정성껏 준비했어요 🤍`,
+    detailShape: `하얀 의사 가운과 청진기 포인트가 살아있는 캐릭터(남/여)와
+원하시는 이름·직함·축하 문구를 배너와 하단에 맞춤으로 담아드립니다.`,
+    targets: [
+      { t: '🎓 의대 합격 & 의사 국가고시 통과', d: '긴 수험과 공부 끝에 값진 결실을 맺은 날, 케이크 위에 자랑스러운 이름을 새겨주세요.' },
+      { t: '🏥 병원·의원·한의원·치과 개원 축하', d: '새로운 출발을 앞둔 원장님께 개업 화분 대신 센스 있는 케이크 토퍼를 선물해 보세요.' }
+    ],
+    instaHook: `🩺 하얀 가운의 주인공을 위한 특별한 축하! 🏥\n의대·국시 합격부터 레지던트 수료, 병원 개원 축하까지-`,
+    instaBody: `오랜 노력 끝에 빛나는 순간을 맞이한 의사 선생님을 위한\n맞춤 케이크토퍼입니다 ✨\n\n📌 프로필 링크 유어밤마켓에서 바로 제작해 보세요.`,
+    instaTags: ['#의사', '#의대합격', '#의사고시', '#국시합격', '#레지던트', '#인턴', '#전공의', '#전문의', '#개원선물', '#병원개원', '#개원축하', '#의사선물', '#원장님선물', '#치과개원', '#한의원개원', '#의대생', '#졸업선물', '#합격선물', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#맞춤토퍼', '#주문제작토퍼', '#케이크장식', '#케이크픽', '#기념일케이크', '#축하선물', '#파티용품', '#감동선물', '#선물추천']
+  },
+  career: {
+    category: '직장인/승진/퇴사',
+    cateNo: 62,
+    titles: [
+      '회사 직장인 캐릭터 기념 축하 토퍼 남녀 승진 퇴직 퇴사 입사 주문제작',
+      '퇴사 케이크토퍼 승진 축하 회사 동료 입사 영전 정년퇴직 맞춤문구',
+      '직장인 승진 퇴사 토퍼 캐릭터 축하 선물 케이크 장식 레터링 주문제작'
+    ],
+    pageTitle: '직장인 승진 퇴사 입사 축하 캐릭터 케이크토퍼 주문제작 | 유어밤마켓',
+    metaDesc: '입사의 설렘, 승진의 기쁨, 유쾌하고 따뜻한 퇴사 응원까지! 남녀 직장인 캐릭터와 재치 있는 맞춤 문구로 동료에게 잊지 못할 하루를 선물하세요.',
+    tags: ['승진선물', '퇴사선물', '퇴직선물', '입사선물', '직장인선물', '축하선물', '생일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#승진선물', '#퇴사선물', '#퇴직선물', '#입사선물', '#직장인선물', '#축하선물', '#생일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '💼 매일 치열하게 달려온 오늘의 주인공에게',
+    introBody: `매일 바쁘게 일하고 묵묵히 자기 자리를 지켜온 사람에게
+축하받아 마땅한 순간이 찾아왔을 때,
+승진의 기쁨도, 입사의 설렘도, 퇴사의 새로운 시작도
+평범하지 않게 기억될 수 있도록 준비했어요 :) 💛`,
+    detailShape: `깔끔한 오피스룩의 남/여 캐릭터와
+원하시는 직급·이름·센스 있는 축하 문구를 조화롭게 커팅해 드립니다.`,
+    targets: [
+      { t: '⭐ 대리·과장·차장·부장 승진 & 진급', d: '함께 고생한 팀원과 선후배의 승진을 유쾌하고 멋지게 축하해 주세요.' },
+      { t: '✈️ 퇴사 & 이직 응원 파티', d: '“고생 많았어, 꽃길만 걸어!” 아쉬움과 응원을 담은 센스 만점 송별회 소품이에요.' }
+    ],
+    instaHook: `💼 입사·승진·퇴사까지 직장인의 모든 순간! ✨\n센스 있는 동료가 준비하는 오피스 맞춤 토퍼-`,
+    instaBody: `열심히 일한 우리 팀원, 친구, 가족을 위한\n커스텀 직장인 토퍼입니다 🤍\n\n📌 프로필 링크 유어밤마켓에서 문구 변경해 보세요!`,
+    instaTags: ['#승진', '#승진선물', '#승진축하', '#퇴사', '#퇴사선물', '#퇴사파티', '#퇴사기념', '#이직선물', '#입사선물', '#신입사원', '#직장인', '#직장인스타그램', '#송별회', '#회사동료선물', '#정년퇴직', '#퇴직선물', '#진급선물', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#맞춤토퍼', '#주문제작토퍼', '#케이크장식', '#케이크픽', '#축하선물', '#파티소품', '#기념일케이크', '#센스있는선물', '#유머토퍼', '#응원선물']
+  },
+  birthday: {
+    category: '친구생일/유머/나이',
+    cateNo: 59,
+    titles: [
+      '웃긴 친구 생일 케이크 토퍼 나이변경 레터링 주문제작 서프라이즈',
+      '유머 생일 케이크토퍼 20대 30대 40대 숫자 문구변경 친구 파티용품',
+      '생일 축하 웃긴 토퍼 나이 커스텀 친구 생일선물 서프라이즈 케이크픽'
+    ],
+    pageTitle: '웃긴 친구 생일 케이크토퍼 나이 문구변경 서프라이즈 | 유어밤마켓',
+    metaDesc: '평범한 생일 토퍼는 이제 그만! 원하는 나이와 웃긴 멘트로 자유롭게 바꾸는 유어밤마켓 서프라이즈 유머 생일 케이크토퍼로 파티 분위기를 띄워보세요.',
+    tags: ['생일선물', '친구생일선물', '센스있는선물', '친구선물', '생일축하', '생일파티', '기념일선물', '케이크픽', '토퍼제작', '홈파티용품'],
+    tagChips: ['#생일선물', '#친구생일선물', '#센스있는선물', '#친구선물', '#생일축하', '#생일파티', '#기념일선물', '#케이크픽', '#토퍼제작', '#홈파티용품'],
+    introHeadline: '🚨 긴급 속보! 오늘 생일 현장에서 유쾌한 사건 발생!',
+    introBody: `올해도 어김없이 찾아온 친구의 생일!
+뻔한 “생일 축하해” 대신 케이크를 꺼내자마자
+다 같이 빵 터지는 유쾌한 순간을 선물해 보세요 🤣🎉`,
+    detailShape: `개성 있는 캐릭터와 원하시는 나이 숫자,
+재치 있는 맞춤 문구를 원하는 컬러 조합으로 깔끔하게 제작해 드립니다.`,
+    targets: [
+      { t: '🎂 20대·30대·40대 찐친 생일파티', d: '매년 돌아오는 생일파티, 인증샷 찍을 때 웃음이 끊이지 않는 핵심 아이템이에요.' },
+      { t: '🥂 브라이덜샤워·연말·홈파티', d: '친구들끼리 모이는 자리에서 분위기를 한 번에 살려주는 포인트 소품입니다.' }
+    ],
+    instaHook: `🤣 꺼내자마자 친구들 다 같이 빵 터지는 생일 토퍼! 🚨\n원하는 나이와 찐친 전용 드립까지 100% 맞춤 제작-`,
+    instaBody: `올해도 평범한 생일 케이크는 싫다면?\n유어밤 유머 토퍼로 평생 남을 생일 짤 만들어 보세요 🎂✨\n\n📌 프로필 링크 유어밤마켓에서 바로 주문 가능`,
+    instaTags: ['#생일토퍼', '#웃긴토퍼', '#유머토퍼', '#친구생일', '#생일선물', '#친구생일선물', '#서프라이즈파티', '#생일파티', '#홈파티', '#20대생일', '#30대생일', '#계란한판', '#찐친선물', '#생일케이크', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#맞춤토퍼', '#주문제작토퍼', '#케이크장식', '#케이크픽', '#파티용품', '#센스있는선물', '#유머선물', '#생파', '#인증샷', '#레터링토퍼', '#특별한선물', '#기념일케이크', '#생일축하']
+  },
+  bungeo: {
+    category: '붕어빵/매장안내판',
+    cateNo: 62,
+    titles: [
+      '붕어빵 트럭 계좌안내판 가격표 푸드트럭 QR코드 계좌이체 개업선물 소품',
+      '매장 카페 계좌안내판 키오스크 안내토퍼 우드거치대 자석 개업선물 제작',
+      '푸드트럭 노점 메뉴판 가격표 안내판 QR코드 맞춤 문구 아크릴 거치대'
+    ],
+    pageTitle: '푸드트럭 매장 계좌안내판 가격표 QR코드 토퍼 개업선물 | 유어밤마켓',
+    metaDesc: '붕어빵 트럭, 카페, 플리마켓 매장 필수템! 귀여운 일러스트와 계좌번호·QR코드·가격표가 한눈에 들어오는 맞춤 안내판 토퍼를 제작해 드립니다.',
+    tags: ['가격표', '간판', '개업', '개업선물', '개업축하', '겨울간식', '길거리음식', '메뉴판', '안내판', '포장마차'],
+    tagChips: ['#가격표', '#간판', '개업', '#개업선물', '#개업축하', '#겨울간식', '#길거리음식', '#메뉴판', '#안내판', '#포장마차'].map(t => t.startsWith('#') ? t : '#'+t),
+    introHeadline: '🤎 멀리서도 한눈에 쏙! 사랑스러운 우리 가게 안내판',
+    introBody: `바쁜 장사 중에 손님마다 계좌번호나 가격을 물어볼 때,
+투박한 종이 대신 귀엽고 깔끔한 안내판 하나만 세워두어도
+가게 분위기가 확 살아나고 손님 응대가 훨씬 편해져요 ✨`,
+    detailShape: `상호명·계좌번호·메뉴 가격·QR코드까지 매장 스타일에 맞춰
+방수종이/우드거치대/고무자석 옵션으로 실용적으로 제작해 드립니다.`,
+    targets: [
+      { t: '🥐 붕어빵·타코야키·푸드트럭 & 플리마켓', d: '야외에서도 멀리서 잘 보이는 깔끔한 글씨와 귀여운 포인트로 시선을 끕니다.' },
+      { t: '☕ 카페·베이커리·네일샵 개업 선물', d: '카운터에 바로 올려둘 수 있는 우드거치대 세트로 실용적인 개업 선물이 됩니다.' }
+    ],
+    instaHook: `🤎 사장님들 주문 폭주! 귀여움이 매출을 부르는 매장 안내판 ✨\n계좌안내부터 가격표, QR코드까지 맞춤 제작-`,
+    instaBody: `푸드트럭, 카페, 소품샵 카운터 어디에나 찰떡!\n방수종이와 우드거치대, 자석 옵션으로 튼튼하게 사용하세요 🤍\n\n📌 매장 대량 제작 및 맞춤 문의: 프로필 링크 유어밤마켓`,
+    instaTags: ['#계좌안내판', '#메뉴판', '#가격표', '#푸드트럭', '#붕어빵', '#붕어빵트럭', '#플리마켓', '#매장소품', '#카운터소품', '#개업선물', '#오픈선물', '#카페소품', '#베이커리소품', '#QR코드안내판', '#안내토퍼', '#우드거치대', '#케이크토퍼', '#토퍼제작', '#유어밤마켓', '#맞춤제작', '#주문제작', '#자영업자', '#소상공인', '#매장인테리어', '#디저트카페', '#카페창업', '#개업축하', '#선물추천', '#귀여운소품', '#핸드메이드']
+  }
+};
+
+let currentPresetKey = 'police';
+let currentImageData = '';
+let aiOverride = null; // AI 분석 결과 저장용
+
+// API 키 초기화
+const savedKey = localStorage.getItem('yourbam_gemini_key') || '';
+if (savedKey) {
+  document.getElementById('inGeminiKey').value = savedKey;
+  document.getElementById('apiKeyStatus').textContent = '설정됨 (사진 직접 분석 가능)';
+  document.getElementById('apiKeyStatus').style.color = '#2E7D32';
+}
+
+function saveGeminiKey() {
+  const k = document.getElementById('inGeminiKey').value.trim();
+  if (k) {
+    localStorage.setItem('yourbam_gemini_key', k);
+    document.getElementById('apiKeyStatus').textContent = '설정됨 (사진 직접 분석 가능)';
+    document.getElementById('apiKeyStatus').style.color = '#2E7D32';
+    showToast('API 키가 브라우저에 저장되었습니다!');
+  } else {
+    localStorage.removeItem('yourbam_gemini_key');
+    document.getElementById('apiKeyStatus').textContent = '미설정 (기본 SEO 엔진 사용)';
+    document.getElementById('apiKeyStatus').style.color = '';
+    showToast('API 키가 삭제되었습니다.');
+  }
+}
+
+// 프리셋 선택 이벤트
+document.querySelectorAll('#presetList .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#presetList .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    currentPresetKey = btn.dataset.preset;
+    aiOverride = null;
+    document.getElementById('customTopicWrap').style.display = currentPresetKey === 'custom' ? 'flex' : 'none';
+    if (currentPresetKey !== 'custom') {
+      const p = PRESETS[currentPresetKey] || PRESETS.police;
+      document.getElementById('inText').value = p.titles[0].split(' ')[0] + ' 축하 토퍼';
+    }
+    generateAll();
+  });
+});
+
+// 파일 업로드 처리
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const previewWrap = document.getElementById('previewWrap');
+const previewImg = document.getElementById('previewImg');
+
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) {
+    loadImgFile(e.target.files[0]);
+  }
+});
+window.addEventListener('paste', (e) => {
+  const items = e.clipboardData.items;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type.indexOf('image') !== -1) {
+      loadImgFile(items[i].getAsFile());
+      break;
+    }
+  }
+});
+
+function loadImgFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentImageData = e.target.result;
+    previewImg.src = currentImageData;
+    previewWrap.style.display = 'block';
+    dropzone.style.display = 'none';
+    showToast('사진이 등록되었습니다!');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage() {
+  currentImageData = '';
+  previewImg.src = '';
+  previewWrap.style.display = 'none';
+  dropzone.style.display = 'block';
+  fileInput.value = '';
+}
+
+function buildCustomData() {
+  const kwRaw = document.getElementById('inTopicKeywords').value.trim() || document.getElementById('inText').value.trim() || '맞춤 기념일';
+  const kws = kwRaw.split(/[,\s/]+/).map(s => s.trim()).filter(Boolean);
+  const mainKw = kws[0] || '맞춤';
+  const subKw = kws.slice(1, 5).join(' ') || '축하 기념일';
+  const baseTags = [mainKw+'선물', '기념일선물', '생일선물', '축하선물', '파티용품', '홈파티용품', '케이크픽', '토퍼제작', '맞춤선물', '센스있는선물'].slice(0, 10);
+  return {
+    category: mainKw,
+    titles: [
+      `${mainKw} 케이크토퍼 ${subKw} 맞춤문구 주문제작 선물 케이크장식`,
+      `${mainKw} 축하 토퍼 ${subKw} 레터링 파티소품 케이크픽 주문제작`,
+      `${mainKw} 기념 케이크 토퍼 ${subKw} 자유문구 커스텀 선물용품`
+    ],
+    pageTitle: `${mainKw} 케이크토퍼 ${subKw} 맞춤 주문제작 선물 | 유어밤마켓`,
+    metaDesc: `유어밤마켓 ${mainKw} 케이크토퍼! ${subKw} 자리를 빛내는 감성 맞춤 디자인과 자유로운 문구 변경으로 소중한 분께 잊지 못할 축하를 선물하세요.`,
+    tags: baseTags,
+    tagChips: baseTags.map(t => '#' + t),
+    introHeadline: `💛 ${mainKw}의 특별한 순간을 함께 축하해요`,
+    introBody: `소중한 분의 ${mainKw} 자리를 더욱 빛내줄\n유어밤마켓 오리지널 커스텀 케이크토퍼입니다.\n\n마음속에 담아둔 따뜻한 축하와 응원의 한마디를\n케이크와 꽃다발 위에 예쁘게 얹어보세요 🎂`,
+    detailShape: `${mainKw} 분위기에 어울리는 일러스트와\n원하시는 배너·메인 문구를 정교하게 레이어링해 제작합니다.`,
+    targets: [
+      { t: `🎉 ${mainKw} 기념일 & 축하 파티`, d: `특별한 날을 오래오래 사진으로 남기고 싶은 분들께 추천합니다.` },
+      { t: `🎁 마음 담은 맞춤 선물`, d: `받는 분의 이름과 원하는 메시지를 그대로 넣어 세상에 하나뿐인 선물을 만들어 보세요.` }
+    ],
+    instaHook: `✨ ${mainKw}의 빛나는 순간을 축하해요! 🎂\n원하는 문구와 옵션으로 100% 맞춤 제작되는 유어밤마켓 토퍼-`,
+    instaBody: `소중한 분께 전하는 특별한 축하 메시지,\n유어밤마켓 커스텀 케이크토퍼로 마음을 표현해 보세요 🤍\n\n📌 프로필 링크에서 바로 주문 가능`,
+    instaTags: [`#${mainKw}`, `#${mainKw}토퍼`, `#${mainKw}선물`, '#케이크토퍼', '#토퍼제작', '#주문제작토퍼', '#맞춤토퍼', '#유어밤마켓', '#기념일케이크', '#축하선물', '#생일케이크', '#파티소품', '#홈파티', '#케이크장식', '#케이크픽', '#꽃다발토퍼', '#레터링토퍼', '#감성토퍼', '#선물추천', '#서프라이즈', '#커스텀토퍼', '#핸드메이드', '#기념일선물', '#생일선물', '#축하파티', '#특별한선물', '#인증샷', '#기념사진', '#파티준비', '#인생샷']
+  };
+}
+
+function getActiveData() {
+  if (aiOverride) return aiOverride;
+  if (currentPresetKey === 'custom') return buildCustomData();
+  return PRESETS[currentPresetKey] || PRESETS.police;
+}
+
+async function runGenerate() {
+  const apiKey = (document.getElementById('inGeminiKey').value || localStorage.getItem('yourbam_gemini_key') || '').trim();
+  if (apiKey && currentImageData) {
+    const btn = document.getElementById('btnGenerate');
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span>🤖 AI가 사진과 옵션을 분석하는 중...</span>';
+    try {
+      const userText = document.getElementById('inText').value.trim();
+      const customOpts = document.getElementById('inCustomOptions').value.trim();
+      const base64 = currentImageData.split(',')[1];
+      const mimeType = currentImageData.split(';')[0].split(':')[1] || 'image/jpeg';
+      const prompt = `당신은 네이버 스마트스토어 '유어밤마켓'(케이크토퍼 주문제작 전문)의 SEO·상세페이지 마케터입니다.
+첨부된 토퍼 사진과 아래 입력 정보를 바탕으로 JSON만 반환하세요. (마크다운 코드블록 없이 순수 JSON만)
+- 사진 속 문구/설명: ${userText}
+- 옵션 변경 가능 사항: ${customOpts}
+규칙:
+1) titles: 네이버 쇼핑 SEO 상품명 3안(각 45~50자 이내, 구매의도 키워드 집중, 중복어 최소화)
+2) pageTitle: 45자 이내 ("... | 유어밤마켓" 형식)
+3) metaDesc: 110자 이내 검색엔진 요약문
+4) tags: 스마트스토어 태그사전 통과용 일반명사/선물 키워드 10개 배열(# 제외, '케이크토퍼','토퍼','답례품' 등 카테고리명 절대 금지)
+5) introHeadline: 이모지 1개 + 감성 제목 1줄
+6) introBody: 유어밤마켓 감성 도입부 4~6줄
+7) detailShape: 사진 속 그림·구성 설명 2~3줄
+8) targets: [{"t":"이모지+제목","d":"설명"}] 형태 3개
+9) instaHook: 인스타 첫 2줄 후킹
+10) instaBody: 인스타 본문 3~4줄
+11) instaTags: '#' 붙은 인스타 해시태그 30개 배열
+JSON 키: category, titles, pageTitle, metaDesc, tags, introHeadline, introBody, detailShape, targets, instaHook, instaBody, instaTags`;
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      const json = await res.json();
+      const raw = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) throw new Error(json?.error?.message || '응답 없음');
+      const parsed = JSON.parse(raw);
+      parsed.tagChips = (parsed.tags || []).map(t => t.startsWith('#') ? t : '#' + t);
+      aiOverride = parsed;
+      generateAll();
+      showToast('AI 사진 분석으로 7종 세트가 생성되었습니다!');
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+      return;
+    } catch (err) {
+      console.error(err);
+      showToast('AI 분석 실패 → 기본 SEO 엔진으로 생성합니다.');
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+  aiOverride = null;
+  generateAll();
+  showToast('네이버 SEO 7종 세트가 생성되었습니다!');
+}
+
+// ── 생성 엔진 ──
+function generateAll() {
+  const p = getActiveData();
+  const userText = document.getElementById('inText').value.trim() || '축하 토퍼';
+  const customOpts = document.getElementById('inCustomOptions').value.trim();
+  const regPrice = document.getElementById('inPriceRegular').value.trim() || '13,900';
+  const disPrice = document.getElementById('inPriceDiscount').value.trim() || '10,500';
+
+  // 1. 상품명 3안
+  const outTitles = document.getElementById('outTitles');
+  let t1 = p.titles[0];
+  let t2 = p.titles[1];
+  let t3 = p.titles[2];
+
+  outTitles.innerHTML = `
+    <div class="title-opt">
+      <div class="opt-label"><span>추천 1안 (네이버 쇼핑 검색 노출 1순위형)</span><span>${t1.length}자</span></div>
+      <div class="opt-val">${t1}</div>
+      <div style="margin-top:4px"><button class="btn sm" onclick="copyString('${t1}')">📋 이 상품명 복사</button></div>
+    </div>
+    <div class="title-opt">
+      <div class="opt-label"><span>추천 2안 (선물/축하 행사 키워드 집중형)</span><span>${t2.length}자</span></div>
+      <div class="opt-val">${t2}</div>
+      <div style="margin-top:4px"><button class="btn sm" onclick="copyString('${t2}')">📋 이 상품명 복사</button></div>
+    </div>
+    <div class="title-opt">
+      <div class="opt-label"><span>추천 3안 (상세 직급/디테일 레터링형)</span><span>${t3.length}자</span></div>
+      <div class="opt-val">${t3}</div>
+      <div style="margin-top:4px"><button class="btn sm" onclick="copyString('${t3}')">📋 이 상품명 복사</button></div>
+    </div>
+  `;
+
+  // 2. Page Title & Meta Desc
+  const outSeoMeta = document.getElementById('outSeoMeta');
+  outSeoMeta.textContent = `[Page Title (카페24/브라우저 탭, ${p.pageTitle.length}자)]\n${p.pageTitle}\n\n[Meta Description (검색엔진 스니펫 요약문, ${p.metaDesc.length}자)]\n${p.metaDesc}`;
+
+  // 3. 태그 10개
+  const outTagsChips = document.getElementById('outTagsChips');
+  const outTagsText = document.getElementById('outTagsText');
+  outTagsChips.innerHTML = p.tagChips.map(t => `<span class="tag-badge">${t}</span>`).join('');
+  outTagsText.textContent = `쉼표 구분: ${p.tags.join(', ')}\n공백 구분: ${p.tagChips.join(' ')}`;
+
+  // 4. 상세페이지 5단계
+  const outDetail = document.getElementById('outDetail');
+  const detailText = `${t1}
+
+${p.introHeadline}
+
+${p.introBody}
+
+기본구성은 디자인토퍼+나무꼬지 입니다
+사이즈는 포장 제외 대략적인 수치입니다
+참고용으로만 보시기 바랍니다
+
+아크릴픽 변경, 방수종이 변경, 고무자석 추가, 우드거치대, 꽃다발 포장은 추가 옵션에서 가능합니다.
+
+────────────────────────────────
+토퍼 옵션 변경 안내
+기타 옵션 변경을 원하시면 톡톡하기로 연락 주세요 :)
+────────────────────────────────
+
+✨ 디테일 포인트
+
+${p.detailShape}
+
+리본 문구와 아래 메인 문구는 각각 원하는 문장으로,
+글자색도 준비하신 케이크나 꽃다발에 맞춰 바꿔드려요 🎀
+
+────────────────────────────────
+✍️ 커스텀 안내 (옵션 선택)
+
+${customOpts.split('\n').map(line => line.trim() ? `• ${line}` : '').filter(Boolean).join('\n')}
+
+주문란에 다 적히지 않을 때는 1:1 톡톡에 남겨주세요!
+
+📌 글자 수 안내
+글자 수가 많을 경우 글씨 크기가 작아질 수 있습니다
+짧고 간결한 문구를 추천드립니다
+(글자는 오타 방지를 위해 복사 붙여넣기 됩니다)
+────────────────────────────────
+
+💐 추가옵션 안내
+
+1. 사각 투명 아크릴픽 (+500원)
+기본 나무꼬지 대신 깔끔하고 세련된 투명 아크릴 픽으로 변경 발송됩니다.
+
+2. 우드거치대 (+2,500원)
+소나무 원목(라디에타파인)으로 제작되어 기념일 이후에도 책상, 장식장에 그대로 세워둘 수 있습니다.
+
+3. 꽃다발 포장 (+1,000원)
+처음부터 선물처럼 전달할 수 있도록 리본 감성 포장 상태로 준비됩니다.
+
+4. 방수 종이 변경 (+1,000원)
+생활 물기나 습기에 강해 야외 촬영이나 파티 중에도 더욱 안심하고 사용할 수 있습니다.
+
+5. 고무자석 추가 (+500원)
+냉장고, 현관문, 화이트보드에 간편하게 부착해 인테리어 소품으로 보관하세요.
+
+🎁 미니 케이크픽 2개 무료 증정!
+(하트 / 꽃 / 별 중 랜덤 증정) 메인 토퍼와 함께 꽂아 더 풍성한 케이크를 완성해보세요.
+
+────────────────────────────────
+🌸 이런 분들께 추천해요!
+
+${p.targets.map(item => `${item.t}\n${item.d}`).join('\n\n')}
+
+────────────────────────────────
+🤍 그날의 인사가 오래 남도록
+
+함께한 동료가 건네는 축하도, 집에서 응원해 준 가족이 전하는 고마움도 오래 남았으면 좋겠어요.
+그분이 걸어온 시간과 앞으로의 빛나는 걸음을 유어밤이 함께 응원합니다 🤍`;
+
+  outDetail.textContent = detailText;
+
+  // 5. 인스타그램 상세글 & 30개 해시태그
+  const outInsta = document.getElementById('outInsta');
+  const customLines = customOpts.split('\n').map(l => l.trim()).filter(Boolean).map(l => `✔ ${l}`).join('\n');
+  const instaFull = `${p.instaHook}
+
+${p.instaBody}
+
+[ 맞춤 커스텀 포인트 ]
+${customLines}
+
+[ 추가 선택 옵션 ]
+• 기본 나무꼬지 / 투명 아크릴픽 (+500)
+• 기념일 이후에도 세워두는 우드스탠드 (+2,500)
+• 선물용 꽃다발 감성 포장 (+1,000)
+• 물기에 강한 방수종이 업그레이드 (+1,000)
+• 냉장고·현관문에 붙이는 고무자석 (+500)
+• 메인 토퍼 주문 시 미니 데코픽 2개 무료 증정 🎁
+
+.
+.
+${p.instaTags.join(' ')}`;
+
+  outInsta.textContent = instaFull;
+}
+
+// ── 복사 유틸 ──
+function copyString(str) {
+  navigator.clipboard.writeText(str).then(() => showToast('클립보드에 복사되었습니다!'));
+}
+function copyText(elemId) {
+  const text = document.getElementById(elemId).textContent;
+  copyString(text);
+}
+function copyTagsComma() {
+  const p = getActiveData();
+  copyString(p.tags.join(', '));
+}
+function copyTagsSpace() {
+  const p = getActiveData();
+  copyString(p.tagChips.join(' '));
+}
+function copyInstaHashtags() {
+  const p = getActiveData();
+  copyString(p.instaTags.join(' '));
+}
+function copyHtmlDetail() {
+  const text = document.getElementById('outDetail').textContent;
+  const html = text.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('\n');
+  copyString(html);
+}
+
+function copyAllSet() {
+  const p = getActiveData();
+  const titles = document.getElementById('outTitles').innerText;
+  const seo = document.getElementById('outSeoMeta').innerText;
+  const tags = p.tagChips.join(' ');
+  const detail = document.getElementById('outDetail').innerText;
+  const insta = document.getElementById('outInsta').innerText;
+
+  const full = `[1. 네이버 SEO 최적화 상품명]\n${titles}\n\n[2. Page Title & Meta Description]\n${seo}\n\n[3. 스마트스토어 검색태그]\n${tags}\n\n[4. 스마트스토어 상세페이지 전문]\n${detail}\n\n[5. 인스타그램 상세글 & 해시태그]\n${insta}`;
+  copyString(full);
+}
+
+function downloadAllTxt() {
+  const p = getActiveData();
+  const full = `[유어밤마켓 신상품 풀세트 - ${p.category}]\n\n` +
+    `=========================================\n` +
+    `1. 네이버 SEO 최적화 상품명 3안\n` +
+    `=========================================\n` +
+    document.getElementById('outTitles').innerText + `\n\n` +
+    `=========================================\n` +
+    `2. Page Title & Meta Description\n` +
+    `=========================================\n` +
+    document.getElementById('outSeoMeta').innerText + `\n\n` +
+    `=========================================\n` +
+    `3. 스마트스토어 검색태그 10개\n` +
+    `=========================================\n` +
+    p.tagChips.join(' ') + `\n\n` +
+    `=========================================\n` +
+    `4. 상세페이지 글 5단계\n` +
+    `=========================================\n` +
+    document.getElementById('outDetail').innerText + `\n\n` +
+    `=========================================\n` +
+    `5. 인스타그램 피드글 & 해시태그 30개\n` +
+    `=========================================\n` +
+    document.getElementById('outInsta').innerText;
+
+  const blob = new Blob([full], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `유어밤마켓_SEO풀세트_${p.category.replace(/\//g,'_')}.txt`;
+  a.click();
+  showToast('텍스트 파일로 다운로드되었습니다!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// 초기 실행
+generateAll();
+</script>
+
+</body>
+</html>
