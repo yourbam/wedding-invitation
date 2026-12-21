@@ -131,6 +131,13 @@
     background: #faf9f7; cursor: pointer; font-weight: 600; width: 100%; text-align: center;
   }
   .small-btn:hover { background: #eeeae4; }
+  .seg-btn {
+    padding: 6px 6px; font-size: 12px; font-weight: 600; border-radius: 6px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  .seg-btn:hover { background: #eeeae4; }
+  .seg-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .zoom-btn.tb-active, .zoom-btn.tb-active:hover { background: var(--ink); color: #fff; }
   .card-box {
     border: 1px solid var(--line); background: #faf9f7; border-radius: 8px; padding: 10px; margin-top: 8px;
   }
@@ -219,6 +226,12 @@
         <button class="zoom-btn" id="zoomInBtn" title="확대">➕</button>
         <button class="zoom-btn" id="zoomResetBtn" style="font-size:11px; color:var(--muted);">맞춤</button>
       </span>
+      <span class="zoom-pill" id="tabBoldPill" title="지금 보고 있는 면의 모든 글자에 한꺼번에 적용돼요">
+        <span style="font-weight:700; color:var(--ink); margin:0 2px 0 4px;">이 면 글자 진하기</span>
+        <button class="zoom-btn tab-bold-btn" data-tab-bold="normal" title="기본 굵기(400)">보통</button>
+        <button class="zoom-btn tab-bold-btn" data-tab-bold="bold" title="인쇄용 진하게 (기본값)">진하게</button>
+        <button class="zoom-btn tab-bold-btn" data-tab-bold="extra" title="아주 진하게">아주 진하게</button>
+      </span>
       <span id="alignBadge" style="display:none; background:#ffe4e6; color:#be123c; padding:2px 8px; border-radius:99px; font-weight:700;">✓ 중앙 정렬됨</span>
     </div>
     <div class="canvas-scroll-box">
@@ -290,6 +303,80 @@ const COLOR_PALETTE = [
   "#881337", "#be123c", "#d48296", "#3f6212", "#1e3a5f", "#ffffff"
 ];
 
+// ── 글자 진하기(굵기) 설정 ─────────────────────────────
+// boldLevel: "normal"(보통) | "bold"(진하게 · 기본값) | "extra"(아주 진하게)
+const BOLD_LEVELS = {
+  normal: { label: "보통" },
+  bold: { label: "진하게" },
+  extra: { label: "아주 진하게" }
+};
+const DEFAULT_BOLD_LEVEL = "bold";
+// 실제 700 굵기 파일이 있는 서체. 여기 없는 서체(Gowun Dodum, Song Myung 등)는
+// 400 굵기에 strokeText 외곽선을 더해 인쇄에서도 진하고 또렷하게 그린다.
+const FONT_BOLD_INFO = {
+  "Gowun Batang": { weight: 700 },
+  "Noto Serif KR": { weight: 700 },
+  "Nanum Myeongjo": { weight: 700 },
+  "Noto Sans KR": { weight: 700 },
+  "Nanum Gothic": { weight: 700 },
+  "Pretendard": { weight: 700 },
+  "Caveat": { weight: 700 },
+  "Cormorant Garamond": { weight: 700 },
+  "Dancing Script": { weight: 700 },
+  "Dongle": { weight: 700 },
+  "Gaegu": { weight: 700 },
+  "MaruBuri": { family: "MaruBuriBold" }
+};
+function getBoldLevel(el) {
+  return (el && el.boldLevel && BOLD_LEVELS[el.boldLevel]) ? el.boldLevel : DEFAULT_BOLD_LEVEL;
+}
+function fontHasNativeBold(fontName) {
+  const info = FONT_BOLD_INFO[fontName];
+  return !!(info && (info.weight === 700 || info.family));
+}
+function getFontFamily(fontName, level) {
+  const info = FONT_BOLD_INFO[fontName];
+  if (info && info.family && level !== "normal") return info.family;
+  return fontName;
+}
+function getFontWeight(fontName, level) {
+  if (level === "normal") return 400;
+  const info = FONT_BOLD_INFO[fontName];
+  return (info && info.weight) ? info.weight : 400;
+}
+function getStrokeRatio(fontName, level) {
+  if (level === "normal") return 0;
+  const native = fontHasNativeBold(fontName);
+  // 실제 300 DPI 렌더를 눈으로 비교해 튜닝한 값: 700 굵기 파일이 있는 서체는 살짝만,
+  // 400만 있는 서체는 조금 더 두껍게 외곽선을 겹쳐 인쇄에서도 진하고 또렷하게 나오게 한다.
+  if (level === "extra") return native ? 0.045 : 0.06;
+  return native ? 0.015 : 0.038;
+}
+function getTextFontSpec(el, s) {
+  const level = getBoldLevel(el);
+  const family = getFontFamily(el.font, level);
+  const weight = getFontWeight(el.font, level);
+  return { level, family, weight, strokeRatio: getStrokeRatio(el.font, level), fontCss: `${weight} ${el.size * s}px "${family}", sans-serif` };
+}
+function preloadTextFonts() {
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  const jobs = [];
+  state.elements.filter(e => e.type === "text").forEach(el => {
+    const spec = getTextFontSpec(el, 24);
+    const sample = getElRuns(el).map(r => r.text || "").join("") + " 가나다라마바사아자차카타파하 WEDDING INVITATION 0123456789 To. From.";
+    jobs.push(document.fonts.load(spec.fontCss, sample).catch(() => {}));
+  });
+  return Promise.all(jobs);
+}
+// PDF 내보내기 전에 실제 글자에 쓰인 폰트(700 굵기 포함)가 다 준비될 때까지 기다린다.
+// (고운 바탕 등은 글자마다 서브셋이 나뉘어 있어서 기다리지 않으면 PDF에 일부 글자가 깨져 나올 수 있다.)
+async function ensureTextFontsReady() {
+  try {
+    await preloadTextFonts();
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  } catch {}
+}
+
 const DEFAULT_STATE = {
   qrUrl: "https://yourbam.github.io/wedding-invitation/",
   duplexOffsetMm: 0,
@@ -317,6 +404,8 @@ const DEFAULT_STATE = {
     { id: "ib_from", tab: "insert_back", type: "text", label: "From. 문구", text: "From.", x: 526.5, y: 438, font: "Gowun Batang", size: 9.5, color: "#000000", align: "left", lineHeight: 1.3 }
   ]
 };
+// 기본값: 모든 텍스트 요소의 글자 진하기는 '진하게(bold)'
+DEFAULT_STATE.elements.forEach(el => { if (el.type === "text") el.boldLevel = DEFAULT_BOLD_LEVEL; });
 
 let state = JSON.parse(localStorage.getItem("yourbam_slider_studio_v1") || "null") || JSON.parse(JSON.stringify(DEFAULT_STATE));
 {
@@ -348,6 +437,18 @@ if (!localStorage.getItem("yourbam_slider_studio_v14_applied")) {
   if (sbParents) { sbParents.font = "Gowun Batang"; sbParents.x = 622.9; sbParents.y = 348; sbParents.size = 9.0; sbParents.lineHeight = 1.55; }
   localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
   localStorage.setItem("yourbam_slider_studio_v14_applied", "1");
+}
+// v17: 예전 저장본(localStorage)에 boldLevel이 없던 글자도 열자마자 기본 '진하게(bold)'로 나오게 한다.
+// (사용자가 '보통'·'아주 진하게'로 바꿔 둔 값은 그대로 둔다.)
+{
+  let boldMigrated = false;
+  state.elements.forEach(el => {
+    if (el.type === "text" && !BOLD_LEVELS[el.boldLevel]) { el.boldLevel = DEFAULT_BOLD_LEVEL; boldMigrated = true; }
+  });
+  if (boldMigrated || !localStorage.getItem("yourbam_slider_studio_v17_applied")) {
+    localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
+    localStorage.setItem("yourbam_slider_studio_v17_applied", "1");
+  }
 }
 let currentTab = "sleeve_front";
 let selectedId = null;
@@ -468,6 +569,7 @@ document.getElementById("copyPromptBtn").onclick = async () => {
 };
 
 rebuildQR();
+preloadTextFonts();
 document.fonts.ready.then(() => render());
 if (document.fonts && document.fonts.addEventListener) {
   document.fonts.addEventListener("loadingdone", () => render());
@@ -497,13 +599,18 @@ function splitRunsByLine(runs, defaultColor) {
 function drawTextEl(c, el, dxPt = 0) {
   if (el.visible === false) return;
   const s = canvas.width / A4_W_PT;
+  const spec = getTextFontSpec(el, s);
   c.save();
-  c.font = `${el.size * s}px "${el.font}", sans-serif`;
+  c.font = spec.fontCss;
   c.textAlign = "left";
   c.textBaseline = "top";
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  c.miterLimit = 2;
   const lineRuns = splitRunsByLine(getElRuns(el), el.color);
   const lh = el.size * (el.lineHeight || 1.4) * s;
   const baseX = (el.x + dxPt) * s;
+  const strokeW = el.size * s * spec.strokeRatio;
   lineRuns.forEach((segs, i) => {
     const totalW = segs.reduce((acc, seg) => acc + c.measureText(seg.text).width, 0);
     let curX = baseX;
@@ -511,8 +618,15 @@ function drawTextEl(c, el, dxPt = 0) {
     else if (el.align === "right") curX = baseX - totalW;
     const curY = el.y * s + i * lh;
     segs.forEach(seg => {
-      c.fillStyle = seg.color || el.color || "#000000";
+      const col = seg.color || el.color || "#000000";
+      c.fillStyle = col;
       c.fillText(seg.text, curX, curY);
+      if (strokeW > 0) {
+        // 700 굵기 파일이 없는 서체(Gowun Dodum 등)도 인쇄 시 진하고 또렷하게 나오도록 같은 색으로 얇게 외곽선을 겹쳐 그린다.
+        c.strokeStyle = col;
+        c.lineWidth = strokeW;
+        c.strokeText(seg.text, curX, curY);
+      }
       curX += c.measureText(seg.text).width;
     });
   });
@@ -595,7 +709,7 @@ function getElBBoxPt(el) {
     return { x0: el.x - el.w/2, y0: el.y - el.h/2, x1: el.x + el.w/2, y1: el.y + el.h/2 };
   }
   ctx.save();
-  ctx.font = `${el.size * s}px "${el.font}", sans-serif`;
+  ctx.font = getTextFontSpec(el, s).fontCss;
   const lines = (el.text || "").split("\n");
   let maxW = 20;
   lines.forEach(ln => { maxW = Math.max(maxW, ctx.measureText(ln).width / s); });
@@ -637,6 +751,8 @@ function render(targetCtx = ctx, tab = currentTab, includeGuides = document.getE
   });
 
   if (includeGuides) drawGuides(targetCtx, tab);
+
+  updateTabBoldButtons();
 
   if (includeGuides && selectedId) {
     const sel = els.find(e => e.id === selectedId);
@@ -768,6 +884,13 @@ function refreshInspector() {
           ${FONTS.map(f => `<button type="button" class="font-opt-btn" data-font="${f.name}" style="text-align:left; padding:7px 10px; border-radius:6px; border:1px solid ${el.font===f.name ? "var(--accent)" : "#e4e0da"}; background:${el.font===f.name ? "var(--accent-bg)" : "#fff"}; font-family:'${f.name}', sans-serif; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;"><span>${f.label.split(" (")[0]}</span><span style="font-family:Pretendard,sans-serif; font-size:11px; color:#78726a;">${(f.label.split(" (")[1]||"").replace(")","")}</span></button>`).join("")}
         </div>
       </div>
+      <div class="field">
+        <label>글자 진하기 (인쇄 시 굵기 · 기본: 진하게)</label>
+        <div class="row3" id="boldLevelRow">
+          ${Object.keys(BOLD_LEVELS).map(k => `<button type="button" class="seg-btn bold-lv-btn${getBoldLevel(el)===k ? " active" : ""}" data-level="${k}">${BOLD_LEVELS[k].label}</button>`).join("")}
+        </div>
+        <div class="hint">굵기 파일(700)이 있는 서체는 700으로, 없는 서체는 같은 색 얇은 외곽선을 더해 인쇄에서도 더 진하고 또렷하게 나와요.</div>
+      </div>
       <div class="row2">
         <div class="field"><label>크기</label><input type="number" id="inpSize" step="0.5" value="${el.size}"></div>
         <div class="field"><label>줄간격</label><input type="number" id="inpLH" step="0.05" value="${el.lineHeight||1.4}"></div>
@@ -864,6 +987,14 @@ function refreshInspector() {
     box.querySelectorAll(".font-opt-btn").forEach(btn => {
       btn.onclick = () => {
         el.font = btn.dataset.font;
+        preloadTextFonts();
+        saveState(); refreshInspector(); render();
+      };
+    });
+    box.querySelectorAll(".bold-lv-btn").forEach(btn => {
+      btn.onclick = () => {
+        el.boldLevel = btn.dataset.level;
+        preloadTextFonts();
         saveState(); refreshInspector(); render();
       };
     });
@@ -1047,9 +1178,10 @@ document.getElementById("addTextBtn").onclick = () => {
   const newEl = {
     id, tab: currentTab, type: "text", label: "새 텍스트",
     text: "여기에 문구를 입력하세요", x: cx, y: 240,
-    font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4
+    font: "Gowun Batang", size: 11, color: "#000000", align: "center", lineHeight: 1.4, boldLevel: "bold"
   };
   state.elements.push(newEl);
+  preloadTextFonts();
   selectedId = id;
   saveState(); refreshLayerList(); refreshInspector(); render();
 };
@@ -1113,6 +1245,22 @@ window.addEventListener("keydown", e => {
   }
 });
 
+function updateTabBoldButtons() {
+  const levels = [...new Set(state.elements.filter(e => e.tab === currentTab && e.type === "text").map(getBoldLevel))];
+  document.querySelectorAll(".tab-bold-btn").forEach(btn => {
+    btn.classList.toggle("tb-active", levels.length === 1 && levels[0] === btn.dataset.tabBold);
+  });
+}
+document.querySelectorAll(".tab-bold-btn").forEach(btn => {
+  btn.onclick = () => {
+    const lv = btn.dataset.tabBold;
+    if (!BOLD_LEVELS[lv]) return;
+    state.elements.forEach(e => { if (e.tab === currentTab && e.type === "text") e.boldLevel = lv; });
+    preloadTextFonts();
+    saveState(); refreshInspector(); render();
+  };
+});
+
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1132,6 +1280,7 @@ document.getElementById("resetBtn").onclick = () => {
   if (!confirm("모든 수정을 처음 상태로 되돌릴까요?")) return;
   state = JSON.parse(JSON.stringify(DEFAULT_STATE));
   saveState();
+  preloadTextFonts();
   document.getElementById("qrUrlInput").value = state.qrUrl;
   document.getElementById("duplexOffsetInput").value = state.duplexOffsetMm;
   rebuildQR();
@@ -1141,6 +1290,7 @@ document.getElementById("resetBtn").onclick = () => {
 };
 
 async function exportDuplexPDF(marksPdfUrl, frontTab, backTab, filename) {
+  await ensureTextFontsReady();
   const { PDFDocument } = PDFLib;
   const marksBytes = await fetch(marksPdfUrl).then(r => r.arrayBuffer());
   const pdfDoc = await PDFDocument.load(marksBytes);
@@ -1177,6 +1327,7 @@ async function exportDuplexPDF(marksPdfUrl, frontTab, backTab, filename) {
 }
 
 async function exportSingleSidePDF(tabName) {
+  await ensureTextFontsReady();
   const { PDFDocument } = PDFLib;
   const isFront = (tabName === "sleeve_front" || tabName === "insert_front");
   let pdfDoc;
