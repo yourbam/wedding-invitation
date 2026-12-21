@@ -454,18 +454,17 @@ if (!localStorage.getItem("yourbam_slider_studio_v14_applied")) {
 // (12-09 v12에서 기본값을 0mm 정중앙으로 바꿨지만, 이미 localStorage에 3이 저장된 브라우저는 그대로 남아 뒷면 PDF가 +3mm 밀려 나왔다.
 //  y좌표·글꼴·색·boldLevel 등 다른 값은 건드리지 않는다.)
 {
-  let posMigrated = false;
-  const off = parseFloat(state.duplexOffsetMm);
-  if (!isFinite(off) || Math.abs(off - 3.0) < 0.05) {
-    if (state.duplexOffsetMm !== 0) { state.duplexOffsetMm = 0; posMigrated = true; }
-  }
-  ["sb_title", "sb_body", "sb_parents"].forEach(id => {
-    const el = state.elements.find(e => e.id === id);
-    if (el && typeof el.x === "number" && el.x > 625 && el.x < 638) {
-      el.x = 622.9; posMigrated = true;
+  if (!localStorage.getItem("yourbam_slider_studio_v18_applied")) {
+    const off = parseFloat(state.duplexOffsetMm);
+    if (!isFinite(off) || Math.abs(off - 3.0) < 0.05) {
+      state.duplexOffsetMm = 0;
     }
-  });
-  if (posMigrated || !localStorage.getItem("yourbam_slider_studio_v18_applied")) {
+    ["sb_title", "sb_body", "sb_parents"].forEach(id => {
+      const el = state.elements.find(e => e.id === id);
+      if (el && typeof el.x === "number" && el.x > 625 && el.x < 638) {
+        el.x = 622.9;
+      }
+    });
     localStorage.setItem("yourbam_slider_studio_v1", JSON.stringify(state));
     localStorage.setItem("yourbam_slider_studio_v18_applied", "1");
   }
