@@ -6,7 +6,7 @@
 <title>유어밤마켓 · 양각토퍼 스튜디오</title>
 <meta name="description" content="문구를 입력하면 글자 안 자음·모음과 윗줄·아랫줄을 하트·별·꽃·리본으로 자동으로 이어 실루엣 스튜디오용 단일 패스 SVG로 뽑아주는 양각토퍼 스튜디오.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -43,24 +43,25 @@
       <div class="card-head"><h2>3. 간격</h2></div>
       <div class="slider-row">
         <label for="letterSpacing">자간</label>
-        <input id="letterSpacing" type="range" min="-0.15" max="0.25" step="0.01" value="-0.02">
-        <output id="letterSpacingOut">-0.02em</output>
+        <input id="letterSpacing" type="range" min="-0.08" max="0.25" step="0.01" value="0">
+        <output id="letterSpacingOut">0.00em</output>
       </div>
       <div class="slider-row">
         <label for="lineHeight">행간</label>
-        <input id="lineHeight" type="range" min="0.64" max="1.35" step="0.01" value="0.95">
-        <output id="lineHeightOut">0.95</output>
+        <input id="lineHeight" type="range" min="0.80" max="1.40" step="0.01" value="1.10">
+        <output id="lineHeightOut">1.10</output>
       </div>
-      <p class="tip">자간을 살짝 당기면 옆 글자가 자연스럽게 닿아 한 덩어리로 이어져요.</p>
+      <p class="tip">자간 0이면 글자 사이에 4~5% 여유를 두고 마주보는 자리만 짧게 이어 붙여요. 더 벌리거나 좁히고 싶을 때만 슬라이더를 움직이면 돼요. 글꼴을 바꾸면 그 글꼴에 맞는 기본 행간이 자동으로 잡히고, 줄 사이는 하트·연결선이 자연스럽게 이어줘요.</p>
     </section>
 
     <section class="card">
-      <div class="card-head"><h2>4. 자모 연결</h2></div>
+      <div class="card-head"><h2>4. 자모 연결</h2><span class="sub" id="autoGlyphState">켜짐</span></div>
       <label class="switch-row">
         <input type="checkbox" id="autoGlyph" checked>
         <span class="switch"></span>
         <span class="switch-label">글자 안 떨어진 자음·모음 자동 연결</span>
       </label>
+      <p class="tip" id="autoGlyphHint">글자 안에서 떨어진 자음·모음을 얇고 둥근 연결로 이어줘요.</p>
       <div class="slider-row">
         <label for="bridgeScale">연결 두께</label>
         <input id="bridgeScale" type="range" min="0.4" max="2" step="0.05" value="1">
@@ -150,6 +151,6 @@
 
 <script src="vendor/opentype.min.js"></script>
 <script src="vendor/paper-full.min.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

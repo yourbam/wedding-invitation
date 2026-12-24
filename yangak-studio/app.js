@@ -9,17 +9,19 @@
   const FONT_SIZE = 200;
 
   // group: 'yangak' = TTF 안에서 자모 연결(브리지)과 세로 -180~782 확장이 이미 끝난 양각 전용 폰트.
-  //           글리프 외곽선이 1개라 autoGlyph는 켜져 있어도 동작하지 않고, 기본 행간 0.95에서 줄이 바로 맞닿아 이어진다.
+  //           글리프 외곽선이 1개라 autoGlyph는 건너뛰고(폰트에 내장), lh는 그 폰트에 맞는 기본 행간.
+  // bridge = 글자 사이·자모 사이를 이어줄 연결 두께(em 비율, 0.04~0.055).
+  // gap = 글자 사이 기본 광학 여백(em 비율). 자간 슬라이더 0일 때 이 값으로 마주보는 틈을 맞춘다.
   const FONTS = [
-    { id: 'yang_jua',     group: 'yangak', name: '양각 주아체',     desc: '양각 전용 · 동글동글 고딕', file: 'fonts/YourBam_Yangak_Jua.ttf',     stroke: 0.095 },
-    { id: 'yang_hahmlet', group: 'yangak', name: '양각 함렛(명조)', desc: '양각 전용 · 단정한 명조',   file: 'fonts/YourBam_Yangak_Hahmlet.ttf', stroke: 0.060 },
-    { id: 'yang_dohyeon', group: 'yangak', name: '양각 도현체',     desc: '양각 전용 · 또렷한 손글씨', file: 'fonts/YourBam_Yangak_DoHyeon.ttf', stroke: 0.084 },
-    { id: 'yang_gowun',   group: 'yangak', name: '양각 고운돋움',   desc: '양각 전용 · 깔끔한 본문',   file: 'fonts/YourBam_Yangak_Gowun.ttf',   stroke: 0.050 },
-    { id: 'jua',          group: 'basic',  name: '주아체',   desc: '동글동글 귀여운 고딕', file: 'fonts/Jua-Regular.ttf',          stroke: 0.095 },
-    { id: 'hahmlet',      group: 'basic',  name: '함렛체',   desc: '단정한 명조 세리프',   file: 'fonts/Hahmlet-SemiBold.ttf',     stroke: 0.066 },
-    { id: 'dohyeon',      group: 'basic',  name: '도현체',   desc: '또렷한 손글씨 고딕',   file: 'fonts/DoHyeon-Regular.ttf',      stroke: 0.084 },
-    { id: 'gowun',        group: 'basic',  name: '고운돋움', desc: '깔끔한 본문 고딕',     file: 'fonts/GowunDodum-Regular.ttf',   stroke: 0.050 },
-    { id: 'black',        group: 'basic',  name: '검은고딕', desc: '굵고 힘있는 고딕',     file: 'fonts/BlackHanSans-Regular.ttf', stroke: 0.112 }
+    { id: 'yang_jua',     group: 'yangak', name: '양각 주아체',     desc: '양각 전용 · 동글동글 고딕', file: 'fonts/YourBam_Yangak_Jua.ttf',     stroke: 0.095, bridge: 0.052, gap: 0.072, lh: 1.12 },
+    { id: 'yang_hahmlet', group: 'yangak', name: '양각 함렛(명조)', desc: '양각 전용 · 단정한 명조',   file: 'fonts/YourBam_Yangak_Hahmlet.ttf', stroke: 0.060, bridge: 0.044, gap: 0.045, lh: 1.10 },
+    { id: 'yang_dohyeon', group: 'yangak', name: '양각 도현체',     desc: '양각 전용 · 또렷한 손글씨', file: 'fonts/YourBam_Yangak_DoHyeon.ttf', stroke: 0.084, bridge: 0.052, gap: 0.082, lh: 1.14 },
+    { id: 'yang_gowun',   group: 'yangak', name: '양각 고운돋움',   desc: '양각 전용 · 깔끔한 본문',   file: 'fonts/YourBam_Yangak_Gowun.ttf',   stroke: 0.050, bridge: 0.044, gap: 0.045, lh: 1.10 },
+    { id: 'jua',          group: 'basic',  name: '주아체',   desc: '동글동글 귀여운 고딕', file: 'fonts/Jua-Regular.ttf',          stroke: 0.095, bridge: 0.048, gap: 0.045, lh: 1.03 },
+    { id: 'hahmlet',      group: 'basic',  name: '함렛체',   desc: '단정한 명조 세리프',   file: 'fonts/Hahmlet-SemiBold.ttf',     stroke: 0.066, bridge: 0.042, gap: 0.042, lh: 1.03 },
+    { id: 'dohyeon',      group: 'basic',  name: '도현체',   desc: '또렷한 손글씨 고딕',   file: 'fonts/DoHyeon-Regular.ttf',      stroke: 0.084, bridge: 0.048, gap: 0.060, lh: 1.03 },
+    { id: 'gowun',        group: 'basic',  name: '고운돋움', desc: '깔끔한 본문 고딕',     file: 'fonts/GowunDodum-Regular.ttf',   stroke: 0.050, bridge: 0.040, gap: 0.042, lh: 1.03 },
+    { id: 'black',        group: 'basic',  name: '검은고딕', desc: '굵고 힘있는 고딕',     file: 'fonts/BlackHanSans-Regular.ttf', stroke: 0.112, bridge: 0.052, gap: 0.050, lh: 1.03 }
   ];
   const FONT_GROUPS = {
     yangak: '양각 전용 폰트 (자모·줄 연결 내장)',
@@ -56,9 +58,11 @@
 
   const state = {
     text: '양각토퍼\n자유문구\n주문제작',
-    fontId: 'yang_jua',
-    letterSpacing: -0.02,
-    lineHeight: 0.95,
+    fontId: 'yang_hahmlet',
+    letterSpacing: 0,
+    lineHeight: 1.10,
+    trackDirty: false,
+    lhDirty: false,
     autoGlyph: true,
     bridgeScale: 1.0,
     rowMode: 'heart',
@@ -100,6 +104,8 @@
     return fontPromises[id];
   }
 
+  function fontUpm() { return (currentFont && currentFont.unitsPerEm) || 1000; }
+
   function getGlyphD(ch) {
     const key = state.fontId + '|' + ch;
     if (glyphCache.has(key)) return glyphCache.get(key);
@@ -109,11 +115,39 @@
       if (g && g.index !== 0) {
         const p = g.getPath(0, 0, FONT_SIZE);
         const d = p.toPathData(2);
-        if (d && d.length > 5) out = { d };
+        const adv = (g.advanceWidth || 0) / fontUpm() * FONT_SIZE;
+        if (d && d.length > 5) out = { d, adv };
       }
     } catch (e) { out = null; }
     glyphCache.set(key, out);
     return out;
+  }
+
+  // 두 점을 잇는 곧은 연결 막대(둥근 캡). 끝은 글자 안으로 embed만큼 파고들어 자연스럽게 이어진다.
+  function capsuleBetween(a, b, t, embed) {
+    let dx = b.x - a.x, dy = b.y - a.y;
+    let len = Math.hypot(dx, dy);
+    if (len < 1e-3) { dx = 1; dy = 0; len = 1; }
+    const ux = dx / len, uy = dy / len;
+    const nx = -uy * t / 2, ny = ux * t / 2;
+    const x1 = a.x - ux * embed, y1 = a.y - uy * embed;
+    const x2 = b.x + ux * embed, y2 = b.y + uy * embed;
+    const CAP = 10;
+    const pts = [];
+    // 도착점 반원 캡
+    const aEnd = Math.atan2(uy, ux);
+    for (let i = 1; i < CAP; i++) {
+      const th = aEnd + Math.PI / 2 - (Math.PI * i) / CAP;
+      pts.push([x2 + Math.cos(th) * t / 2, y2 + Math.sin(th) * t / 2]);
+    }
+    const bStart = Math.atan2(-uy, -ux);
+    for (let i = 1; i < CAP; i++) {
+      const th = bStart + Math.PI / 2 - (Math.PI * i) / CAP;
+      pts.push([x1 + Math.cos(th) * t / 2, y1 + Math.sin(th) * t / 2]);
+    }
+    // 시작점 반원 캡 (간단한 사각 대신 양 끝 모두 둥글게)
+    void nx; void ny;
+    return makePolyPath(pts);
   }
 
   // --------------------------------------------------------------- geometry
@@ -260,15 +294,59 @@
     }
     if (best) return best;
 
-    // 가로·세로 겹침이 전혀 없을 때만 직교 L자
-    const dirY = (cp.b.y >= cp.a.y) ? 1 : -1;
-    const dirX = (cp.b.x >= cp.a.x) ? 1 : -1;
-    const yStart = cp.a.y - dirY * embed;
-    const elbowY = cp.b.y;
-    const r1 = makeRect(cp.a.x - t / 2, Math.min(yStart, elbowY), cp.a.x + t / 2, Math.max(yStart, elbowY));
-    const xEnd = cp.b.x + dirX * embed;
-    const r2 = makeRect(Math.min(cp.a.x, xEnd), elbowY - t / 2, Math.max(cp.a.x, xEnd), elbowY + t / 2);
-    return { parts: [r1, r2], gap: cp.dist };
+    // 가로·세로 겹침이 전혀 없을 때는 계단식 L자 대신 가장 가까운 두 점을 곧게 잇는 둥근 연결막대
+    return { parts: [capsuleBetween(cp.a, cp.b, t, embed)], gap: cp.dist };
+  }
+
+  // 같은 줄 이웃 글자 사이 수평 연결다리: 두 글자가 마주보는 높이 중 틈이 가장 좁은 곳을 골라 곧은 수평 막대를 놓는다
+  function rowNeck(pa, pb, t, embed) {
+    const boundsOf = arr => {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const poly of arr) for (const p of poly) {
+        if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      }
+      return { minX, minY, maxX, maxY };
+    };
+    const A = boundsOf(pa), B = boundsOf(pb);
+    const y0 = Math.max(A.minY, B.minY), y1 = Math.min(A.maxY, B.maxY);
+    if (y1 - y0 > 2) {
+      let best = null;
+      const midY = (y0 + y1) / 2;
+      const step = Math.max(1, (y1 - y0) / 120);
+      for (let y = y0 + step * 0.5; y < y1; y += step) {
+        let ar = -Infinity, bl = Infinity;
+        for (const poly of pa) {
+          const ivs = scanPolyH(poly, y);
+          for (const iv of ivs) if (iv[1] > ar) ar = iv[1];
+        }
+        for (const poly of pb) {
+          const ivs = scanPolyH(poly, y);
+          for (const iv of ivs) if (iv[0] < bl) bl = iv[0];
+        }
+        if (!isFinite(ar) || !isFinite(bl)) continue;
+        const gap = bl - ar;
+        const cost = Math.max(0, gap) + Math.abs(y - midY) * 0.05;
+        if (!best || cost < best.cost) best = { y, ar, bl, gap, cost };
+      }
+      if (best) {
+        if (best.gap <= 0.5) return null; // 이미 닿아 있음
+        if (best.gap <= FONT_SIZE * 0.55) {
+          return makeRect(best.ar - embed, best.y - t / 2, best.bl + embed, best.y + t / 2);
+        }
+        return false; // 너무 멀면 이어주지 않는다(단어 사이 등)
+      }
+    }
+    // y가 겹치지 않는 특이한 경우에만 가장 가까운 두 점을 둥근 막대로
+    let best = null;
+    for (const a of pa) for (const b of pb) {
+      const cp = closestPair(a, b);
+      if (!best || cp.dist < best.dist) best = cp;
+    }
+    if (!best) return null;
+    if (best.dist <= 0.5) return null;
+    if (best.dist > FONT_SIZE * 0.55) return false;
+    return capsuleBetween(best.a, best.b, t, embed);
   }
 
   function uniteItems(items) {
@@ -456,78 +534,127 @@
     return { upBot, lowTop, gap: lowTop - upBot };
   }
 
+  function boundsOfPolys(arr) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const poly of arr) for (const p of poly) {
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+    }
+    return { minX, minY, maxX, maxY };
+  }
+
+  // 두 글자(A 왼쪽, B 오른쪽)의 실제 잉크 수평 간격: 높이별로 B 왼쪽 끝 - A 오른쪽 끝 중 가장 좁은 값
+  function opticalGapX(pa, pb) {
+    const A = boundsOfPolys(pa), B = boundsOfPolys(pb);
+    const y0 = Math.max(A.minY, B.minY), y1 = Math.min(A.maxY, B.maxY);
+    let best = Infinity;
+    if (y1 - y0 > 1) {
+      const step = Math.max(1, (y1 - y0) / 160);
+      for (let y = y0 + step * 0.5; y < y1; y += step) {
+        let ar = -Infinity, bl = Infinity;
+        for (const poly of pa) { const ivs = scanPolyH(poly, y); for (const iv of ivs) if (iv[1] > ar) ar = iv[1]; }
+        for (const poly of pb) { const ivs = scanPolyH(poly, y); for (const iv of ivs) if (iv[0] < bl) bl = iv[0]; }
+        if (!isFinite(ar) || !isFinite(bl)) continue;
+        const g = bl - ar;
+        if (g < best) best = g;
+      }
+    }
+    if (!isFinite(best)) best = B.minX - A.maxX;
+    return best;
+  }
+
+  function shiftPolys(arr, dx) {
+    for (const poly of arr) for (const p of poly) p.x += dx;
+  }
+
   function rebuild() {
     const font = currentFont;
     if (!font) return { res: null, pieces: 0, layout: null };
     const fontDef = FONTS.find(f => f.id === state.fontId) || FONTS[0];
-    const tBridge = FONT_SIZE * fontDef.stroke * state.bridgeScale;
+    const isYangakFont = fontDef.group === 'yangak';
+    const tBridge = FONT_SIZE * (fontDef.bridge || fontDef.stroke) * state.bridgeScale;
     lastTBridge = tBridge;
     const embed = Math.max(2, tBridge * 1.25);
+    const upm = fontUpm();
+    const gap0 = fontDef.gap != null ? fontDef.gap : 0.04;
+    const targetGap = FONT_SIZE * Math.max(0.005, gap0 + state.letterSpacing); // 글자 사이 최소 여유(광학 자간)
+    const spaceAdv = (() => {
+      try {
+        const sp = font.charToGlyph(' ');
+        const a = sp && sp.index !== 0 ? (sp.advanceWidth || 0) / upm * FONT_SIZE : 0;
+        return a > FONT_SIZE * 0.16 ? a : FONT_SIZE * 0.30;
+      } catch (e) { return FONT_SIZE * 0.30; }
+    })();
 
     const lines = state.text.replace(/\r/g, '').split('\n');
     const rows = [];
     let baseline = 0;
     const lineGap = FONT_SIZE * state.lineHeight;
+    const allParts = [];
 
     for (let li = 0; li < lines.length; li++) {
       const line = lines[li];
       const items = [];
-      let cursor = 0;
+      let pen = 0;
+      let prev = null;
+      let prevRight = 0;
       const chars = Array.from(line);
       for (let ci = 0; ci < chars.length; ci++) {
         const ch = chars[ci];
-        if (ch === ' ' || ch === '\u00a0' || ch === '\t') { cursor += FONT_SIZE * 0.30; continue; }
+        if (ch === ' ' || ch === '\u00a0' || ch === '\t') { pen = prevRight + spaceAdv; prev = null; continue; }
         const special = CHAR_SHAPES[ch];
+        let cp = null, w = 0;
         if (special) {
           const h = FONT_SIZE * 0.78;
-          const w = decorWidth(special, h);
+          w = decorWidth(special, h);
           const topY = baseline - h + FONT_SIZE * 0.03;
-          const cp = makeDecor(special, cursor + w / 2, topY, h, tBridge);
-          if (cp) {
-            items.push({ ch, cp, w, special: true });
-            cursor += w + FONT_SIZE * state.letterSpacing;
-          }
-          continue;
+          cp = makeDecor(special, pen + w / 2, topY, h, tBridge);
+          if (cp) w = cp.bounds.width;
+        } else {
+          const gd = getGlyphD(ch);
+          if (!gd) { pen = prevRight + spaceAdv; prev = null; continue; }
+          try { cp = new paper.CompoundPath(gd.d); } catch (e) { cp = null; }
+          if (!cp) { pen = prevRight + spaceAdv; prev = null; continue; }
+          detach(cp);
+          cp.fillRule = 'nonzero';
+          const b = cp.bounds;
+          if (!b || b.width <= 0 || b.height <= 0) { pen = prevRight + spaceAdv; prev = null; continue; }
+          cp.translate(pen - b.left, baseline); // ink-left = pen, 세로는 baseline 기준으로 배치
+          w = cp.bounds.width;
         }
-        const gd = getGlyphD(ch);
-        if (!gd) { cursor += FONT_SIZE * 0.30; continue; }
-        let cp;
-        try { cp = new paper.CompoundPath(gd.d); } catch (e) { cp = null; }
-        if (!cp) { cursor += FONT_SIZE * 0.30; continue; }
-        detach(cp);
-        cp.fillRule = 'nonzero';
-        const b = cp.bounds;
-        if (!b || b.width <= 0 || b.height <= 0) { cursor += FONT_SIZE * 0.30; continue; }
-        cp.translate(cursor - b.left, baseline);
-        const w = cp.bounds.width;
-        items.push({ ch, cp, w, special: false });
-        cursor += w + FONT_SIZE * state.letterSpacing;
+        if (!cp) { pen = prevRight + spaceAdv; prev = null; continue; }
+        let an;
+        try { an = analyzeGlyph(cp); } catch (e) { an = { outers: [], holes: [], outersInfo: [] }; }
+        const polys = (an.outersInfo || []).map(o => o.poly).filter(Boolean);
+        if (prev && polys.length && prev.polys.length) {
+          // 이웃 글자 잉크 사이를 '광학 자간'에 맞춘다: 폰트 advance의 들쭉날쭉한 여백 대신 일정한 숨 쉴 틈
+          const g = opticalGapX(prev.polys, polys);
+          const dx = targetGap - g;
+          if (Math.abs(dx) > 0.01) { cp.translate(dx, 0); shiftPolys(polys, dx); }
+        }
+        const item = { ch, cp, w, special: !!special, an, polys };
+        items.push(item);
+        prev = item;
+        prevRight = cp.bounds.right;
+        pen = prevRight;
       }
       // 가로 가운데 정렬
       let minX = Infinity, maxX = -Infinity;
       items.forEach(it => { const b = it.cp.bounds; if (b.left < minX) minX = b.left; if (b.right > maxX) maxX = b.right; });
-      const dx = items.length ? -((minX + maxX) / 2) : 0;
-      items.forEach(it => it.cp.translate(dx, 0));
-      rows.push({ items, baseline });
+      const dxc = items.length ? -((minX + maxX) / 2) : 0;
+      items.forEach(it => { it.cp.translate(dxc, 0); shiftPolys(it.polys, dxc); });
+      const row = { items, baseline, polys: [] };
+      row.items.forEach(it => { it.polys.forEach(p => row.polys.push(p)); allParts.push(it.cp); });
+      rows.push(row);
       baseline += lineGap;
     }
 
-    // 각 글자 분석 + 자모 연결
-    const allParts = [];
+    // 글자 안 자모 연결 (기본 폰트만) — 양각 전용 폰트는 자모 연결이 폰트 안에 이미 내장돼 있어 건너뛴다
     rows.forEach(row => {
-      row.polys = [];
       row.items.forEach(it => {
-        if (it.special) {
-          try { it.an = analyzeGlyph(it.cp); } catch (e) { it.an = { outers: [], holes: [] }; }
-          it.an.outers.forEach(o => row.polys.push(flattenPath(o)));
-          allParts.push(it.cp);
-          return;
-        }
-        it.an = analyzeGlyph(it.cp);
-        allParts.push(it.cp);
-        const oi = it.an.outersInfo;
-        oi.forEach(o => row.polys.push(o.poly));
-        if (state.autoGlyph && oi.length > 1) {
+        if (it.special) return;
+        const oi = (it.an && it.an.outersInfo) || [];
+        if (state.autoGlyph && !isYangakFont && oi.length > 1) {
           const inTree = new Set([0]);
           const total = oi.length;
           let guard = 0;
@@ -554,6 +681,17 @@
       row.items.forEach(it => { const b = it.cp.bounds; if (b.left < xMin) xMin = b.left; if (b.right > xMax) xMax = b.right; });
       row.xMin = xMin; row.xMax = xMax;
     });
+
+    // 같은 줄의 이웃 글자끼리: 숨 쉴 틈은 남기고 마주보는 자리만 짧고 둥근 연결막대로 이어 한 덩어리로 만든다
+    if (state.autoJoin) {
+      rows.forEach(row => {
+        const its = row.items.filter(it => it.polys && it.polys.length);
+        for (let i = 0; i + 1 < its.length; i++) {
+          const neck = rowNeck(its[i].polys, its[i + 1].polys, tBridge, embed);
+          if (neck) allParts.push(neck);
+        }
+      });
+    }
 
     // 윗줄·아랫줄 자동 연결 장식
     if (state.rowMode !== 'off') {
@@ -684,7 +822,7 @@
 
   function joinPieces(res, t) {
     const embed = Math.max(2, t * 1.25);
-    for (let iter = 0; iter < 14; iter++) {
+    for (let iter = 0; iter < 60; iter++) {
       const outs = outerPathsOf(res);
       if (outs.length <= 1) return res;
       const flats = outs.map(p => flattenPath(p));
@@ -695,7 +833,7 @@
           if (!best || cp.dist < best.dist) best = { i, j, dist: cp.dist };
         }
       }
-      if (!best || best.dist > FONT_SIZE * 1.0) return res;
+      if (!best || best.dist > FONT_SIZE * 0.9) return res;
       const br = orthBridge(flats[best.i], flats[best.j], t, embed);
       if (!br.parts.length) return res;
       const brItem = br.parts.length === 1 ? br.parts[0] : uniteItems(br.parts);
@@ -998,6 +1136,21 @@
     });
   }
 
+  function syncAutoGlyphUI() {
+    const def = FONTS.find(f => f.id === state.fontId) || FONTS[0];
+    const isY = def.group === 'yangak';
+    const cb = $('autoGlyph');
+    const row = cb ? cb.closest('.switch-row') : null;
+    if (cb) cb.disabled = isY;
+    if (row) row.classList.toggle('is-built-in', isY);
+    const hint = $('autoGlyphHint');
+    if (hint) hint.textContent = isY
+      ? '양각 전용 폰트는 자모 연결이 폰트 안에 이미 내장돼 있어요. 여기서 다시 덧대지 않아요.'
+      : '글자 안에서 떨어진 자음·모음을 얇고 둥근 연결로 이어줘요.';
+    const sel = $('autoGlyphState');
+    if (sel) sel.textContent = isY ? '내장' : (state.autoGlyph ? '켜짐' : '꺼짐');
+  }
+
   function syncUIFromState() {
     document.querySelectorAll('#fontGrid .font-btn').forEach(b => b.classList.toggle('active', b.dataset.font === state.fontId));
     document.querySelectorAll('#rowModeGrid .mode-chip').forEach(b => b.classList.toggle('active', b.dataset.mode === state.rowMode));
@@ -1005,10 +1158,21 @@
     $('stickOptions').style.display = state.sticks.on ? '' : 'none';
   }
 
-  async function selectFont(id) {
+  async function selectFont(id, opts) {
     if (!FONTS.some(f => f.id === id)) return;
     state.fontId = id;
+    const def = FONTS.find(f => f.id === id);
+    // 사용자가 슬라이더를 직접 만지지 않았으면 글꼴에 맞는 기본 행간을 적용 (자간 0 = 글꼴 기본 광학 자간)
+    if (!state.trackDirty || (opts && opts.force)) {
+      state.letterSpacing = 0; // 자간 0 = 글꼴 기본 광학 자간
+      const ls = $('letterSpacing'); if (ls) { ls.value = state.letterSpacing; $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em'; }
+    }
+    if (!state.lhDirty || (opts && opts.force)) {
+      state.lineHeight = def.lh != null ? def.lh : 1.04;
+      const lh = $('lineHeight'); if (lh) { lh.value = state.lineHeight; $('lineHeightOut').textContent = state.lineHeight.toFixed(2); }
+    }
     syncUIFromState();
+    syncAutoGlyphUI();
     const ld = $('loading'); ld.classList.remove('hidden');
     $('loadingTxt').textContent = '글꼴 준비하는 중…';
     try {
@@ -1080,14 +1244,14 @@
 
     $('letterSpacing').value = state.letterSpacing;
     $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em';
-    $('letterSpacing').addEventListener('input', e => { state.letterSpacing = Number(e.target.value); $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em'; requestRender(); });
+    $('letterSpacing').addEventListener('input', e => { state.letterSpacing = Number(e.target.value); state.trackDirty = true; $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em'; requestRender(); });
 
     $('lineHeight').value = state.lineHeight;
     $('lineHeightOut').textContent = state.lineHeight.toFixed(2);
-    $('lineHeight').addEventListener('input', e => { state.lineHeight = Number(e.target.value); $('lineHeightOut').textContent = state.lineHeight.toFixed(2); requestRender(); });
+    $('lineHeight').addEventListener('input', e => { state.lineHeight = Number(e.target.value); state.lhDirty = true; $('lineHeightOut').textContent = state.lineHeight.toFixed(2); requestRender(); });
 
     $('autoGlyph').checked = state.autoGlyph;
-    $('autoGlyph').addEventListener('change', e => { state.autoGlyph = e.target.checked; requestRender(); });
+    $('autoGlyph').addEventListener('change', e => { state.autoGlyph = e.target.checked; syncAutoGlyphUI(); requestRender(); });
 
     $('bridgeScale').value = state.bridgeScale;
     $('bridgeScaleOut').textContent = state.bridgeScale.toFixed(2) + '×';
@@ -1151,6 +1315,7 @@
       bindEvents();
       initPaper();
       syncUIFromState();
+      syncAutoGlyphUI();
       document.querySelectorAll('#rowModeGrid .mode-chip').forEach(x => x.classList.toggle('active', x.dataset.mode === state.rowMode));
       document.querySelectorAll('#fontGrid .font-btn').forEach(b => b.classList.toggle('active', b.dataset.font === state.fontId));
     } catch (e) {
@@ -1187,12 +1352,14 @@
         manual: state.manual.length,
         zoom: paper.view.zoom,
         rowMode: state.rowMode,
-        font: state.fontId
+        font: state.fontId,
+        letterSpacing: state.letterSpacing,
+        lineHeight: state.lineHeight
       };
     },
     render: doRender,
     setText(t) { state.text = t; $('textInput').value = t; doRender(); },
-    setFont: selectFont,
+    setFont(id) { return selectFont(id); },
     setRowMode(m) { state.rowMode = m; document.querySelectorAll('#rowModeGrid .mode-chip').forEach(x => x.classList.toggle('active', x.dataset.mode === m)); doRender(); },
     addManual(type, x, y) { const it = addManualAt(type, x, y); doRender(); return it; },
     exportSVG: buildSVGString,

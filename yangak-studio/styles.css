@@ -126,6 +126,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .switch-row input:checked + .switch{background:var(--accent)}
 .switch-row input:checked + .switch::after{transform:translateX(16px)}
 .switch-label{font-size:12.5px;color:#4f453e}
+.switch-row.is-built-in{opacity:.62;cursor:default}
+.switch-row.is-built-in .switch{background:#e6ddd4}
+.switch-row.is-built-in input:checked + .switch{background:#c9b9ad}
+.switch-row.is-built-in input:checked + .switch::after{transform:translateX(16px)}
 
 .mode-grid,.decor-grid{display:flex;flex-wrap:wrap;gap:6px}
 .mode-chip,.decor-chip{
