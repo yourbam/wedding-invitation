@@ -91,6 +91,14 @@ textarea#textInput:focus{border-color:var(--accent);background:#fff}
 .font-btn span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
 .font-btn.active{border-color:var(--accent);background:var(--accent-bg)}
 .font-btn.active b{color:var(--accent-d)}
+.font-group-title{
+  grid-column:1 / -1;margin-top:5px;padding:2px 2px 0;
+  font-size:11px;font-weight:700;color:var(--muted);letter-spacing:-.01em;
+}
+.font-group-title:first-child{margin-top:0}
+.font-group-title.yangak{color:var(--accent-d)}
+.font-btn.yangak{border-color:var(--accent-soft);background:#fff9fb}
+.font-btn.yangak.active{border-color:var(--accent);background:var(--accent-bg)}
 
 .slider-row{display:grid;grid-template-columns:66px 1fr 50px;align-items:center;gap:8px;margin-top:7px}
 .slider-row label{font-size:12.5px;color:#5f544c}

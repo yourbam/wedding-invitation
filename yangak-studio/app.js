@@ -8,13 +8,23 @@
   const opentype = window.opentype;
   const FONT_SIZE = 200;
 
+  // group: 'yangak' = TTF 안에서 자모 연결(브리지)과 세로 -180~782 확장이 이미 끝난 양각 전용 폰트.
+  //           글리프 외곽선이 1개라 autoGlyph는 켜져 있어도 동작하지 않고, 기본 행간 0.95에서 줄이 바로 맞닿아 이어진다.
   const FONTS = [
-    { id: 'jua',     name: '주아체',   desc: '동글동글 귀여운 고딕', file: 'fonts/Jua-Regular.ttf',          stroke: 0.095 },
-    { id: 'hahmlet', name: '함렛체',   desc: '단정한 명조 세리프',   file: 'fonts/Hahmlet-SemiBold.ttf',     stroke: 0.066 },
-    { id: 'dohyeon', name: '도현체',   desc: '또렷한 손글씨 고딕',   file: 'fonts/DoHyeon-Regular.ttf',      stroke: 0.084 },
-    { id: 'gowun',   name: '고운돋움', desc: '깔끔한 본문 고딕',     file: 'fonts/GowunDodum-Regular.ttf',   stroke: 0.050 },
-    { id: 'black',   name: '검은고딕', desc: '굵고 힘있는 고딕',     file: 'fonts/BlackHanSans-Regular.ttf', stroke: 0.112 }
+    { id: 'yang_jua',     group: 'yangak', name: '양각 주아체',     desc: '양각 전용 · 동글동글 고딕', file: 'fonts/YourBam_Yangak_Jua.ttf',     stroke: 0.095 },
+    { id: 'yang_hahmlet', group: 'yangak', name: '양각 함렛(명조)', desc: '양각 전용 · 단정한 명조',   file: 'fonts/YourBam_Yangak_Hahmlet.ttf', stroke: 0.060 },
+    { id: 'yang_dohyeon', group: 'yangak', name: '양각 도현체',     desc: '양각 전용 · 또렷한 손글씨', file: 'fonts/YourBam_Yangak_DoHyeon.ttf', stroke: 0.084 },
+    { id: 'yang_gowun',   group: 'yangak', name: '양각 고운돋움',   desc: '양각 전용 · 깔끔한 본문',   file: 'fonts/YourBam_Yangak_Gowun.ttf',   stroke: 0.050 },
+    { id: 'jua',          group: 'basic',  name: '주아체',   desc: '동글동글 귀여운 고딕', file: 'fonts/Jua-Regular.ttf',          stroke: 0.095 },
+    { id: 'hahmlet',      group: 'basic',  name: '함렛체',   desc: '단정한 명조 세리프',   file: 'fonts/Hahmlet-SemiBold.ttf',     stroke: 0.066 },
+    { id: 'dohyeon',      group: 'basic',  name: '도현체',   desc: '또렷한 손글씨 고딕',   file: 'fonts/DoHyeon-Regular.ttf',      stroke: 0.084 },
+    { id: 'gowun',        group: 'basic',  name: '고운돋움', desc: '깔끔한 본문 고딕',     file: 'fonts/GowunDodum-Regular.ttf',   stroke: 0.050 },
+    { id: 'black',        group: 'basic',  name: '검은고딕', desc: '굵고 힘있는 고딕',     file: 'fonts/BlackHanSans-Regular.ttf', stroke: 0.112 }
   ];
+  const FONT_GROUPS = {
+    yangak: '양각 전용 폰트 (자모·줄 연결 내장)',
+    basic:  '기본 폰트 (스튜디오가 자동 연결)'
+  };
 
   const DECORS = [
     { id: 'heart',   name: '하트',       icon: '♡', aspect: 1.09 },
@@ -46,7 +56,7 @@
 
   const state = {
     text: '양각토퍼\n자유문구\n주문제작',
-    fontId: 'jua',
+    fontId: 'yang_jua',
     letterSpacing: -0.02,
     lineHeight: 0.95,
     autoGlyph: true,
@@ -932,9 +942,17 @@
   function buildChips() {
     // 글꼴
     const fg = $('fontGrid');
+    let lastGroup = null;
     FONTS.forEach(f => {
+      if (f.group && f.group !== lastGroup) {
+        const gh = document.createElement('div');
+        gh.className = 'font-group-title' + (f.group === 'yangak' ? ' yangak' : '');
+        gh.textContent = FONT_GROUPS[f.group] || f.group;
+        fg.appendChild(gh);
+        lastGroup = f.group;
+      }
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'font-btn'; b.dataset.font = f.id;
+      b.type = 'button'; b.className = 'font-btn' + (f.group === 'yangak' ? ' yangak' : ''); b.dataset.font = f.id;
       b.innerHTML = '<b>' + f.name + '</b><span>' + f.desc + '</span>';
       b.addEventListener('click', () => { selectFont(f.id).catch(() => {}); });
       fg.appendChild(b);
