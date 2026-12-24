@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>유어밤마켓 · 양각토퍼 스튜디오</title>
+<meta name="description" content="문구를 입력하면 글자 안 자음·모음과 윗줄·아랫줄을 하트·별·꽃·리본으로 자동으로 이어 실루엣 스튜디오용 단일 패스 SVG로 뽑아주는 양각토퍼 스튜디오.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%99%A1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">♡</div>
+    <div class="brand-txt">
+      <h1>양각토퍼 스튜디오</h1>
+      <p>문구만 넣으면 자음·모음과 윗줄·아랫줄까지 자동으로 이어지는 양각 토퍼 SVG</p>
+    </div>
+  </div>
+  <span class="brand-badge">유어밤마켓</span>
+</header>
+
+<main class="app">
+  <aside class="panel" id="panel">
+
+    <section class="card">
+      <div class="card-head"><h2>1. 문구</h2><span class="sub">줄바꿈으로 줄 나누기</span></div>
+      <textarea id="textInput" rows="3" spellcheck="false" autocomplete="off" placeholder="양각토퍼&#10;자유문구&#10;주문제작"></textarea>
+      <div class="quick-row">
+        <button type="button" class="mini-chip" data-sample="양각토퍼&#10;자유문구&#10;주문제작">양각토퍼</button>
+        <button type="button" class="mini-chip" data-sample="생일&#10;축하해">생일 축하해</button>
+        <button type="button" class="mini-chip" data-sample="첫돌&#10;백일">첫돌 백일</button>
+        <button type="button" class="mini-chip" data-sample="축환갑&#10;아버지의모든날을&#10;존경하며사랑합니다">축환갑</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>2. 글꼴</h2><span class="sub">5종</span></div>
+      <div class="font-grid" id="fontGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>3. 간격</h2></div>
+      <div class="slider-row">
+        <label for="letterSpacing">자간</label>
+        <input id="letterSpacing" type="range" min="-0.15" max="0.25" step="0.01" value="-0.02">
+        <output id="letterSpacingOut">-0.02em</output>
+      </div>
+      <div class="slider-row">
+        <label for="lineHeight">행간</label>
+        <input id="lineHeight" type="range" min="0.64" max="1.35" step="0.01" value="0.95">
+        <output id="lineHeightOut">0.95</output>
+      </div>
+      <p class="tip">자간을 살짝 당기면 옆 글자가 자연스럽게 닿아 한 덩어리로 이어져요.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>4. 자모 연결</h2></div>
+      <label class="switch-row">
+        <input type="checkbox" id="autoGlyph" checked>
+        <span class="switch"></span>
+        <span class="switch-label">글자 안 떨어진 자음·모음 자동 연결</span>
+      </label>
+      <div class="slider-row">
+        <label for="bridgeScale">연결 두께</label>
+        <input id="bridgeScale" type="range" min="0.4" max="2" step="0.05" value="1">
+        <output id="bridgeScaleOut">1.0×</output>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>5. 위아래 자동 연결</h2><span class="sub">줄 사이 장식</span></div>
+      <div class="mode-grid" id="rowModeGrid"></div>
+      <div class="slider-row">
+        <label for="maxConnectors">줄당 최대</label>
+        <input id="maxConnectors" type="range" min="1" max="4" step="1" value="2">
+        <output id="maxConnectorsOut">2개</output>
+      </div>
+      <p class="tip">윗줄과 아랫줄 사이가 좁은 곳에 골라서 자동으로 끼워드려요. 마음에 안 들면 캔버스에서 직접 옮기거나 모양을 바꿔보세요.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>6. 직접 장식 추가</h2></div>
+      <div class="decor-grid" id="addDecorGrid"></div>
+      <div class="decor-actions">
+        <button type="button" id="selectModeBtn" class="ghost-btn">↖ 이동·선택 모드</button>
+      </div>
+      <div id="selRow" class="sel-row hidden">
+        <div class="sel-title">선택한 장식 모양 바꾸기</div>
+        <div class="decor-grid small" id="selDecorGrid"></div>
+        <button type="button" id="deleteSelectedBtn" class="danger-btn">선택한 장식 삭제</button>
+      </div>
+      <p class="tip">모양을 고른 뒤 캔버스를 누르면 그 자리에 추가돼요. 줄 사이를 누르면 윗줄·아랫줄에 딱 맞는 크기로 자동으로 낍니다.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>7. 케이크 스틱</h2></div>
+      <label class="switch-row">
+        <input type="checkbox" id="stickOn">
+        <span class="switch"></span>
+        <span class="switch-label">하단에 꽂는 막대 만들기</span>
+      </label>
+      <div id="stickOptions">
+        <div class="chips-row" id="stickCountRow">
+          <button type="button" class="chip" data-count="1">1개 (가운데)</button>
+          <button type="button" class="chip" data-count="2">2개 (양쪽)</button>
+        </div>
+        <div class="slider-row">
+          <label for="stickLength">길이</label>
+          <input id="stickLength" type="range" min="0.4" max="1.8" step="0.05" value="0.9">
+          <output id="stickLengthOut">0.9</output>
+        </div>
+        <div class="slider-row">
+          <label for="stickThickness">두께</label>
+          <input id="stickThickness" type="range" min="0.03" max="0.14" step="0.005" value="0.06">
+          <output id="stickThicknessOut">0.06</output>
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+  <section class="stage" id="stage">
+    <div class="stage-top">
+      <div class="chips">
+        <span id="pieceChip" class="chip status">불러오는 중…</span>
+        <span id="sizeChip" class="chip ghost"></span>
+      </div>
+      <div class="stage-btns">
+        <button type="button" id="joinBtn" class="ghost-btn small">한 번에 이어주기</button>
+        <button type="button" id="fitBtn" class="ghost-btn small">화면 맞춤</button>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="canvas"></canvas>
+      <div id="loading" class="loading"><span class="spin"></span><span id="loadingTxt">폰트 불러오는 중…</span></div>
+      <div id="hintBar" class="hint-bar hidden"></div>
+    </div>
+    <div class="stage-bottom">
+      <div class="mm-row">
+        <label for="mmWidth">실물 가로 폭</label>
+        <input id="mmWidth" type="number" min="20" max="400" step="1" value="130" inputmode="numeric">
+        <span>mm</span>
+      </div>
+      <button type="button" id="downloadBtn" class="primary-btn">실루엣용 SVG 다운로드</button>
+    </div>
+    <p class="foot-note">모든 글자·장식·스틱을 Boolean Union으로 합친 <b>이중 커팅선 없는 단일 패스 SVG</b>로 저장돼요. 이미지와 폰트는 브라우저 안에서만 처리됩니다.</p>
+  </section>
+</main>
+
+<script src="vendor/opentype.min.js"></script>
+<script src="vendor/paper-full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
