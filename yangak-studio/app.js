@@ -1060,18 +1060,6 @@
       });
     });
 
-    const bindRange = (id, outId, fmt, apply) => {
-      const el = $(id);
-      el.value = apply.get ? apply.get() : el.value;
-      const upd = () => {
-        const v = Number(el.value);
-        apply.set(v);
-        $(outId).textContent = fmt(v);
-      };
-      el.addEventListener('input', upd);
-      upd();
-      return el;
-    };
     $('letterSpacing').value = state.letterSpacing;
     $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em';
     $('letterSpacing').addEventListener('input', e => { state.letterSpacing = Number(e.target.value); $('letterSpacingOut').textContent = state.letterSpacing.toFixed(2) + 'em'; requestRender(); });
@@ -1132,7 +1120,7 @@
     contentLayer.name = 'content';
     guideLayer = new paper.Layer();
     guideLayer.name = 'guide';
-    paper.project.activeLayer = contentLayer;
+    contentLayer.activate();
     tool = new paper.Tool();
     tool.onMouseDown = onMouseDown;
     tool.onMouseDrag = onMouseDrag;
