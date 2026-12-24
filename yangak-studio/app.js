@@ -53,7 +53,7 @@
     bridgeScale: 1.0,
     rowMode: 'heart',
     maxConnectors: 2,
-    autoJoin: false,
+    autoJoin: true,
     mmWidth: 130,
     sticks: { on: true, count: 1, length: 0.9, thickness: 0.06 },
     manual: [],
@@ -593,7 +593,7 @@
             hEst = Math.max(cg.gap + FONT_SIZE * 0.05, FONT_SIZE * 0.17);
             cg = contactGap(state.rowMode, c.x, hEst, up.polys, low.polys) || cg;
             const wEst = asp * hEst;
-            if (used.some(u => Math.abs(u.x - c.x) < (u.w + wEst) * 0.62)) continue;
+            if (used.some(u => Math.abs(u.x - c.x) < (u.w + wEst) * 0.78)) continue;
             let h = Math.max(cg.gap + FONT_SIZE * 0.05, FONT_SIZE * 0.17);
             h = Math.min(h, FONT_SIZE * 0.62);
             const topY = cg.upBot - (h - cg.gap) / 2;
@@ -643,11 +643,13 @@
     }
 
     let res = uniteItems(allParts);
-    if (res && state.autoJoin) res = joinPieces(res, tBridge);
+    if (res) res = cleanupDegenerate(res);
+    if (res && state.autoJoin) { res = joinPieces(res, tBridge); res = cleanupDegenerate(res); }
 
     let pieces = 0;
     if (res) {
       try { pieces = outerPathsOf(res).length; } catch (e) { pieces = 0; }
+      if (pieces === 0) res = null;
     }
 
     const layout = {
@@ -655,6 +657,19 @@
       tBridge
     };
     return { res, pieces, layout };
+  }
+
+  function cleanupDegenerate(res) {
+    if (!res || !(res instanceof paper.CompoundPath)) return res;
+    const kids = res.children.filter(k => k.closed && Math.abs(k.area) > 0.05);
+    if (kids.length === res.children.length) return res;
+    if (!kids.length) return null;
+    if (kids.length === 1) { const one = kids[0]; const p = detach(one.clone({ insert: false })); return p; }
+    kids.forEach(k => detach(k));
+    const cp = new paper.CompoundPath(kids);
+    detach(cp);
+    cp.fillRule = 'nonzero';
+    return cp;
   }
 
   function joinPieces(res, t) {
@@ -670,7 +685,7 @@
           if (!best || cp.dist < best.dist) best = { i, j, dist: cp.dist };
         }
       }
-      if (!best || best.dist > FONT_SIZE * 3) return res;
+      if (!best || best.dist > FONT_SIZE * 1.0) return res;
       const br = orthBridge(flats[best.i], flats[best.j], t, embed);
       if (!br.parts.length) return res;
       const brItem = br.parts.length === 1 ? br.parts[0] : uniteItems(br.parts);
@@ -883,7 +898,8 @@
       mmH = mmW * (b.height + pad * 2) / (b.width + pad * 2);
     }
     $('sizeChip').textContent = lastRes ? ('실물 ' + mmW + ' × ' + mmH.toFixed(0) + ' mm' + (ms != null ? ' · ' + Math.round(ms) + 'ms' : '')) : '';
-    if (lastPieces <= 1) setStatus('ok', '한 덩어리로 연결됨 ✓');
+    if (!lastRes) setStatus('', '문구를 입력해 주세요');
+    else if (lastPieces <= 1) setStatus('ok', '한 덩어리로 연결됨 ✓');
     else setStatus('bad', '떨어진 조각 ' + lastPieces + '개 — 이어붙이기 필요');
     $('joinBtn').classList.toggle('active', !!state.autoJoin);
     $('joinBtn').textContent = state.autoJoin ? '자동 이어붙임 켜짐 ✓' : '한 번에 이어주기';
@@ -920,7 +936,7 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'font-btn'; b.dataset.font = f.id;
       b.innerHTML = '<b>' + f.name + '</b><span>' + f.desc + '</span>';
-      b.addEventListener('click', () => selectFont(f.id));
+      b.addEventListener('click', () => { selectFont(f.id).catch(() => {}); });
       fg.appendChild(b);
     });
     // 위아래 자동 연결
@@ -980,13 +996,13 @@
     try {
       currentFont = await loadFont(id);
       glyphCache = new Map();
-      requestRender();
-      // 폰트 로딩 후 한 번 더 그려서 반영 보장
-      setTimeout(() => { doRender(); isReady = true; ld.classList.add('hidden'); }, 60);
+      doRender();
+      ld.classList.add('hidden');
     } catch (err) {
       console.error(err);
       ld.classList.add('hidden');
       setStatus('bad', '글꼴을 불러오지 못했어요');
+      throw err;
     }
   }
 
@@ -1124,17 +1140,29 @@
   }
 
   async function init() {
-    buildChips();
-    bindEvents();
-    initPaper();
-    syncUIFromState();
-    document.querySelectorAll('#rowModeGrid .mode-chip').forEach(x => x.classList.toggle('active', x.dataset.mode === state.rowMode));
-    document.querySelectorAll('#fontGrid .font-btn').forEach(b => b.classList.toggle('active', b.dataset.font === state.fontId));
-    await selectFont(state.fontId);
-    // 첫 렌더 보장
-    doRender();
-    isReady = true;
-    $('loading').classList.add('hidden');
+    try {
+      buildChips();
+      bindEvents();
+      initPaper();
+      syncUIFromState();
+      document.querySelectorAll('#rowModeGrid .mode-chip').forEach(x => x.classList.toggle('active', x.dataset.mode === state.rowMode));
+      document.querySelectorAll('#fontGrid .font-btn').forEach(b => b.classList.toggle('active', b.dataset.font === state.fontId));
+    } catch (e) {
+      console.error('init step1', e);
+      window.__initError = 'step1: ' + (e && e.stack || e);
+    }
+    try {
+      await selectFont(state.fontId);
+      // 첫 렌더 보장
+      doRender();
+      isReady = true;
+      $('loading').classList.add('hidden');
+    } catch (e) {
+      console.error('init step2', e);
+      window.__initError = 'step2: ' + (e && e.stack || e);
+      $('loading').classList.add('hidden');
+      setStatus('bad', '초기화 오류: ' + e.message);
+    }
   }
 
   window.__yangak = {
