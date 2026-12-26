@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유어밤마켓 · 이미지 → SVG 스튜디오</title>
+<meta name="description" content="PNG·JPG 이미지를 넣으면 브라우저 안에서 바로 매끈한 SVG로 바꿔주는 실루엣 스튜디오용 벡터 변환 스튜디오. 블랙라인 단색 커팅용·컬러 레이어 분리 지원.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%82%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">✂</div>
+    <div class="brand-txt">
+      <h1>이미지 → SVG 스튜디오</h1>
+      <p>PNG·JPG를 넣으면 실루엣 스튜디오용 매끈한 SVG로 — 서버·크레딧 없이 브라우저에서 바로</p>
+    </div>
+  </div>
+  <span class="brand-badge">유어밤마켓</span>
+</header>
+
+<main class="app">
+  <aside class="panel" id="panel">
+
+    <section class="card">
+      <div class="card-head"><h2>1. 이미지 넣기</h2><span class="sub">PNG · JPG · JPEG</span></div>
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="이미지 파일 고르기">
+        <div class="drop-ico">🖼️</div>
+        <div class="drop-main">이미지를 끌어다 놓거나 눌러서 고르기</div>
+        <div class="drop-sub">파일은 브라우저 밖으로 나가지 않아요</div>
+        <input id="fileInput" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" hidden>
+      </div>
+      <div id="fileInfo" class="file-info hidden">
+        <div class="file-row">
+          <span class="file-ico">🖼️</span>
+          <div class="file-meta"><b id="fileName"></b><span id="fileDim"></span></div>
+          <button type="button" id="changeFileBtn" class="ghost-btn small">바꾸기</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>2. 변환 모드</h2><span class="sub" id="modeSub">블랙라인</span></div>
+      <div class="mode-cards" id="modeCards">
+        <button type="button" class="mode-card active" data-mode="blackline">
+          <span class="mc-ico">✒️</span>
+          <span class="mc-txt"><b>블랙라인 · 단색 커팅용</b><small>흰 배경은 빼고 검은 선·어두운 면만 #000000 패스로</small></span>
+        </button>
+        <button type="button" class="mode-card" data-mode="color">
+          <span class="mc-ico">🎨</span>
+          <span class="mc-txt"><b>컬러 레이어 분리</b><small>주요 색상을 2~12색으로 뽑아 색깔별 패스로</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>3. 선 다듬기</h2><span class="sub">기본값으로도 잘 나와요</span></div>
+      <div class="slider-row">
+        <label for="smooth">선 매끈함</label>
+        <input id="smooth" type="range" min="0" max="10" step="1" value="5">
+        <output id="smoothOut">5</output>
+      </div>
+      <div class="slider-row" id="thresholdRow">
+        <label for="threshold">명암 기준값</label>
+        <input id="threshold" type="range" min="40" max="235" step="1" value="160">
+        <output id="thresholdOut">160</output>
+      </div>
+      <div class="slider-row hidden" id="colorsRow">
+        <label for="colors">색상 수</label>
+        <input id="colors" type="range" min="2" max="12" step="1" value="8">
+        <output id="colorsOut">8색</output>
+      </div>
+      <div class="slider-row">
+        <label for="despeckle">티끌 제거</label>
+        <input id="despeckle" type="range" min="0" max="10" step="1" value="4">
+        <output id="despeckleOut">≈32px²</output>
+      </div>
+      <label class="switch-row">
+        <input type="checkbox" id="removeBg" checked>
+        <span class="switch"></span>
+        <span class="switch-label">바깥 배경 지우기 (캐릭터 안쪽 흰색은 살림)</span>
+      </label>
+      <p class="tip" id="optTip">명암 기준값을 올리면 어두운 부분이 더 많이 남아 선이 굵어져요. 내리면 얇은 선만 남아요. “바깥 배경 지우기”는 테두리와 이어진 밝은 배경만 지워요.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>실루엣 스튜디오에서 쓰기</h2></div>
+      <ul class="how-list">
+        <li><b>1</b><span>변환된 SVG를 <strong>내려받기</strong></span></li>
+        <li><b>2</b><span>실루엣 스튜디오에서 <strong>파일 → 열기</strong>로 불러오기</span></li>
+        <li><b>3</b><span>크기를 맞춘 뒤 커팅 또는 프린트&amp;커팅</span></li>
+      </ul>
+      <p class="tip">패스는 <code>&lt;path&gt;</code>만 사용하고 구멍은 <code>evenodd</code> 규칙으로 처리돼요. 2~3배 업스케일 → 블러 → 이진화 후 곡선(2차 베지어)으로 다시 그립니다.</p>
+    </section>
+  </aside>
+
+  <section class="stage" id="stage">
+    <div class="stage-top">
+      <div class="chips">
+        <span id="statusChip" class="chip status">이미지를 넣어 주세요</span>
+        <span id="statChip" class="chip ghost hidden"></span>
+      </div>
+      <div class="stage-tools">
+        <div class="chips" id="viewChips">
+          <button type="button" class="chip active" data-view="result">변환 결과</button>
+          <button type="button" class="chip" data-view="orig">원본</button>
+          <button type="button" class="chip" data-view="split">나란히</button>
+        </div>
+        <div class="chips" id="bgChips">
+          <button type="button" class="chip active" data-bg="checker">체커보드</button>
+          <button type="button" class="chip" data-bg="white">흰색</button>
+          <button type="button" class="chip" data-bg="dark">어두움</button>
+        </div>
+        <div class="chips zoom-chips">
+          <button type="button" class="chip" id="zoomOut" aria-label="축소">−</button>
+          <button type="button" class="chip" id="zoomFit">맞춤</button>
+          <span id="zoomOutTxt" class="zoom-txt">100%</span>
+          <button type="button" class="chip" id="zoomIn" aria-label="확대">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="previewWrap">
+      <div class="preview bg-checker" id="preview" data-view="result">
+        <div class="pane" id="paneOrig">
+          <span class="pane-tag">원본</span>
+          <div class="art" id="artOrig"><img id="origImg" alt="원본 이미지"></div>
+        </div>
+        <div class="pane" id="paneSvg">
+          <span class="pane-tag">SVG 결과</span>
+          <div class="art" id="artSvg"></div>
+        </div>
+      </div>
+      <div class="empty" id="emptyState">
+        <div class="empty-ico">🖼️ → ✂️</div>
+        <b>이미지를 넣으면 여기에 SVG 결과가 나타나요</b>
+        <span>왼쪽에 PNG·JPG 파일을 끌어다 놓거나 눌러서 골라 주세요</span>
+      </div>
+      <div id="loading" class="loading hidden"><span class="spin"></span><span id="loadingTxt">변환 중…</span></div>
+      <div id="hintBar" class="hint-bar hidden"></div>
+    </div>
+
+    <div class="palette-strip" id="paletteStrip"></div>
+
+    <div class="stage-bottom">
+      <button type="button" id="downloadBtn" class="primary-btn" disabled>SVG 다운로드</button>
+      <button type="button" id="copyBtn" class="ghost-btn" disabled>SVG 코드 복사</button>
+    </div>
+    <p class="foot-note">파일 이름 그대로 <b>원본파일명.svg</b>로 저장돼요. 모든 변환은 이 브라우저 안에서만 처리되고, 이미지는 어디에도 업로드되지 않습니다.</p>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
